@@ -1,0 +1,23 @@
+# GitHub asks the owner to review every pull request that touches his files (AGENTS.md, section 5).
+# The last matching line wins, so the catch-all comes first.
+
+*                          @haruntamar
+
+# Accounts, admin and the schema: Harun
+/db/schema.sql             @haruntamar
+/sql/harun_accounts.sql    @haruntamar
+
+# Catalog and collections: Osman
+/app/catalog/              @OsmanNurullahOkutan
+/app/collection/           @OsmanNurullahOkutan
+/app/templates/catalog/    @OsmanNurullahOkutan
+/app/templates/collection/ @OsmanNurullahOkutan
+/db/data/                  @OsmanNurullahOkutan
+/sql/osman_catalog.sql     @OsmanNurullahOkutan
+/.github/                  @OsmanNurullahOkutan
+
+# Plays, reviews and the seed script: Efe
+/db/seed.py                @itu-itis25-bektes23
+/sql/efe_plays.sql         @itu-itis25-bektes23
+
+# Muhammet (venues, events) and Ahmet (registrations): add their GitHub usernames here.
