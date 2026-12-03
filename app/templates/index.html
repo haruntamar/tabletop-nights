@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">TableTop Nights</h1>
+<p class="text-muted">Board game community &amp; game night organizer · BBF 302E · Team ASLANLAR</p>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <h2 class="h5">Database status</h2>
+    <p class="small text-muted mb-2">Connected to <code>{{ info.db }}</code> · {{ info.version.split(',')[0] }}</p>
+    <table class="table table-sm">
+      <thead><tr><th>Table</th><th class="text-end">Rows</th></tr></thead>
+      <tbody>
+      {% for c in counts %}
+        <tr><td><code>{{ c.table_name }}</code></td><td class="text-end">{{ c.row_count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-md-7">
+    <h2 class="h5">Next game nights</h2>
+    <table class="table table-sm">
+      <thead><tr><th>Event</th><th>Starts</th><th>District</th><th class="text-end">Free seats</th></tr></thead>
+      <tbody>
+      {% for e in upcoming %}
+        <tr><td>{{ e.title }}</td><td>{{ e.start_time|dt }}</td><td>{{ e.district }}</td>
+            <td class="text-end">{{ e.free_seats }} / {{ e.max_players }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -44,3 +44,9 @@ BBF302E_ProjectRubric.pdf
 ProposalRubric_M1_Revised.pdf
 BBF302E_Milestone2_Template.docx
 odevtanim.png
+
+# Local settings
+.env
+.idea/
+.vscode/
+.claude/settings.local.json
