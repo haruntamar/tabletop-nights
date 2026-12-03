@@ -33,6 +33,17 @@ python run.py                 # http://127.0.0.1:5000
 python -m pytest              # smoke tests (needs the seeded database)
 ```
 
+Shortcut after the first `pip install` (Windows: `dev.cmd`, macOS / Linux: `./scripts/dev.sh`):
+
+```powershell
+.\dev start                     # database up (+ tables and data if empty), SQL shell in a new tab, Flask here
+.\dev db                        # SQL shell (psql)
+.\dev sql sql\osman_catalog.sql # run a member's SQL file
+.\dev seed                      # recreate the tables and the sample data
+.\dev test                      # smoke tests
+.\dev stop                      # stop the database (data is kept)
+```
+
 `python db/seed.py` can be run again at any time. It drops and recreates every table and produces the same
 data set (fixed random seed). It runs in one transaction, so it either inserts everything or nothing.
 
