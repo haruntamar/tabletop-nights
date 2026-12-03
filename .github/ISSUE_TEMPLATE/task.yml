@@ -1,0 +1,25 @@
+name: Task
+description: A feature, requirement or piece of work for one member.
+title: "<what> (FR-xx / NFR-xx / Q-xx)"
+labels: ["type: feature"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Where it comes from (Milestone 1/2 report section, FR / NFR / Q id, TA feedback).
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checklist of what must work.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: input
+    id: due
+    attributes:
+      label: Target date
