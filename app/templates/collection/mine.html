@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My collection · TableTop Nights{% endblock %}
+{% block content %}
+<h1 class="h4">My collection ({{ items|length }})</h1>
+
+<form method="post" action="{{ url_for('collection.add_item') }}" class="row g-2 mb-4">
+  <div class="col-md-4">
+    <select name="game_id" class="form-select" required>
+      {% for g in games %}<option value="{{ g.game_id }}">{{ g.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="condition" class="form-select">
+      {% for c in conditions %}<option {% if c == 'good' %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4"><input name="note" class="form-control" maxlength="255" placeholder="Note (optional)"></div>
+  <div class="col-md-2"><button class="btn btn-success w-100">Add</button></div>
+</form>
+
+<table class="table table-sm align-middle">
+  <thead><tr><th>Game</th><th>Players</th><th>Condition</th><th>Note</th><th>Added</th><th></th></tr></thead>
+  <tbody>
+  {% for i in items %}
+    <tr>
+      <td><a href="{{ url_for('catalog.game_detail', game_id=i.game_id) }}">{{ i.name }}</a></td>
+      <td>{{ i.min_players }}–{{ i.max_players }}</td>
+      <td>{{ i.condition }}</td>
+      <td class="small">{{ i.note or '' }}</td>
+      <td class="small">{{ i.added_at|dt }}</td>
+      <td class="text-end d-flex gap-1 justify-content-end">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('collection.edit_item', item_id=i.item_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('collection.delete_item', item_id=i.item_id) }}"
+              onsubmit="return confirm('Remove {{ i.name }} from your collection?')">
+          <button class="btn btn-sm btn-outline-danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">Your collection is empty.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

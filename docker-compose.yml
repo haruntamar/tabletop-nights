@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    container_name: tabletop_db
+    environment:
+      POSTGRES_USER: tabletop
+      POSTGRES_PASSWORD: tabletop
+      POSTGRES_DB: tabletop
+      TZ: Europe/Istanbul
+      PGTZ: Europe/Istanbul
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

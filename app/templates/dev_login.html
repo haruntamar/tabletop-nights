@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Development login</h1>
+<div class="alert alert-secondary small">
+  Temporary page used until the real registration / login (FR-01, FR-02) is merged.
+  It only stores the chosen user in the session.
+</div>
+<form method="post" class="row g-2" style="max-width: 32rem">
+  <div class="col-8">
+    <select name="user_id" class="form-select">
+      {% for u in users %}
+        <option value="{{ u.user_id }}">{{ u.display_name }} – {{ u.username }}{% if u.role == 'admin' %} (admin){% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-4"><button class="btn btn-primary w-100">Log in</button></div>
+</form>
+{% endblock %}
