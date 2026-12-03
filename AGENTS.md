@@ -8,7 +8,7 @@ People follow the same rules, see [CONTRIBUTING.md](CONTRIBUTING.md).
 TableTop Nights is the BBF 302E Database Systems term project of team ASLANLAR: a Flask web application on
 PostgreSQL 16 where users register the board games they own, organize game nights, register for them (with a
 waitlist) and record the games they played. The data model is the Milestone 2 report
-(`BBF302E_Milestone2_ASLANLAR.pdf`): 13 tables, implemented in `db/schema.sql`.
+(`docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf`): 13 tables, implemented in `db/schema.sql`.
 
 ## 2. Course rules that are never broken
 
