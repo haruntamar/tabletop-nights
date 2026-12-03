@@ -7,7 +7,8 @@ Milestone 3 deadline: **11 December 2026, 23:59** · Milestone 4 (demo, document
 - Every task below is a GitHub issue, assigned to its owner, with an `area:` and a `type:` label and a
   milestone (`Milestone 3`, `Milestone 4`). The issue lists where the task comes from (Milestone 1 or 2
   report) and what "done" means.
-- The issues are on the project board (Todo → In Progress → Done).
+- The issues are on the [project board](https://github.com/users/haruntamar/projects/1) (Todo → In Progress → Done). New issues
+  and pull requests are added to it automatically.
 - A pull request that finishes a task has `Closes #<issue>` in its description. When it is merged into
   `main`, GitHub closes the issue and the board moves it to Done.
 - New work or a bug found later: open an issue first (template: *Task*), then the branch and the PR.
