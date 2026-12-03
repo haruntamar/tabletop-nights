@@ -26,9 +26,11 @@ def create_app():
     # One blueprint per feature area (see README for the owner of each).
     from .main import bp as main_bp
     from .dev import bp as dev_bp
+    from .catalog import bp as catalog_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(dev_bp)
+    app.register_blueprint(catalog_bp)
 
     @app.template_filter("dt")
     def format_dt(value):

@@ -1,0 +1,119 @@
+name,publication_year,min_players,max_players,min_playtime,max_playtime,min_age,categories
+Catan,1995,3,4,60,120,10,Strategy;Economic;Family
+Carcassonne,2000,2,5,30,45,7,Tile Placement;Family
+Ticket to Ride,2004,2,5,30,60,8,Family
+Ticket to Ride: Europe,2005,2,5,30,60,8,Family
+Pandemic,2008,2,4,45,45,8,Cooperative;Strategy
+7 Wonders,2010,2,7,30,30,10,Card Game;Engine Building;Strategy
+7 Wonders Duel,2015,2,2,30,30,10,Two-Player;Card Game;Strategy
+Dominion,2008,2,4,30,30,13,Deck Building;Card Game
+Azul,2017,2,4,30,45,8,Abstract;Tile Placement;Family
+Splendor,2014,2,4,30,30,10,Engine Building;Card Game;Family
+Codenames,2015,2,8,15,15,14,Party;Word Game;Deduction
+Wingspan,2019,1,5,40,70,10,Engine Building;Card Game;Strategy
+Terraforming Mars,2016,1,5,120,120,12,Strategy;Engine Building;Economic
+Gloomhaven,2017,1,4,60,120,14,Cooperative;Thematic;Strategy
+Twilight Struggle,2005,2,2,120,180,13,Two-Player;Strategy;Area Control
+Agricola,2007,1,5,30,150,12,Worker Placement;Strategy;Economic
+Puerto Rico,2002,3,5,90,150,12,Strategy;Economic
+Power Grid,2004,2,6,120,120,12,Economic;Strategy
+Scythe,2016,1,5,90,115,14,Strategy;Area Control;Engine Building
+Brass: Birmingham,2018,2,4,60,120,14,Economic;Strategy
+Spirit Island,2017,1,4,90,120,13,Cooperative;Strategy;Area Control
+Dixit,2008,3,6,30,30,8,Party;Family
+Love Letter,2012,2,4,20,20,10,Card Game;Deduction;Bluffing
+The Resistance,2009,5,10,30,30,13,Bluffing;Deduction;Party
+The Resistance: Avalon,2012,5,10,30,30,13,Bluffing;Deduction;Party
+Sushi Go!,2013,2,5,15,15,8,Card Game;Family
+King of Tokyo,2011,2,6,30,30,8,Dice;Family;Party
+Small World,2009,2,5,40,80,8,Area Control;Strategy
+Lords of Waterdeep,2012,2,5,60,120,12,Worker Placement;Strategy
+Stone Age,2008,2,4,60,90,10,Worker Placement;Dice;Strategy
+Kingdomino,2016,2,4,15,15,8,Tile Placement;Family
+Patchwork,2014,2,2,15,30,8,Two-Player;Abstract;Puzzle
+Jaipur,2009,2,2,30,30,12,Two-Player;Card Game;Economic
+Hanabi,2010,2,5,25,25,8,Cooperative;Card Game;Deduction
+The Crew: The Quest for Planet Nine,2019,2,5,20,20,10,Cooperative;Card Game
+Mysterium,2015,2,7,42,42,10,Cooperative;Deduction;Party
+Concordia,2013,2,5,100,100,13,Strategy;Economic
+Everdell,2018,1,4,40,80,13,Worker Placement;Engine Building
+Root,2018,2,4,60,90,10,Area Control;Strategy;Thematic
+Cascadia,2021,1,4,30,45,10,Tile Placement;Puzzle;Family
+Ark Nova,2021,1,4,90,150,14,Strategy;Engine Building;Card Game
+Great Western Trail,2016,2,4,75,150,12,Strategy;Economic;Deck Building
+Clank!,2016,2,4,30,60,12,Deck Building;Thematic
+Dune: Imperium,2020,1,4,60,120,14,Deck Building;Worker Placement;Strategy
+Viticulture,2013,1,6,45,90,13,Worker Placement;Economic
+The Castles of Burgundy,2011,2,4,30,90,12,Strategy;Dice;Tile Placement
+Istanbul,2014,2,5,40,60,10,Strategy;Economic
+Five Tribes,2014,2,4,40,80,13,Strategy;Area Control
+Mansions of Madness: Second Edition,2016,1,5,120,180,14,Cooperative;Thematic
+Arkham Horror: The Card Game,2016,1,2,60,120,14,Cooperative;Card Game;Thematic
+Eldritch Horror,2013,1,8,120,240,14,Cooperative;Thematic
+Betrayal at House on the Hill,2004,3,6,60,60,12,Thematic;Party
+Dead of Winter: A Crossroads Game,2014,2,5,60,120,13,Cooperative;Thematic;Bluffing
+Coup,2012,2,6,15,15,13,Bluffing;Card Game;Party
+Skull,2011,3,6,15,45,10,Bluffing;Party
+One Night Ultimate Werewolf,2014,3,10,10,10,8,Bluffing;Deduction;Party
+Telestrations,2009,4,8,30,30,12,Party;Word Game
+Just One,2018,3,7,20,20,8,Party;Word Game;Cooperative
+Wavelength,2019,2,12,30,45,14,Party
+Decrypto,2018,3,8,15,45,12,Party;Word Game;Deduction
+Taboo,1989,4,10,20,20,12,Party;Word Game
+Scrabble,1948,2,4,90,90,8,Word Game;Family
+Monopoly,1935,2,8,60,180,8,Economic;Family
+Risk,1959,2,6,120,120,10,Area Control;Strategy;Dice
+Clue,1949,2,6,45,45,8,Deduction;Family
+Trivial Pursuit,1981,2,6,90,90,12,Trivia;Party
+Chess,,2,2,10,60,6,Abstract;Two-Player
+Go,,2,2,30,180,8,Abstract;Two-Player
+Backgammon,,2,2,30,30,8,Abstract;Dice;Two-Player
+Rummikub,1977,2,4,60,60,8,Abstract;Family
+UNO,1971,2,10,30,30,6,Card Game;Family
+Exploding Kittens,2015,2,5,15,15,7,Card Game;Party
+Blokus,2000,2,4,20,20,5,Abstract;Family
+Santorini,2016,2,4,20,20,8,Abstract;Two-Player
+Hive,2001,2,2,20,20,9,Abstract;Two-Player
+Quoridor,1997,2,4,15,15,8,Abstract
+Onitama,2014,2,2,15,20,8,Abstract;Two-Player
+Takenoko,2011,2,4,45,45,8,Family;Tile Placement
+Tokaido,2012,2,5,45,45,8,Family
+Machi Koro,2012,2,4,30,30,10,Dice;Engine Building;Family
+Century: Spice Road,2017,2,5,30,45,8,Engine Building;Card Game;Economic
+Port Royal,2014,2,5,20,50,8,Card Game
+Star Realms,2014,2,2,20,20,12,Deck Building;Two-Player;Card Game
+Lost Cities,1999,2,2,30,30,10,Two-Player;Card Game
+Spot It!,2009,2,8,15,15,7,Party;Family
+Bohnanza,1997,2,7,45,45,13,Card Game;Economic
+Citadels,2000,2,8,20,60,10,Card Game;Bluffing
+The Quacks of Quedlinburg,2018,2,4,45,45,10,Engine Building;Family
+Sagrada,2017,1,4,30,45,14,Dice;Puzzle
+Kingdom Builder,2012,2,4,45,45,8,Strategy;Area Control
+El Grande,1995,2,5,60,120,12,Area Control;Strategy
+Tigris & Euphrates,1997,2,4,90,90,12,Strategy;Tile Placement
+Through the Ages: A New Story of Civilization,2015,2,4,120,120,14,Strategy;Card Game
+Mage Knight Board Game,2011,1,4,60,240,14,Thematic;Deck Building
+Twilight Imperium: Fourth Edition,2017,3,6,240,480,14,Strategy;Area Control;Thematic
+Blood Rage,2015,2,4,60,90,14,Area Control;Thematic
+Cosmic Encounter,2008,3,5,60,120,12,Bluffing;Strategy
+Sheriff of Nottingham,2014,3,5,60,60,13,Bluffing;Party
+Mr. Jack,2006,2,2,30,30,9,Deduction;Two-Player
+Letters from Whitechapel,2011,2,6,90,150,14,Deduction
+Scotland Yard,1983,3,6,45,45,10,Deduction;Family
+Forbidden Island,2010,2,4,30,30,10,Cooperative;Family
+Forbidden Desert,2013,2,5,45,45,10,Cooperative
+Flash Point: Fire Rescue,2011,2,6,45,45,10,Cooperative
+The Mind,2018,2,4,15,15,8,Cooperative;Card Game
+Escape: The Curse of the Temple,2012,1,5,10,10,8,Cooperative;Dice
+Galaxy Trucker,2007,2,4,60,60,10,Thematic;Puzzle
+Captain Sonar,2016,2,8,45,60,14,Party;Deduction
+Camel Up,2014,2,8,20,30,8,Family;Party
+Qwirkle,2006,2,4,45,45,6,Abstract;Family
+Kemet,2012,2,5,90,120,13,Area Control;Strategy
+Orléans,2014,2,4,90,90,12,Strategy;Engine Building
+Lorenzo il Magnifico,2016,2,4,60,120,12,Worker Placement;Strategy
+Caverna: The Cave Farmers,2013,1,7,30,210,12,Worker Placement;Strategy
+A Feast for Odin,2016,1,4,30,120,12,Worker Placement;Puzzle;Strategy
+Heat: Pedal to the Metal,2022,1,6,30,60,10,Family;Strategy
+Cartographers,2019,1,100,30,45,10,Puzzle;Family
+Railroad Ink: Deep Blue Edition,2018,1,6,20,30,8,Dice;Puzzle
