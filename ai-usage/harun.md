@@ -1,0 +1,8 @@
+# AI usage log: Harun Yahya Tamar
+
+Report only sessions for this project. See [AI_USAGE.md](../AI_USAGE.md).
+
+| Week (Monday) | Tool | Input tokens | Output tokens | Total tokens | Source | Notes |
+|---|---|---|---|---|---|---|
+| 2026-11-30 | Claude (team draft) | – | – | – | shared team draft (see Osman's log) | Initial draft of `db/schema.sql` and `sql/harun_accounts.sql` (account CRUD, Q-01, Q-02); reviewed by Harun |
+| 2026-11-30 | Antigravity (Gemini) | – | – | – | no local token counter | Reviewing repository rules/docs, checking `db/schema.sql` and `sql/harun_accounts.sql`, branch/commit/PR setup |
