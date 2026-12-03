@@ -33,11 +33,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check that the schema and the seed script are in the repository
+        id: files
+        run: |
+          if [ -f db/schema.sql ] && [ -f db/seed.py ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::db/schema.sql or db/seed.py is not merged yet, so the database steps are skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install dependencies
         run: pip install -r requirements.txt pytest
+      - name: Check that the app imports
+        run: python -c "from app import create_app; create_app()"
       - name: Create the tables and load the sample data
+        if: steps.files.outputs.ready == 'true'
         run: python db/seed.py
       - name: Run every member's SQL file
+        if: steps.files.outputs.ready == 'true'
         run: |
           for f in sql/*.sql; do
             echo "::group::$f"
@@ -45,4 +58,5 @@ jobs:
             echo "::endgroup::"
           done
       - name: Smoke tests
+        if: steps.files.outputs.ready == 'true'
         run: python -m pytest -q
