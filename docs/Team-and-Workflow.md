@@ -1,7 +1,7 @@
 # 👥 Team and workflow
 
 Team ASLANLAR, BBF 302E Database Systems, Fall 2026. This page is a summary. The binding rules are in
-[CONTRIBUTING.md](../CONTRIBUTING.md), [AGENTS.md](../AGENTS.md) and [AI_USAGE.md](../AI_USAGE.md).
+[CONTRIBUTING.md](../.github/CONTRIBUTING.md), [AGENTS.md](../AGENTS.md) and [AI usage reporting](ai-usage/README.md).
 
 ## Who owns what
 
@@ -43,11 +43,11 @@ flowchart TB
 
 | Member | Area | Tables | Code |
 |---|---|---|---|
-| **Harun Yahya Tamar** (leader) | ![Accounts](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | `app/auth/`, `app/admin/`, `sql/harun_accounts.sql`, `db/schema.sql` |
-| **Osman Nurullah Okutan** | ![Catalog](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | `app/catalog/`, `app/collection/`, `sql/osman_catalog.sql`, `db/data/` |
-| **Muhammet Böler** | ![Events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | `app/events/`, `sql/muhammet_events.sql` |
-| **Ahmet Arif Akçay** | ![Registrations](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | `app/registrations/`, `sql/ahmet_registrations.sql` |
-| **Efe Bekteş** | ![Plays](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | `app/plays/`, `sql/efe_plays.sql`, `db/seed.py` |
+| **Harun Yahya Tamar** (leader) | ![Accounts](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | `app/auth/`, `app/admin/`, `db/sql/harun_accounts.sql`, `db/schema.sql` |
+| **Osman Nurullah Okutan** | ![Catalog](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | `app/catalog/`, `app/collection/`, `db/sql/osman_catalog.sql`, `db/data/` |
+| **Muhammet Böler** | ![Events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | `app/events/`, `db/sql/muhammet_events.sql` |
+| **Ahmet Arif Akçay** | ![Registrations](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | `app/registrations/`, `db/sql/ahmet_registrations.sql` |
+| **Efe Bekteş** | ![Plays](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | `app/plays/`, `db/sql/efe_plays.sql`, `db/seed.py` |
 
 `.github/CODEOWNERS` encodes this table, so GitHub asks the right person to review every pull request.
 
@@ -66,7 +66,7 @@ is by deliverable, not by number of commits: a pull request is listed under the 
 
 > [!NOTE]
 > AI tools were used in this project and are reported, not hidden: every pull request names the tool and
-> what it generated, and each member keeps a log in [`ai-usage/`](../ai-usage). The commit author is always
+> what it generated, and each member keeps a log in [`docs/ai-usage/`](ai-usage). The commit author is always
 > the member who is responsible for the change and can explain it.
 
 To cite the project, use [`CITATION.cff`](../CITATION.cff) in the repository root, or **Cite this
@@ -158,12 +158,12 @@ Before every pull request:
 
 ```powershell
 python db/seed.py      # schema and seed still load
-python run.py          # open the pages you changed
+python -m app          # open the pages you changed
 python -m pytest       # tests
 ```
 
 > [!TIP]
-> `.\dev seed`, `.\dev start` and `.\dev test` do the same on Windows; `./scripts/dev.sh` on macOS / Linux.
+> `scripts\dev seed`, `scripts\dev start` and `scripts\dev test` do the same on Windows; `./scripts/dev.sh` on macOS / Linux.
 
 A pull request needs one review from another member, and the owner of every touched area must approve.
 
@@ -186,7 +186,7 @@ AI tools are allowed and must be visible.
 flowchart LR
     W["Work with an AI tool"]:::shared --> C["Commit as yourself<br/>no AI author lines"]:::shared
     C --> P["Pull request names the tool,<br/>the generated parts<br/>and your own changes"]:::shared
-    W --> L["Weekly row in<br/>ai-usage/‹name›.md<br/>with token counts"]:::shared
+    W --> L["Weekly row in<br/>docs/ai-usage/‹name›.md<br/>with token counts"]:::shared
     P --> R(["Milestone report:<br/>own AI usage summary"]):::shared
     L --> R
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -223,6 +223,6 @@ flowchart LR
     classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
 ```
 
-Each box is the target date of an area in [PLAN.md](../PLAN.md), where every task is listed with its issue
+Each box is the target date of an area in [PLAN.md](PLAN.md), where every task is listed with its issue
 number. Login comes first because the other pages use the logged-in user; events come before
 registrations because those pages link from the event page.

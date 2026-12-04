@@ -1,10 +1,10 @@
-# Development helper for Windows. Call it through dev.cmd in the repository root:
-#   .\dev start           database up (+ tables and sample data if empty), SQL shell in a new tab, Flask here
-#   .\dev db              SQL shell (psql) on the database
-#   .\dev sql <file>      run a SQL file, e.g. .\dev sql sql\osman_catalog.sql
-#   .\dev seed            recreate all tables and the sample data
-#   .\dev test            smoke tests
-#   .\dev stop            stop the database container (data is kept)
+# Development helper for Windows. Call it through scripts\dev.cmd from the repository root:
+#   scripts\dev start           database up (+ tables and sample data if empty), SQL shell in a new tab, Flask here
+#   scripts\dev db              SQL shell (psql) on the database
+#   scripts\dev sql <file>      run a SQL file, e.g. scripts\dev sql db\sql\osman_catalog.sql
+#   scripts\dev seed            recreate all tables and the sample data
+#   scripts\dev test            smoke tests
+#   scripts\dev stop            stop the database container (data is kept)
 param(
     [ValidateSet("start", "db", "sql", "seed", "test", "stop", "help")]
     [string]$Command = "help",
@@ -31,8 +31,8 @@ function Test-Tables {
 
 switch ($Command) {
     "start" {
-        if (-not (Test-Path .env)) { Copy-Item .env.example .env; Write-Host "Created .env from .env.example" }
-        docker compose up -d
+        if (-not (Test-Path .env)) { Copy-Item app\.env.example .env; Write-Host "Created .env from app/.env.example" }
+        docker compose -f db/docker-compose.yml up -d
         if ($LASTEXITCODE -ne 0) { throw "docker compose failed. Is Docker Desktop running?" }
         Wait-Database
         if (-not (Test-Tables)) { python db/seed.py; if ($LASTEXITCODE -ne 0) { throw "seed failed" } }
@@ -43,16 +43,16 @@ switch ($Command) {
             Start-Process powershell -ArgumentList "-NoExit", "-Command", $Psql
         }
         Write-Host "App: http://127.0.0.1:5000   (Ctrl+C stops the app, the database keeps running)"
-        python run.py
+        python -m app
     }
     "db"   { Invoke-Expression $Psql }
     "sql"  {
-        if (-not $File -or -not (Test-Path $File)) { Write-Host "Usage: .\dev sql sql\<file>.sql"; exit 1 }
+        if (-not $File -or -not (Test-Path $File)) { Write-Host "Usage: scripts\dev sql db\sql\<file>.sql"; exit 1 }
         # cmd keeps the file's UTF-8 bytes unchanged (Turkish characters).
         cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < `"$File`""
     }
     "seed" { python db/seed.py }
     "test" { python -m pytest }
-    "stop" { docker compose stop }
+    "stop" { docker compose -f db/docker-compose.yml stop }
     "help" { Get-Content $PSCommandPath | Select-Object -Skip 1 -First 6 | ForEach-Object { $_ -replace '^# ?', '' } }
 }

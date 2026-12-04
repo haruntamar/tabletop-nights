@@ -19,7 +19,7 @@ flowchart LR
 
     H -- "psycopg2 · parameterized SQL" --> DB[("🐘 PostgreSQL 16<br/>13 tables · constraints · trigger")]:::db
     S["db/seed.py<br/>schema + sample data"]:::shared --> DB
-    F["sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "same statements,<br/>runnable in psql" .-> DB
+    F["db/sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "same statements,<br/>runnable in psql" .-> DB
 
     style APP fill:none,stroke:#868E96,stroke-dasharray:5 4
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -183,7 +183,7 @@ def my_review(user_id, game_id):
 
 > [!NOTE]
 > `plays` is the reference example of this convention (NFR-09, written down in
-> [CONTRIBUTING.md](../CONTRIBUTING.md)). The older blueprints still keep their SQL next to the routes and
+> [CONTRIBUTING.md](../.github/CONTRIBUTING.md)). The older blueprints still keep their SQL next to the routes and
 > are being moved by their owners.
 
 ### Database access: `app/db.py`
@@ -221,7 +221,7 @@ Each statement exists in two places on purpose:
 
 | Copy | Purpose | Ends with |
 |---|---|---|
-| `sql/<member>_<area>.sql` | Demonstration. Runs in `psql` from top to bottom and shows constraints rejecting bad data. CI runs every file | `ROLLBACK` |
+| `db/sql/<member>_<area>.sql` | Demonstration. Runs in `psql` from top to bottom and shows constraints rejecting bad data. CI runs every file | `ROLLBACK` |
 | `app/<feature>/queries.py` (or the blueprint) | The application. Same statement with `%s` parameters | `COMMIT` |
 
 ## Quality checks
@@ -233,7 +233,7 @@ flowchart LR
     PR(["Pull request<br/>or push to main"]):::shared --> PG[("Fresh<br/>PostgreSQL 16")]:::db
     PG --> I["App imports<br/>create_app()"]:::shared
     I --> S["Schema + seed<br/>python db/seed.py"]:::db
-    S --> F["Every sql/*.sql<br/>ON_ERROR_STOP"]:::db
+    S --> F["Every db/sql/*.sql<br/>ON_ERROR_STOP"]:::db
     F --> T["pytest"]:::shared
     T --> OK(["✅ Green check"]):::shared
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -265,30 +265,40 @@ flowchart LR
 
 ```
 tabletop-nights/
-├── app/                      Flask application
+├── app/                      the Flask application
 │   ├── __init__.py           application factory, blueprint registration
+│   ├── __main__.py           starts the development server: python -m app
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
 │   ├── main/                 home page: database status, next events
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
-│   │   └── queries.py        all SQL of the area
+│   │   └── queries.py        all SQL of the area (the convention for every blueprint)
 │   ├── dev/                  temporary development login
-│   └── templates/            Jinja2 templates (base.html + one folder per blueprint)
-├── db/
+│   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
+│   ├── requirements.txt      Python dependencies
+│   └── .env.example          settings template, copied to .env in the root
+├── db/                       everything about the database
 │   ├── schema.sql            13 tables, keys, CHECK / UNIQUE constraints, capacity trigger, indexes
 │   ├── seed.py               sample data (Faker tr_TR + real game list), fixed seed
-│   └── data/                 categories.csv and games.csv (the real board game catalog)
-├── sql/                      each member's CRUD operations and complex queries (runnable with psql)
+│   ├── data/                 categories.csv and games.csv (the real board game catalog)
+│   ├── sql/                  each member's CRUD operations and complex queries (runnable with psql)
+│   └── docker-compose.yml    PostgreSQL 16
 ├── tests/                    pytest: smoke tests and the plays tests (need the seeded database)
-├── docs/                     documentation pages (also the source of the GitHub wiki)
-├── scripts/                  dev shortcut, wiki publishing
-├── ai-usage/                 one AI usage log per member
-├── .github/                  CI workflow, CODEOWNERS, issue and pull request templates
-├── docker-compose.yml        PostgreSQL 16
-├── run.py                    starts the development server
-└── PLAN.md                   progress and work plan
+├── docs/                     everything to read
+│   ├── *.md                  documentation pages (also the source of the GitHub wiki)
+│   ├── PLAN.md               progress and work plan
+│   ├── test-scenarios.md     one manual scenario per functional requirement
+│   ├── assets/               banner and figures (SVG, light and dark)
+│   ├── milestones/           Milestone 1 proposal and Milestone 2 report
+│   ├── milestone3/           report sections of the members
+│   └── ai-usage/             AI usage rules (README.md) and one log per member
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing
+├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
+├── README.md
+├── CITATION.cff              how to cite the project
+└── AGENTS.md · CLAUDE.md     rules for AI coding agents
 ```
 
 </details>

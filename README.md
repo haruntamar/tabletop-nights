@@ -93,7 +93,7 @@ flowchart LR
 | Complex queries in SQL | `█████████` | 9 / 9 |
 | Complex queries behind a page | `███░░░░░░` | 3 / 9 |
 
-Open tasks, each with an owner and a target date: [PLAN.md](PLAN.md) and the
+Open tasks, each with an owner and a target date: [PLAN.md](docs/PLAN.md) and the
 [project board](https://github.com/users/haruntamar/projects/1).
 
 [done]: https://img.shields.io/badge/done-2F9E44?style=flat-square
@@ -107,27 +107,27 @@ Requirements: Python 3.11+, Docker Desktop (or a local PostgreSQL 16).
 **Windows (PowerShell)**
 
 ```powershell
-pip install -r requirements.txt
-copy .env.example .env
-docker compose up -d          # PostgreSQL 16 on localhost:5432 (user/password/db: tabletop)
+pip install -r app/requirements.txt
+copy app\.env.example .env
+docker compose -f db/docker-compose.yml up -d          # PostgreSQL 16 on localhost:5432 (user/password/db: tabletop)
 python db/seed.py             # creates all 13 tables (db/schema.sql) and fills them with sample data
-python run.py                 # http://127.0.0.1:5000
+python -m app                 # http://127.0.0.1:5000
 python -m pytest              # tests (need the seeded database)
 ```
 
 **macOS / Linux**
 
 ```bash
-pip install -r requirements.txt
-cp .env.example .env
-docker compose up -d
+pip install -r app/requirements.txt
+cp app/.env.example .env
+docker compose -f db/docker-compose.yml up -d
 python db/seed.py
-python run.py
+python -m app
 python -m pytest
 ```
 
 > [!TIP]
-> After the first `pip install`, one command does the rest: `.\dev start` on Windows or
+> After the first `pip install`, one command does the rest: `scripts\dev start` on Windows or
 > `./scripts/dev.sh start` on macOS / Linux starts the database, loads the sample data if the tables are
 > missing, and runs Flask.
 
@@ -145,12 +145,12 @@ python -m pytest
 <summary><b>All shortcut commands</b></summary>
 
 ```powershell
-.\dev start                     # database up (+ tables and data if empty), SQL shell in a new tab, Flask here
-.\dev db                        # SQL shell (psql)
-.\dev sql sql\osman_catalog.sql # run a member's SQL file
-.\dev seed                      # recreate the tables and the sample data
-.\dev test                      # tests
-.\dev stop                      # stop the database (data is kept)
+scripts\dev start                     # database up (+ tables and data if empty), SQL shell in a new tab, Flask here
+scripts\dev db                        # SQL shell (psql)
+scripts\dev sql db\sql\osman_catalog.sql # run a member's SQL file
+scripts\dev seed                      # recreate the tables and the sample data
+scripts\dev test                      # tests
+scripts\dev stop                      # stop the database (data is kept)
 ```
 
 On macOS / Linux the same commands are `./scripts/dev.sh start`, `./scripts/dev.sh db` and so on.
@@ -169,11 +169,11 @@ docker exec -it tabletop_db psql -U tabletop -d tabletop
 Run a member's SQL file. Write operations are wrapped in `BEGIN ... ROLLBACK`, so the data does not change:
 
 ```powershell
-cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < sql\osman_catalog.sql"
+cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < db\sql\osman_catalog.sql"
 ```
 
 ```bash
-docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/osman_catalog.sql
+docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/osman_catalog.sql
 ```
 
 `python db/seed.py` can be run again at any time. It drops and recreates every table and produces the same
@@ -199,7 +199,7 @@ flowchart LR
 
     H -- "psycopg2 · parameterized SQL" --> DB[("🐘 PostgreSQL 16<br/>13 tables · constraints · trigger")]:::db
     S["db/seed.py<br/>schema + sample data"]:::shared --> DB
-    F["sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "same statements,<br/>runnable in psql" .-> DB
+    F["db/sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "same statements,<br/>runnable in psql" .-> DB
 
     style APP fill:none,stroke:#868E96,stroke-dasharray:5 4
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -263,8 +263,9 @@ results · ~420 reviews.
 
 ```
 tabletop-nights/
-├── app/                      Flask application
+├── app/                      the Flask application
 │   ├── __init__.py           application factory, blueprint registration
+│   ├── __main__.py           starts the development server: python -m app
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
 │   ├── main/                 home page: database status, next events
@@ -273,37 +274,40 @@ tabletop-nights/
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
 │   ├── dev/                  temporary development login
-│   └── templates/            Jinja2 templates (base.html + one folder per blueprint)
-├── db/
+│   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
+│   ├── requirements.txt      Python dependencies
+│   └── .env.example          settings template, copied to .env in the root
+├── db/                       everything about the database
 │   ├── schema.sql            13 tables, keys, CHECK / UNIQUE constraints, capacity trigger, indexes
 │   ├── seed.py               sample data (Faker tr_TR + real game list), fixed seed
-│   └── data/                 categories.csv and games.csv (the real board game catalog)
-├── sql/                      each member's CRUD operations and complex queries (runnable with psql)
+│   ├── data/                 categories.csv and games.csv (the real board game catalog)
+│   ├── sql/                  each member's CRUD operations and complex queries (runnable with psql)
+│   └── docker-compose.yml    PostgreSQL 16
 ├── tests/                    pytest: smoke tests and the plays tests (need the seeded database)
-├── docs/                     documentation pages (also the source of the GitHub wiki)
+├── docs/                     everything to read
+│   ├── *.md                  documentation pages (also the source of the GitHub wiki)
+│   ├── PLAN.md               progress and work plan
+│   ├── test-scenarios.md     one manual scenario per functional requirement
 │   ├── assets/               banner and figures (SVG, light and dark)
 │   ├── milestones/           Milestone 1 proposal and Milestone 2 report
 │   ├── milestone3/           report sections of the members
-│   └── test-scenarios.md     one manual scenario per functional requirement
-├── scripts/                  dev shortcut, wiki publishing
-├── ai-usage/                 one AI usage log per member
-├── .github/                  CI workflow, CODEOWNERS, issue and pull request templates
-├── docker-compose.yml        PostgreSQL 16
-├── run.py                    starts the development server
-├── dev.cmd                   Windows shortcut for scripts/dev.ps1
-├── PLAN.md                   progress and work plan
-└── AGENTS.md · CONTRIBUTING.md · AI_USAGE.md · CLAUDE.md
+│   └── ai-usage/             AI usage rules (README.md) and one log per member
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing
+├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
+├── README.md
+├── CITATION.cff              how to cite the project
+└── AGENTS.md · CLAUDE.md     rules for AI coding agents
 ```
 
 ## 👥 Team
 
 | Member | Area | Tables | FRs | Queries | SQL file |
 |---|---|---|---|---|---|
-| **Harun Yahya Tamar** (leader) · [@haruntamar](https://github.com/haruntamar) | ![Accounts and admin](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | FR-01 – FR-04 | Q-01, Q-02 | [`harun_accounts.sql`](sql/harun_accounts.sql) |
-| **Osman Nurullah Okutan** · [@OsmanNurullahOkutan](https://github.com/OsmanNurullahOkutan) | ![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | FR-05 – FR-08 | Q-03 | [`osman_catalog.sql`](sql/osman_catalog.sql) |
-| **Muhammet Böler** · [@muhammetboler7](https://github.com/muhammetboler7) | ![Venues and events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | FR-09 – FR-12 | Q-04, Q-05 | [`muhammet_events.sql`](sql/muhammet_events.sql) |
-| **Ahmet Arif Akçay** · [@chillingXD](https://github.com/chillingXD) | ![Registrations and event games](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | FR-13 – FR-16 | Q-06, Q-07 | [`ahmet_registrations.sql`](sql/ahmet_registrations.sql) |
-| **Efe Bekteş** · [@itu-itis25-bektes23](https://github.com/itu-itis25-bektes23) | ![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | FR-17 – FR-20 | Q-08, Q-09 | [`efe_plays.sql`](sql/efe_plays.sql) |
+| **Harun Yahya Tamar** (leader) · [@haruntamar](https://github.com/haruntamar) | ![Accounts and admin](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | FR-01 – FR-04 | Q-01, Q-02 | [`harun_accounts.sql`](db/sql/harun_accounts.sql) |
+| **Osman Nurullah Okutan** · [@OsmanNurullahOkutan](https://github.com/OsmanNurullahOkutan) | ![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | FR-05 – FR-08 | Q-03 | [`osman_catalog.sql`](db/sql/osman_catalog.sql) |
+| **Muhammet Böler** · [@muhammetboler7](https://github.com/muhammetboler7) | ![Venues and events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | FR-09 – FR-12 | Q-04, Q-05 | [`muhammet_events.sql`](db/sql/muhammet_events.sql) |
+| **Ahmet Arif Akçay** · [@chillingXD](https://github.com/chillingXD) | ![Registrations and event games](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | FR-13 – FR-16 | Q-06, Q-07 | [`ahmet_registrations.sql`](db/sql/ahmet_registrations.sql) |
+| **Efe Bekteş** · [@itu-itis25-bektes23](https://github.com/itu-itis25-bektes23) | ![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | FR-17 – FR-20 | Q-08, Q-09 | [`efe_plays.sql`](db/sql/efe_plays.sql) |
 
 Contact: tamar24@itu.edu.tr · okutano24@itu.edu.tr · boler24@itu.edu.tr · akcaya24@itu.edu.tr · bektes23@itu.edu.tr
 
@@ -376,5 +380,5 @@ flowchart LR
 | 👥 [Team and workflow](docs/Team-and-Workflow.md) | Who owns what, and how does a change reach `main`? |
 | ✅ [Test scenarios](docs/test-scenarios.md) | How is each functional requirement checked by hand? |
 
-Rules for contributors and AI tools: [CONTRIBUTING.md](CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) ·
-[AI_USAGE.md](AI_USAGE.md).
+Rules for contributors and AI tools: [CONTRIBUTING.md](.github/CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) ·
+[AI usage reporting](docs/ai-usage/README.md).

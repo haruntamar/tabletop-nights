@@ -1,6 +1,6 @@
 # AI usage log: Muhammet Böler
 
-Report only sessions for this project. See [AI_USAGE.md](../AI_USAGE.md).
+Report only sessions for this project. See [the reporting rules](README.md).
 
 | Week (Monday) | Tool | Input tokens | Output tokens | Total tokens | Source | Notes |
 |---|---|---|---|---|---|---|

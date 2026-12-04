@@ -2,7 +2,7 @@
 -- Efe Bekteş - play_sessions, play_results, game_reviews
 -- FR-17, FR-18, FR-19, FR-20 · complex queries Q-08, Q-09
 --
--- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/efe_plays.sql
+-- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/efe_plays.sql
 -- Write operations run inside BEGIN ... ROLLBACK so the demo can be repeated.
 -- =====================================================================
 \set ON_ERROR_STOP on

@@ -1,12 +1,12 @@
 # 🔎 SQL queries
 
 Every statement in this project is written by hand and run through psycopg2 with parameters. Each member
-has one file in [`sql/`](../sql) with the CRUD operations of his tables and his complex queries.
+has one file in [`db/sql/`](../db/sql) with the CRUD operations of his tables and his complex queries.
 
 > [!TIP]
 > The files run in `psql` from top to bottom, and write operations are wrapped in `BEGIN ... ROLLBACK`, so
 > running a file never changes the data:
-> `docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/efe_plays.sql`
+> `docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/efe_plays.sql`
 
 ## The nine complex queries
 
@@ -121,7 +121,7 @@ flowchart LR
     classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
 ```
 
-The source is in [`sql/harun_accounts.sql`](../sql/harun_accounts.sql).
+The source is in [`db/sql/harun_accounts.sql`](../db/sql/harun_accounts.sql).
 
 </details>
 
@@ -157,7 +157,7 @@ number of matches in the same round trip as the page of 20 rows. The full statem
 The count is a pre-aggregated subquery joined with `LEFT JOIN`, so an event without registrations has all
 its seats free and not `NULL`. The filter "an event where this game is planned" is a correlated `EXISTS`
 over `event_games` and `collection_items`. The source is in
-[`sql/muhammet_events.sql`](../sql/muhammet_events.sql).
+[`db/sql/muhammet_events.sql`](../db/sql/muhammet_events.sql).
 
 </details>
 
@@ -172,7 +172,7 @@ For a venue *v* with its set of events *E* in the last 90 days:
 
 This is the average of the ratios, not the ratio of the sums: a small event that was full counts as much
 as a large one. `HAVING COUNT(e.event_id) >= 1` keeps only venues that held an event in the period. The
-source is in [`sql/muhammet_events.sql`](../sql/muhammet_events.sql).
+source is in [`db/sql/muhammet_events.sql`](../db/sql/muhammet_events.sql).
 
 </details>
 

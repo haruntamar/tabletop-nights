@@ -37,7 +37,7 @@ To be added before submission (taken from the running application with the sampl
 ## SQL and transactions
 
 All statements are in `app/plays/queries.py` as named constants; the routes contain no SQL. The same
-statements run in `psql` from `sql/efe_plays.sql`.
+statements run in `psql` from `db/sql/efe_plays.sql`.
 
 ### Record a played game (FR-17): one transaction
 
@@ -99,4 +99,4 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 ## AI usage
 
-From `ai-usage/efe.md`. To be completed with the token numbers of the local logs before submission.
+From `docs/ai-usage/efe.md`. To be completed with the token numbers of the local logs before submission.

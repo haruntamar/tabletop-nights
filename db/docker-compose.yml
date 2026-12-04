@@ -1,3 +1,7 @@
+# Start from the repository root:  docker compose -f db/docker-compose.yml up -d
+# The fixed project name keeps the same data volume as before this file moved here.
+name: tabletop-nights
+
 services:
   db:
     image: postgres:16

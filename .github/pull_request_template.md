@@ -12,7 +12,7 @@ Closes #
 - [ ] Changes stay inside my area, or its owner has reviewed them (AGENTS.md, section 5).
 - [ ] `python db/seed.py` and the app run without errors; I tried the pages or SQL I changed.
 - [ ] Schema changes (if any) are also in `db/seed.py` and agreed with the team.
-- [ ] AI used: the tool, the generated parts and my changes are described below and the tokens are logged in `ai-usage/<name>.md`.
+- [ ] AI used: the tool, the generated parts and my changes are described below and the tokens are logged in `docs/ai-usage/<name>.md`.
 
 ## AI usage
 
@@ -21,4 +21,4 @@ Closes #
 - Tool:
 - Generated:
 - Human changes:
-- Tokens logged: <!-- yes, in ai-usage/<name>.md -->
+- Tokens logged: <!-- yes, in docs/ai-usage/<name>.md -->

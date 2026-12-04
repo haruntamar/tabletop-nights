@@ -11,4 +11,4 @@ AGENTS.md above is the single source of truth for this repository. Everything in
 - Never run `git push`, `git merge` or anything that changes `main`.
 - Commits carry no AI author lines (no `Co-Authored-By` for Claude, no "Generated with Claude Code").
 - Before you finish, run the app or the SQL you changed and show the result.
-- End with what you checked and what you could not check, and remind your human to log tokens (AI_USAGE.md).
+- End with what you checked and what you could not check, and remind your human to log tokens (docs/ai-usage/README.md).

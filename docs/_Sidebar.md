@@ -12,5 +12,5 @@
 ---
 
 - [Test scenarios](test-scenarios.md)
-- [Work plan](../PLAN.md)
+- [Work plan](PLAN.md)
 - [Repository](../README.md)

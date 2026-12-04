@@ -2,7 +2,7 @@
 -- Ahmet Arif Akçay - event_registrations, event_games
 -- FR-13, FR-14, FR-15, FR-16 · complex queries Q-06, Q-07
 --
--- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/ahmet_registrations.sql
+-- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/ahmet_registrations.sql
 -- Write operations run inside BEGIN ... ROLLBACK so the demo can be repeated.
 -- =====================================================================
 \set ON_ERROR_STOP on

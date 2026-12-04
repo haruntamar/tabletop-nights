@@ -2,7 +2,7 @@
 -- Muhammet Böler - venues, events
 -- FR-09, FR-10, FR-11, FR-12 · complex queries Q-04, Q-05
 --
--- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/muhammet_events.sql
+-- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/muhammet_events.sql
 -- Write operations run inside BEGIN ... ROLLBACK so the demo can be repeated.
 -- =====================================================================
 \set ON_ERROR_STOP on
