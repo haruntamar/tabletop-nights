@@ -75,7 +75,7 @@ code or table it is.
 | Area | Owner | SQL | Pages | Open issues |
 |---|---|:---:|:---:|---|
 | Catalog and collections | Osman Nurullah Okutan | ![done][done] | ![live][live] | #16 – #21 |
-| Plays and reviews | Efe Bekteş | ![done][done] | ![live][live] | #33, #36, #37, #42 |
+| Plays and reviews | Efe Bekteş | ![done][done] | ![live][live] | #36 (waits for the other areas' test scenarios) |
 | Accounts and admin | Harun Yahya Tamar | ![done][done] | ![in progress][building] | #9 – #15 |
 | Venues and events | Muhammet Böler | ![done][done] | ![in progress][building] | #22 – #26 |
 | Registrations and event games | Ahmet Arif Akçay | ![done][done] | ![in progress][building] | #27 – #30 |

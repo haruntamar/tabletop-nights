@@ -145,7 +145,7 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 |---|---|---|---|---|
 | `auth` | Register, log in, log out, profile view and edit, change password, delete account | FR-01 – FR-03 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #9 – #12 |
 | `admin` | User list, suspend and role change, monthly report | FR-04 · Q-01, Q-02 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #13, #14 |
-| `catalog` (additions) | Category management, play statistics on the game page | FR-06, FR-19 | ![Osman](https://img.shields.io/badge/Osman-0CA678?style=flat-square) | #16, #33 |
+| `catalog` (additions) | Category management | FR-06 | ![Osman](https://img.shields.io/badge/Osman-0CA678?style=flat-square) | #16 |
 | `events` | Venue list, create, edit and delete; create, edit and cancel an event; upcoming events with filters; venue popularity | FR-09 – FR-12 · Q-04, Q-05 | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | #22 – #26 |
 | `registrations` | Register and cancel with waitlist promotion; waitlist positions; participant list with reliability; attendance; offering and approving games | FR-13 – FR-16 · Q-06, Q-07 | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | #27 – #30 |
 

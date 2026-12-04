@@ -135,11 +135,11 @@ From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
 
 | Week | Tool | Input tokens | Output tokens | Total |
 |---|---|---:|---:|---:|
-| 30 Nov – 6 Dec 2026 | Claude Code | 110,412,131 | 408,563 | 110,820,694 |
+| 30 Nov – 6 Dec 2026 | Claude Code | 130,433,011 | 437,380 | 130,870,391 |
 
-Of the input tokens, 107,969,443 are cache reads: the same conversation is read again at every step, so
+Of the input tokens, 127,271,451 are cache reads: the same conversation is read again at every step, so
 the number measures the length of the session, not the amount of new text. The numbers are from the local
-session log up to 4 December 2026, 16:00 UTC, counted once per message.
+session log up to 4 December 2026, 17:23 UTC, counted once per message.
 
 What the tool produced in my area: the plays blueprint with its queries module and templates, the change
 of the seed size, the tests of the plays area, this report section, and the project documentation
@@ -171,7 +171,5 @@ Decisions inside the plays area that the tool proposed and I accepted by merging
 | Without a chosen winner, the single highest score wins; a tie asks for a choice | Fewer clicks in the usual case, no silent guess in a tie | |
 | Only the recorder or the host can edit or delete a play, not an admin | As written in issue #31 | |
 
-> [!NOTE]
-> `TODO(efe)`: read this section once and change what I would say differently. Update the token row if
-> more sessions follow. The questions I should be able to answer about my part are collected in
-> [efe-questions.md](efe-questions.md).
+The questions I should be able to answer about my part are collected in
+[efe-questions.md](efe-questions.md).
