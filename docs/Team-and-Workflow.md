@@ -62,7 +62,7 @@ is by deliverable, not by number of commits: a pull request is listed under the 
 | **Osman Nurullah Okutan**<br/>[okutano24@itu.edu.tr](mailto:okutano24@itu.edu.tr) | [#1][pr1] Flask application skeleton, game catalog with search (Q-03), collections · [#2][pr2] team rules, AI usage reporting, pull request template, CI · [#3][pr3] CI fix · [#8][pr8] CODEOWNERS for all members · [#45][pr45] work plan as issues and project board · [#46][pr46] dev helper | Category management, catalog of about 500 games, guest visibility, form errors and mobile layout (issues #16 – #21) |
 | **Muhammet Böler**<br/>[boler24@itu.edu.tr](mailto:boler24@itu.edu.tr) | [#4][pr4] venue and event CRUD in SQL, capacity trigger demonstration, Q-04, Q-05 | Venue pages, create, edit and cancel events, upcoming events with filters, venue popularity (issues #22 – #26) |
 | **Ahmet Arif Akçay**<br/>[akcaya24@itu.edu.tr](mailto:akcaya24@itu.edu.tr) | [#7][pr7] registration and waitlist transactions with row locking, event games, Q-06, Q-07 | Register and cancel with waitlist promotion, participant list and attendance, games for an event (issues #27 – #30) |
-| **Efe Bekteş**<br/>[bektes23@itu.edu.tr](mailto:bektes23@itu.edu.tr) | [#5][pr5] seed script with consistent sample data, play and review CRUD, Q-08, Q-09 · [#47][pr47] plays, dashboard, game statistics and review pages, seed of 500+ plays, SQL convention, test scenarios · [#48][pr48] blueprint registration and tests · [#49][pr49], [#50][pr50] README and documentation pages | Statistics on the catalog's game page, collecting the test scenarios, report section (issues #33, #36, #37, #42) |
+| **Efe Bekteş**<br/>[bektes23@itu.edu.tr](mailto:bektes23@itu.edu.tr) | [#5][pr5] seed script with consistent sample data, play and review CRUD, Q-08, Q-09 · [#47][pr47], [#48][pr48] plays, dashboard, game statistics and review pages with tests, seed of 500+ plays · [#53][pr53] play statistics on the catalog page · [#54][pr54], [#55][pr55] SQL convention and `queries.py` modules for every blueprint · [#56][pr56], [#58][pr58] test scenario file, drafts for the other areas, and a test that runs its SQL · [#57][pr57], [#59][pr59], [#60][pr60] report section with screenshots, daytime event hours in the seed · [#49][pr49], [#50][pr50] README and documentation pages · [#51][pr51] citation file and this table · [#52][pr52] repository layout · [#61][pr61] dev script fix | Checking the other areas' test scenarios as their owners complete them (issue #36) |
 
 > [!NOTE]
 > AI tools were used in this project and are reported, not hidden: every pull request names the tool and
@@ -86,6 +86,17 @@ repository** on the GitHub page.
 [pr48]: https://github.com/haruntamar/tabletop-nights/pull/48
 [pr49]: https://github.com/haruntamar/tabletop-nights/pull/49
 [pr50]: https://github.com/haruntamar/tabletop-nights/pull/50
+[pr51]: https://github.com/haruntamar/tabletop-nights/pull/51
+[pr52]: https://github.com/haruntamar/tabletop-nights/pull/52
+[pr53]: https://github.com/haruntamar/tabletop-nights/pull/53
+[pr54]: https://github.com/haruntamar/tabletop-nights/pull/54
+[pr55]: https://github.com/haruntamar/tabletop-nights/pull/55
+[pr56]: https://github.com/haruntamar/tabletop-nights/pull/56
+[pr57]: https://github.com/haruntamar/tabletop-nights/pull/57
+[pr58]: https://github.com/haruntamar/tabletop-nights/pull/58
+[pr59]: https://github.com/haruntamar/tabletop-nights/pull/59
+[pr60]: https://github.com/haruntamar/tabletop-nights/pull/60
+[pr61]: https://github.com/haruntamar/tabletop-nights/pull/61
 
 ## Course rules that are never broken
 

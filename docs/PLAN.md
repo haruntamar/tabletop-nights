@@ -88,16 +88,16 @@ everything the Milestone 1 and 2 reports promise that is not built yet.
 
 ### Efe Bekteş (`area: plays`)
 
-| Issue | Task | Target |
-|---|---|---|
-| #31 | Record, edit and delete a played game (FR-17) | 9 Dec |
-| #32 | Personal dashboard (FR-18, Q-09) | 9 Dec |
-| #33 | Game statistics and most played games (FR-19, Q-08) | 9 Dec |
-| #34 | Write, edit and delete reviews; admin removes reviews (FR-20) | 9 Dec |
-| #35 | Seed size as promised: at least 500 play records (NFR-10) | 9 Dec |
-| #36 | Test scenario for every functional requirement (NFR-10) | 10 Dec |
-| #37 | SQL in data-access modules per feature (NFR-09) | 10 Dec |
-| #42 | Milestone 3 report: own section (Efe Bekteş) | 10 Dec |
+| Issue | Task | Target | State |
+|---|---|---|---|
+| #31 | Record, edit and delete a played game (FR-17) | 9 Dec | done, 4 Dec |
+| #32 | Personal dashboard (FR-18, Q-09) | 9 Dec | done, 4 Dec |
+| #33 | Game statistics and most played games (FR-19, Q-08) | 9 Dec | done, 4 Dec |
+| #34 | Write, edit and delete reviews; admin removes reviews (FR-20) | 9 Dec | done, 4 Dec |
+| #35 | Seed size as promised: at least 500 play records (NFR-10) | 9 Dec | done, 4 Dec |
+| #37 | SQL in data-access modules per feature (NFR-09) | 10 Dec | done, 4 Dec |
+| #42 | Milestone 3 report: own section (Efe Bekteş) | 10 Dec | done, 4 Dec |
+| #36 | Test scenario for every functional requirement (NFR-10) | 10 Dec | Efe's part done: file, format, FR-17 – FR-20, and a test that runs the SQL. Open until the owners complete FR-01 – FR-16 (search `docs/test-scenarios.md` for `TODO(` and your name) |
 
 ## Order of work
 
