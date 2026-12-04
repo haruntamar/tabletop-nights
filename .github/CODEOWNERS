@@ -20,4 +20,8 @@
 /db/seed.py                @itu-itis25-bektes23
 /sql/efe_plays.sql         @itu-itis25-bektes23
 
-# Muhammet (venues, events) and Ahmet (registrations): add their GitHub usernames here.
+# Venues and events: Muhammet
+/sql/muhammet_events.sql   @muhammetboler7
+
+# Registrations and event games: Ahmet
+/sql/ahmet_registrations.sql @chillingXD
