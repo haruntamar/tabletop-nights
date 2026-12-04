@@ -268,12 +268,13 @@ tabletop-nights/
 │   ├── __main__.py           starts the development server: python -m app
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
-│   ├── main/                 home page: database status, next events
+│   ├── main/                 home page drawn from live data, the die (/roll)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
 │   ├── dev/                  temporary development login
+│   ├── static/               the theme (css/app.css) and the scripts of the home page
 │   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
 │   ├── requirements.txt      Python dependencies
 │   └── .env.example          settings template, copied to .env in the root
