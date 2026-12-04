@@ -669,7 +669,7 @@ marked attendance. `TODO(ahmet)`: add the two queries that find these events and
 3. Remove ⟦?⟧ a confirmed participant. Expected: his registration is deleted, and the first user on the
    waitlist is confirmed in the same step.
    ```sql
-   SELECT COUNT(*) FILTER (WHERE status = 'confirmed') AS confirmed, e.max_players
+   SELECT COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, e.max_players
    FROM event_registrations r JOIN events e ON e.event_id = r.event_id
    WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
    ```
