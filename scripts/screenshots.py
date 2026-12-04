@@ -1,7 +1,7 @@
 """Take the screenshots of the application: the home page for the README and the seven pages of the
 Milestone 3 report section of the plays area.
 
-    python scripts/screenshots.py              # writes docs/assets/home-*.png and docs/milestone3/screenshots/*.png
+    python scripts/screenshots.py              # writes docs/assets/app-*.png and docs/milestone3/screenshots/*.png
     python scripts/screenshots.py --html-only  # only the HTML pages, no browser needed
 
 Needs the seeded database (python db/seed.py). It does not need a running server and changes no
@@ -29,7 +29,8 @@ HOME_OUT = ROOT / "docs" / "assets"
 STATIC = ROOT / "app" / "static"
 
 # Height of the browser window per picture, so that the whole page is in it.
-HEIGHTS = {"home-dark": 3350, "home-light": 3350, "01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
+HEIGHTS = {"app-home-dark": 860, "app-home-light": 860, "app-nights": 650, "app-board": 700, "app-season": 500,
+           "app-results": 720, "01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
            "05-most-played": 1150, "06-game-statistics-review-form": 1500, "07-game-statistics-admin": 1500}
 
 # Rows of the sample data that make good pictures. Suspended users cannot log in, so they are skipped.
@@ -82,10 +83,19 @@ def standalone(html, theme="dark"):
                         f'<html lang="en" data-bs-theme="{theme}" data-motion="off">')
 
 
+def only(html, section):
+    """The page with one section of the home page and nothing around it."""
+    css = (f"<style>.site-nav,.hero,.site-footer,main>*:not(#{section}){{display:none!important}}"
+           f"main.page{{padding:30px 0 34px!important}}#{section}{{padding-top:0!important}}</style></head>")
+    return html.replace("</head>", css, 1)
+
+
 def render_home(app):
-    """The home page as a visitor sees it, in both themes."""
+    """The home page as a visitor sees it: the first screen in both themes, and four sections alone."""
     html = app.test_client().get("/").get_data(as_text=True)
-    return [("home-dark.html", standalone(html, "dark")), ("home-light.html", standalone(html, "light"))]
+    dark = standalone(html, "dark")
+    return ([("app-home-dark.html", dark), ("app-home-light.html", standalone(html, "light"))]
+            + [(f"app-{name}.html", only(dark, name)) for name in ("nights", "board", "season", "results")])
 
 
 def render_pages(app):
@@ -139,14 +149,14 @@ def find_browser():
     return None
 
 
-def screenshot(browser, html_file, png_file, profile_dir, height=900):
+def screenshot(browser, html_file, png_file, profile_dir, height=900, width=1280):
     url = html_file.resolve().as_uri()
     if "firefox" in Path(browser).name.lower():
         cmd = [browser, "--headless", "--no-remote", "--profile", str(profile_dir),
-               "--window-size", f"1280,{height}", "--screenshot", str(png_file), url]
+               "--window-size", f"{width},{height}", "--screenshot", str(png_file), url]
     else:
         cmd = [browser, "--headless", "--hide-scrollbars", f"--user-data-dir={profile_dir}",
-               f"--window-size=1280,{height}", f"--screenshot={png_file}", url]
+               f"--window-size={width},{height}", f"--screenshot={png_file}", url]
     subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -171,12 +181,13 @@ def main():
         if browser is None:
             raise SystemExit("No browser found. Install Firefox or Chrome, or set BROWSER to its path.")
         for name, _ in home + pages:
-            folder = HOME_OUT if name.startswith("home-") else args.out
+            is_home = name.startswith("app-")
+            folder = HOME_OUT if is_home else args.out
             png = folder / name.replace(".html", ".png")
             profile = Path(tmp) / "profile"
             shutil.rmtree(profile, ignore_errors=True)
             profile.mkdir()
-            screenshot(browser, html_dir / name, png, profile, HEIGHTS.get(png.stem, 900))
+            screenshot(browser, html_dir / name, png, profile, HEIGHTS.get(png.stem, 900), 1440 if is_home else 1280)
             print("wrote", png.relative_to(ROOT) if png.is_relative_to(ROOT) else png)
 
 
