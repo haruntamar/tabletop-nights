@@ -239,7 +239,8 @@ def seed_events(cur, users, venues):
             start = NOW + timedelta(days=rnd.randint(1, 60))
         else:
             start = NOW - timedelta(days=rnd.randint(1, 180))
-        start = start.replace(hour=rnd.choice([10, 13, 15, 17, 18, 19]))  # UTC = TR-3
+        # Hours are UTC. Istanbul is UTC+3, so events start between 10:00 and 19:00 local time.
+        start = start.replace(hour=rnd.choice([7, 9, 11, 13, 15, 16]))
         end = start + timedelta(hours=rnd.choice([2, 3, 4, 5, 6]))
         max_players = rnd.randint(2, min(30, venue["capacity"]))
         if max_players < 4 and venue["capacity"] >= 4:

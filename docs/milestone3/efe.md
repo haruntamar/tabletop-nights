@@ -135,11 +135,11 @@ From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
 
 | Week | Tool | Input tokens | Output tokens | Total |
 |---|---|---:|---:|---:|
-| 30 Nov – 6 Dec 2026 | Claude Code | 73,589,665 | 360,970 | 73,950,635 |
+| 30 Nov – 6 Dec 2026 | Claude Code | 110,412,131 | 408,563 | 110,820,694 |
 
-Of the input tokens, 72,403,954 are cache reads: the same conversation is read again at every step, so
+Of the input tokens, 107,969,443 are cache reads: the same conversation is read again at every step, so
 the number measures the length of the session, not the amount of new text. The numbers are from the local
-session log up to 4 December 2026, 11:19 UTC, counted once per message.
+session log up to 4 December 2026, 16:00 UTC, counted once per message.
 
 What the tool produced in my area: the plays blueprint with its queries module and templates, the change
 of the seed size, the tests of the plays area, this report section, and the project documentation
@@ -147,7 +147,31 @@ of the seed size, the tests of the plays area, this report section, and the proj
 requests for their review: the SQL convention and its application to the other blueprints, the test
 scenario file with drafts for the other requirements, the citation file, and the layout of the repository.
 
+### My own part in this work
+
+The tool wrote the code and the text; the direction, the order and the acceptance were mine:
+
+- I had the work plan read first and the eight issues of my area done in one pass, each pushed as a pull
+  request that the team reviewed, instead of committing to `main`.
+- I postponed restyling the pages and put the documentation first: the README, the pages in `docs/`, the
+  diagrams in one colour palette, and the rule that every picture must explain something.
+- I asked for the citation file with the five ITU addresses, the contributions table, and the tidy-up of
+  the repository root from 22 entries to 11 without deleting a file.
+- For the parts that belong to other members (moving their SQL to `queries.py`, the test scenarios of
+  FR-01 – FR-16) I chose to have drafts with marked placeholders prepared for them, so that their owners
+  review and complete them instead of starting from nothing.
+- The screenshots of my pages are taken from the seeded database, not drawn or mocked.
+
+Decisions inside the plays area that the tool proposed and I accepted by merging them:
+
+| Decision | Why | Still to confirm |
+|---|---|---|
+| A participant is a user with a confirmed registration who is not marked as a no-show | Requiring `attended` would block recording until the attendance page exists | With Ahmet, when FR-16 is built (asked in issue #29) |
+| Any catalog game can be recorded; the games approved for the event are listed first | A group may play a game nobody offered beforehand | |
+| Without a chosen winner, the single highest score wins; a tie asks for a choice | Fewer clicks in the usual case, no silent guess in a tie | |
+| Only the recorder or the host can edit or delete a play, not an admin | As written in issue #31 | |
+
 > [!NOTE]
-> `TODO(efe)`: before submission, add what I changed or decided myself in this work, and update the token
-> row if more sessions follow. I must be able to explain every statement in `app/plays/queries.py`; the
-> section "SQL and transactions" above is the summary to prepare from.
+> `TODO(efe)`: read this section once and change what I would say differently. Update the token row if
+> more sessions follow. The questions I should be able to answer about my part are collected in
+> [efe-questions.md](efe-questions.md).
