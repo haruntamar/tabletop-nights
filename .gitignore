@@ -37,6 +37,7 @@ ENV/
 scratch/
 *.tmp
 *.log
+.pytest_cache/
 
 # Course Reference & Rubrics (Keep local, ignore from git)
 BBF 302E - Project Guidelines - Fall 2026_v4.pdf
@@ -51,5 +52,6 @@ odevtanim.png
 .vscode/
 .claude/settings.local.json
 
-# Wiki build output (scripts/publish-wiki.sh)
+# Output of the helper scripts
 .wiki-build/
+docs/milestone3/screenshots/*.html

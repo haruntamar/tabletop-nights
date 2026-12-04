@@ -1,30 +1,36 @@
 # GitHub asks the owner to review every pull request that touches his files (AGENTS.md, section 5).
 # The last matching line wins, so the catch-all comes first.
 
-*                          @haruntamar
+*                               @haruntamar
 
 # Accounts, admin and the schema: Harun
-/db/schema.sql             @haruntamar
-/db/sql/harun_accounts.sql    @haruntamar
+/db/schema.sql                  @haruntamar
+/db/sql/harun_accounts.sql      @haruntamar
 
 # Catalog and collections: Osman
-/app/catalog/              @OsmanNurullahOkutan
-/app/collection/           @OsmanNurullahOkutan
-/app/templates/catalog/    @OsmanNurullahOkutan
-/app/templates/collection/ @OsmanNurullahOkutan
-/db/data/                  @OsmanNurullahOkutan
-/db/sql/osman_catalog.sql     @OsmanNurullahOkutan
-/.github/                  @OsmanNurullahOkutan
+/app/catalog/                   @OsmanNurullahOkutan
+/app/collection/                @OsmanNurullahOkutan
+/app/templates/catalog/         @OsmanNurullahOkutan
+/app/templates/collection/      @OsmanNurullahOkutan
+/db/data/                       @OsmanNurullahOkutan
+/db/sql/osman_catalog.sql       @OsmanNurullahOkutan
+/.github/                       @OsmanNurullahOkutan
 
 # Plays, reviews and the seed script: Efe
-/app/plays/                @itu-itis25-bektes23
-/app/templates/plays/      @itu-itis25-bektes23
-/tests/test_plays.py       @itu-itis25-bektes23
-/db/seed.py                @itu-itis25-bektes23
-/db/sql/efe_plays.sql         @itu-itis25-bektes23
+/app/plays/                     @itu-itis25-bektes23
+/app/templates/plays/           @itu-itis25-bektes23
+/db/seed.py                     @itu-itis25-bektes23
+/db/sql/efe_plays.sql           @itu-itis25-bektes23
+/tests/test_plays.py            @itu-itis25-bektes23
+/tests/test_scenarios.py        @itu-itis25-bektes23
+/scripts/screenshots.py         @itu-itis25-bektes23
+/docs/test-scenarios.md         @itu-itis25-bektes23
+/docs/milestone3/efe.md         @itu-itis25-bektes23
+/docs/milestone3/efe-questions.md @itu-itis25-bektes23
+/docs/milestone3/screenshots/   @itu-itis25-bektes23
 
 # Venues and events: Muhammet
-/db/sql/muhammet_events.sql   @muhammetboler7
+/db/sql/muhammet_events.sql     @muhammetboler7
 
 # Registrations and event games: Ahmet
 /db/sql/ahmet_registrations.sql @chillingXD

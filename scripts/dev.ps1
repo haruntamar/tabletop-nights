@@ -3,7 +3,7 @@
 #   scripts\dev db              SQL shell (psql) on the database
 #   scripts\dev sql <file>      run a SQL file, e.g. scripts\dev sql db\sql\osman_catalog.sql
 #   scripts\dev seed            recreate all tables and the sample data
-#   scripts\dev test            smoke tests
+#   scripts\dev test            all tests
 #   scripts\dev stop            stop the database container (data is kept)
 param(
     [ValidateSet("start", "db", "sql", "seed", "test", "stop", "help")]
