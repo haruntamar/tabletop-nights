@@ -88,8 +88,13 @@ def test_statistics_pages_answer(client, app):
     page = client.get(f"/plays/games/{top['game_id']}")
     assert page.status_code == 200
     assert b"Times played" in page.data
+    # The catalog's game page shows the same statistics and links to the plays page.
+    catalog_page = client.get(f"/games/{top['game_id']}")
+    assert catalog_page.status_code == 200
+    assert b"Times played" in catalog_page.data and b"Plays and reviews of this game" in catalog_page.data
     if never:
         assert b"has not been played" in client.get(f"/plays/games/{never['game_id']}").data
+        assert b"has not been played" in client.get(f"/games/{never['game_id']}").data
     assert client.get("/plays/games/999999").status_code == 404
     assert client.get("/plays/games?page=999").status_code == 200
 

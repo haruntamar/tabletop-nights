@@ -28,6 +28,10 @@
   <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ game.description or '–' }}</dd>
 </dl>
 
+<h2 class="h5">Play statistics</h2>
+{% include "plays/_game_stats.html" %}
+<p class="mt-2"><a href="{{ url_for('plays.game_statistics', game_id=game.game_id) }}">Plays and reviews of this game</a></p>
+
 <h2 class="h5">Owners ({{ owners|length }})</h2>
 <table class="table table-sm">
   <thead><tr><th>User</th><th>District</th><th>Condition</th></tr></thead>

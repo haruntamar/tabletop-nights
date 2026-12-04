@@ -8,6 +8,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from ..auth_helpers import admin_required
 from ..db import execute, get_db, query_all, query_one
+from ..plays import queries as play_queries
 
 bp = Blueprint("catalog", __name__, url_prefix="/games")
 
@@ -85,8 +86,10 @@ def game_detail(game_id):
     rating = query_one(
         "SELECT ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS n FROM game_reviews WHERE game_id = %s",
         (game_id,))
+    # FR-19: play statistics of the game (Q-08, owned by the plays area); None if never played.
+    stats = play_queries.game_stats(game_id)
     return render_template("catalog/detail.html", game=game, categories=categories,
-                           owners=owners, rating=rating)
+                           owners=owners, rating=rating, stats=stats)
 
 
 # ---------------------------------------------------------------------------
