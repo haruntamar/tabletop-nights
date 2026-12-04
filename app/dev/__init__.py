@@ -2,7 +2,7 @@
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
-from ..db import query_all
+from . import queries
 
 bp = Blueprint("dev", __name__, url_prefix="/dev")
 
@@ -13,12 +13,7 @@ def login_as():
         session["user_id"] = int(request.form["user_id"])
         flash("Logged in (development login).", "success")
         return redirect(url_for("main.index"))
-    users = query_all(
-        """SELECT u.user_id, u.username, u.role, p.display_name
-           FROM users u JOIN user_profiles p ON p.user_id = u.user_id
-           WHERE u.is_active
-           ORDER BY (u.role = 'admin') DESC, u.username
-           LIMIT 40""")
+    users = queries.login_candidates()
     return render_template("dev_login.html", users=users)
 
 
