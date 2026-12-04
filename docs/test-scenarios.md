@@ -1,7 +1,7 @@
 # Test scenarios
 
 One manual scenario for every functional requirement (FR-01 – FR-20), as promised in NFR-10. Each member
-writes the scenarios of his own requirements; Efe Bekteş collects and checks the file.
+owns the scenarios of his own requirements; Efe Bekteş collects and checks the file.
 
 All scenarios start from the sample data: run `python db/seed.py`, then `python -m app`, and open
 <http://127.0.0.1:5000>. Test accounts: `admin` / `admin123` (admin), `demo` / `demo123` (user); every
@@ -10,26 +10,38 @@ generated user has the password `password123`.
 A scenario passes when every expected result is seen. Run `python db/seed.py` again before repeating the
 scenarios, because they change data.
 
+> [!IMPORTANT]
+> **How to read the drafts.** FR-17 – FR-20 are finished. FR-05 – FR-08 were written from the live pages
+> and wait for their owner's confirmation. FR-01 – FR-04 and FR-09 – FR-16 are drafts for pages that do
+> not exist yet: the starting data, the SQL checks and the database rules are real, but
+>
+> - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
+> - **`TODO(name)`** marks a decision or a missing step for that owner (`harun`, `osman`, `muhammet`,
+>   `ahmet`). Search the file for `TODO(` to find every one.
+>
+> Owners, or the AI tools they work with: complete your own sections in the pull request that builds the
+> page, remove the markers and the warning box, and change your rows in the status table to "written".
+
 ## Status
 
 | FR | Feature | Owner | Scenario |
 |---|---|---|---|
-| FR-01 | Register an account | Harun Yahya Tamar | to be written |
-| FR-02 | Log in and log out | Harun Yahya Tamar | to be written |
-| FR-03 | Profile, password, delete own account | Harun Yahya Tamar | to be written |
-| FR-04 | Admin user management | Harun Yahya Tamar | to be written |
-| FR-05 | Browse and search the catalog | Osman Nurullah Okutan | to be written |
-| FR-06 | Admin game and category management | Osman Nurullah Okutan | to be written |
-| FR-07 | Manage the personal collection | Osman Nurullah Okutan | to be written |
-| FR-08 | Owners of a game | Osman Nurullah Okutan | to be written |
-| FR-09 | Venues | Muhammet Böler | to be written |
-| FR-10 | Create an event | Muhammet Böler | to be written |
-| FR-11 | Edit, cancel and delete an event | Muhammet Böler | to be written |
-| FR-12 | Upcoming events with filters | Muhammet Böler | to be written |
-| FR-13 | Games for an event | Ahmet Arif Akçay | to be written |
-| FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | to be written |
-| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | to be written |
-| FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | to be written |
+| FR-01 | Register an account | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
+| FR-02 | Log in and log out | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
+| FR-03 | Profile, password, delete own account | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
+| FR-04 | Admin user management | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
+| FR-05 | Browse and search the catalog | Osman Nurullah Okutan | from the live pages, owner to confirm |
+| FR-06 | Admin game and category management | Osman Nurullah Okutan | from the live pages, owner to confirm |
+| FR-07 | Manage the personal collection | Osman Nurullah Okutan | from the live pages, owner to confirm |
+| FR-08 | Owners of a game | Osman Nurullah Okutan | from the live pages, owner to confirm |
+| FR-09 | Venues | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+| FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+| FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+| FR-12 | Upcoming events with filters | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+| FR-13 | Games for an event | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
+| FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
+| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
+| FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
 | FR-17 | Record, edit and delete a played game | Efe Bekteş | [written](#fr-17-record-edit-and-delete-a-played-game) |
 | FR-18 | Personal dashboard | Efe Bekteş | [written](#fr-18-personal-dashboard) |
 | FR-19 | Game statistics and most played games | Efe Bekteş | [written](#fr-19-game-statistics-and-most-played-games) |
@@ -50,73 +62,634 @@ Use the same four parts for every requirement, so the file reads the same from t
 
 ### FR-01 Register an account
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(harun)`: when the page exists (issue #9), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
+
+**Start:** logged out. Choose a username and an e-mail that do not exist yet, for example `test_oyuncu` and
+`Test.Oyuncu@Example.com`.
+
+**Steps and expected results**
+
+1. Open `/auth/register` ⟦?⟧ from **Register** ⟦?⟧ in the navigation bar.
+2. Enter the username, the e-mail with capital letters, a password, the display name "Test Oyuncu", the
+   district "Kadıköy" and the experience level "beginner". Submit.
+   Expected: a success message ⟦?⟧ and the user is logged in, or is sent to the login page ⟦?⟧.
+3. Check the database: one account with a lower-case e-mail, a password hash that is not the password, and
+   exactly one profile.
+   ```sql
+   SELECT u.username, u.email, u.role, u.is_active, left(u.password_hash, 7) AS hash_start,
+          p.display_name, p.district, p.experience_level
+   FROM users u JOIN user_profiles p ON p.user_id = u.user_id
+   WHERE u.username = 'test_oyuncu';
+   -- email = test.oyuncu@example.com, role = user, is_active = t, one row
+   ```
+
+**Rules to try** (nothing is saved; in each case the query above still returns at most one row)
+
+| Input | Refused by | Message |
+|---|---|---|
+| The same username again | `UNIQUE (username)` | "This username is taken." ⟦?⟧ |
+| The same e-mail again, in any letter case | `UNIQUE (email)` and `CHECK (email = lower(email))` | "This e-mail is already registered." ⟦?⟧ |
+| A username with two characters | `CHECK (char_length(username) >= 3)` | ⟦?⟧ |
+| An empty display name | `NOT NULL` on `user_profiles.display_name` | ⟦?⟧ |
+
+**The transaction:** if the profile cannot be inserted, the account must not exist either.
+`TODO(harun)`: describe how to provoke this in the form (for example a display name longer than 50
+characters) and confirm that `SELECT COUNT(*) FROM users WHERE username = '...'` returns 0.
 
 ### FR-02 Log in and log out
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(harun)`: when the page exists (issue #10), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
+
+**Start:** logged out. Accounts: `demo` / `demo123`, and one suspended account:
+
+```sql
+SELECT username FROM users WHERE NOT is_active ORDER BY user_id LIMIT 1;   -- password: password123
+```
+
+**Steps and expected results**
+
+1. Open `/auth/login` ⟦?⟧, enter `demo` and `demo123`, submit.
+   Expected: the navigation bar shows "Demo Oyuncu (user)" and **Log out**; **My collection** and
+   **Dashboard** are visible.
+2. Check that the login time was recorded:
+   ```sql
+   SELECT last_login_at > now() - interval '1 minute' AS just_now FROM users WHERE username = 'demo';   -- t
+   ```
+3. Log in with the e-mail `demo@tabletop.test` instead of the username ⟦?⟧. Expected: the same result.
+4. Click **Log out**. Expected: the navigation bar shows **Log in**, and `/collection/` sends to the login
+   page.
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| `demo` with a wrong password | Stays on the login page with "Wrong username or password." ⟦?⟧; `last_login_at` does not change |
+| A username that does not exist | The same message as for a wrong password ⟦?⟧, so the form does not reveal which accounts exist |
+| The suspended account with the right password | Refused with "This account is suspended." ⟦?⟧ |
+| `/collection/`, `/plays/` or `/games/new` while logged out | Redirect to the login page (NFR-01) |
+
+`TODO(harun)`: when the real login is merged, the temporary `/dev/login-as` page must be gone. Add the
+step "open `/dev/login-as`: 404".
 
 ### FR-03 Profile, password, delete own account
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(harun)`: when the page exists (issues #11 and #12), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
+
+**Start:** logged in as the account created in FR-01 (`test_oyuncu`). For the last part the account needs
+an upcoming event that it hosts and a past one; if FR-10 is not built yet, use this host instead:
+
+```sql
+SELECT u.username FROM users u
+WHERE u.is_active
+  AND EXISTS (SELECT 1 FROM events e WHERE e.host_id = u.user_id AND e.start_time > now() AND e.status = 'scheduled')
+  AND EXISTS (SELECT 1 FROM events e WHERE e.host_id = u.user_id AND e.start_time < now())
+ORDER BY u.user_id LIMIT 1;   -- password: password123
+```
+
+**Steps and expected results**
+
+1. Open `/auth/profile` ⟦?⟧. Expected: username, e-mail, display name, city, district, experience level
+   and bio are shown.
+2. Change the district to "Beşiktaş", the experience level to "intermediate" and write a bio. Save.
+   Expected: a success message ⟦?⟧ and the new values on the page.
+   ```sql
+   SELECT p.district, p.experience_level, p.updated_at > now() - interval '1 minute' AS just_now
+   FROM user_profiles p JOIN users u ON u.user_id = p.user_id WHERE u.username = '<username>';
+   ```
+3. Change the password ⟦?⟧ (old password, new password twice). Log out, log in with the new password.
+   Expected: the old password is refused, the new one works.
+4. Note the user's id, then delete the account ⟦?⟧ and confirm.
+   Expected: logged out, and logging in with the old data is refused.
+5. Check what was removed and what was kept:
+   ```sql
+   SELECT (SELECT COUNT(*) FROM users               WHERE user_id   = <id>) AS account,        -- 0
+          (SELECT COUNT(*) FROM user_profiles       WHERE user_id   = <id>) AS profile,        -- 0
+          (SELECT COUNT(*) FROM collection_items    WHERE user_id   = <id>) AS collection,     -- 0
+          (SELECT COUNT(*) FROM event_registrations WHERE user_id   = <id>) AS registrations,  -- 0
+          (SELECT COUNT(*) FROM game_reviews        WHERE user_id   = <id>) AS reviews;        -- 0
+   ```
+   The events the user hosted still exist with `host_id` NULL, and the ones that were upcoming are
+   cancelled. `TODO(harun)`: note the event ids before step 4 and add the query
+   `SELECT event_id, host_id, status FROM events WHERE event_id IN (...)`.
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| A wrong old password when changing the password | Refused ⟦?⟧, the password does not change |
+| An experience level outside the list (edited request) | Refused by `CHECK (experience_level IN (...))` |
+| `/auth/profile` while logged out | Redirect to the login page |
 
 ### FR-04 Admin user management
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(harun)`: when the page exists (issues #13 and #14), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
+
+**Start:** logged in as `admin` / `admin123`. A normal active user to work on:
+
+```sql
+SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY user_id DESC LIMIT 1;
+```
+
+**Steps and expected results**
+
+1. Open `/admin/users` ⟦?⟧. Expected: a paged list with events hosted, events attended, no-shows and
+   no-show rate per user (Q-01). Users without activity appear with 0, and the rate is empty for users
+   with no marked attendance.
+2. Compare the first rows with Q-01 in `db/sql/harun_accounts.sql`: the numbers are the same.
+3. Suspend ⟦?⟧ the chosen user. Expected: he is marked as suspended in the list.
+   ```sql
+   SELECT is_active FROM users WHERE username = '<username>';   -- f
+   ```
+4. Log out and try to log in as that user (password `password123`). Expected: refused (FR-02).
+5. As admin, re-activate ⟦?⟧ the user and change his role to admin ⟦?⟧.
+   ```sql
+   SELECT is_active, role FROM users WHERE username = '<username>';   -- t, admin
+   ```
+6. Open the monthly report `/admin/report` ⟦?⟧. Expected: one row per month with new users, events
+   created, plays recorded and average confirmed participants (Q-02), the same numbers as Q-02 in the SQL
+   file.
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| `/admin/users` as `demo` | `403 Forbidden` |
+| `/admin/users` while logged out | Redirect to the login page |
+| A role outside `user` / `admin` (edited request) | Refused by `CHECK (role IN ('user', 'admin'))` |
+
+`TODO(harun)`: decide and document whether an admin can suspend or demote himself, and add that case.
 
 ## Catalog and collections (Osman Nurullah Okutan)
 
 ### FR-05 Browse and search the catalog
 
-To be written by the owner.
+> [!NOTE]
+> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
+
+**Start:** nobody needs to be logged in.
+
+**Steps and expected results**
+
+1. Click **Games** in the navigation bar (`/games/`). Expected: a table of games with year, players,
+   minutes, age, owners and rating, and the line "118 games found · page 1 / 6". Most-owned games are first.
+2. Click **Next**. Expected: page 2 / 6 with 20 other games; **Previous** goes back.
+3. Enter 4 in **Players** and 60 in **Max minutes**, click **Search**.
+   Expected: Carcassonne is in the list, Twilight Imperium is not, and every row has a player range that
+   contains 4 and a play time of at most 60 minutes. The count in the line above the table is smaller.
+4. Add the name "ticket". Expected: only games whose name contains "ticket", in any letter case.
+5. Choose a category and search again. Expected: only games of that category; click a game and its
+   category badge is on the detail page.
+6. Compare one search with Q-03 in `db/sql/osman_catalog.sql` using the same filters: same games, same
+   owner counts and ratings.
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| Filters that match nothing (name "zzzz") | "0 games found" and an empty table, no error |
+| `/games/?players=abc&page=xyz` | The values are ignored and the full first page is shown |
+| `/games/?page=999` | An empty page, no error |
+| A name with a quote, for example `O'Brien` or `'; DROP TABLE games; --` | No error and no effect: the value is a parameter, not part of the SQL |
 
 ### FR-06 Admin game and category management
 
-To be written by the owner.
+> [!NOTE]
+> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
+
+**Start:** logged in as `admin` / `admin123`.
+
+**Steps and expected results**
+
+1. Open `/games/`. Expected: the button **Add game** (it is not there for `demo`).
+2. Click **Add game**, enter the name "Test Oyunu", year 2026, players 2 to 4, minutes 30 to 60, minimum
+   age 8, tick two categories, save.
+   Expected: "Game added to the catalog." and the detail page with both category badges.
+   ```sql
+   SELECT g.game_id, g.name, COUNT(gc.category_id) AS categories
+   FROM games g LEFT JOIN game_categories gc ON gc.game_id = g.game_id
+   WHERE g.name = 'Test Oyunu' GROUP BY g.game_id;   -- one row, categories = 2
+   ```
+3. Click **Edit**, change the maximum players to 5 and tick a different single category, save.
+   Expected: "Game updated.", players 2–5, and exactly the one new category (the old links are replaced).
+4. Click **Delete** and confirm. Expected: "Game deleted." and the game is gone from the catalog; the
+   query of step 2 returns no row.
+5. Open the detail page of Catan and click **Delete**.
+   Expected: "This game is in a collection or has recorded plays, so it cannot be deleted." and Catan is
+   still there (`ON DELETE RESTRICT`).
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| Maximum players smaller than minimum players | "Could not save the game: …" with the constraint `games_players_range`; the form keeps what was typed |
+| Maximum minutes smaller than minimum minutes | The same, with `games_playtime_range` |
+| A second game with the same name and year | Refused by `UNIQUE (name, publication_year)` |
+| `/games/new` as `demo` | `403 Forbidden` |
+| `/games/new` while logged out | Redirect to the login page |
+
+`TODO(osman)`: category management for admins (issue #16) is not built. Add steps for creating, renaming
+and deleting a category when it is, including that deleting a category removes its links but not the games.
 
 ### FR-07 Manage the personal collection
 
-To be written by the owner.
+> [!NOTE]
+> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
+
+**Start:** logged in as `demo` / `demo123`.
+
+**Steps and expected results**
+
+1. Click **My collection** (`/collection/`). Expected: the heading shows the number of games, and the list
+   of games to add contains only games that are not in the collection yet.
+2. Choose a game, the condition "new" and the note "Test notu", click **Add**.
+   Expected: "Game added to your collection." and the game is in the table with its condition and note.
+3. Click **Edit** on that row, change the condition to "worn" and clear the note, save.
+   Expected: "Collection item updated." and the new values in the table.
+4. Click **Remove** and confirm. Expected: "Removed from your collection." and the game can be chosen in
+   the add list again.
+   ```sql
+   SELECT COUNT(*) FROM collection_items ci JOIN users u ON u.user_id = ci.user_id
+   WHERE u.username = 'demo';   -- the same number as before step 2
+   ```
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| `/collection/` while logged out | Redirect to the login page |
+| The edit page of another user's item (`/collection/<item_id>/edit` with a foreign id) | `404 Not Found`: ownership is part of the WHERE clause |
+| Deleting another user's item (edited request) | "Item not found." and the item still exists |
+| Adding a game that is already in the collection (edited request, the form does not offer it) | "This game is already in your collection." (`UNIQUE (user_id, game_id)`) |
 
 ### FR-08 Owners of a game
 
-To be written by the owner.
+> [!NOTE]
+> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
+
+**Start:** nobody needs to be logged in. Use Catan, which many users own.
+
+**Steps and expected results**
+
+1. Open `/games/`, click **Catan**. Expected: under **Owners (n)** a table with the owner's name,
+   district and the condition of his copy, ordered by district.
+2. Compare *n* with the database (suspended users are not listed):
+   ```sql
+   SELECT COUNT(*) FROM collection_items ci
+   JOIN games g ON g.game_id = ci.game_id
+   JOIN users u ON u.user_id = ci.user_id
+   WHERE g.name = 'Catan' AND u.is_active;
+   ```
+3. Click an owner. Expected: his collection (`/collection/user/<id>`) with Catan in it.
+4. Open the detail page of a game nobody owns
+   (`SELECT g.game_id FROM games g WHERE NOT EXISTS (SELECT 1 FROM collection_items ci WHERE ci.game_id = g.game_id) LIMIT 1;`).
+   Expected: "Nobody owns this game yet."
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| `/collection/user/<id>` of a suspended user | `404 Not Found` |
+| `/games/999999` | `404 Not Found` |
+
+`TODO(osman)`: issue #18 will hide collections and owner lists from guests. When it is merged, change
+"nobody needs to be logged in" and add the case "logged out: the owner list is not shown".
 
 ## Venues and events (Muhammet Böler)
 
 ### FR-09 Venues
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(muhammet)`: when the page exists (issue #22), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
+
+**Start:** logged in as `demo` / `demo123`.
+
+**Steps and expected results**
+
+1. Open `/venues/` ⟦?⟧. Expected: the list of venues with type, district and capacity.
+2. Create ⟦?⟧ the venue "Test Oyun Kafe", type cafe, city İstanbul, district Kadıköy, address
+   "Moda Cad. No: 12", capacity 12. Expected: a success message ⟦?⟧ and the venue in the list.
+   ```sql
+   SELECT v.venue_id, v.capacity, u.username AS created_by
+   FROM venues v JOIN users u ON u.user_id = v.created_by WHERE v.name = 'Test Oyun Kafe';   -- demo
+   ```
+3. Edit it: capacity 16. Expected: the new capacity is shown.
+4. Delete it. Expected: it is gone from the list.
+
+**Rules to try**
+
+| Input | Refused by | Message |
+|---|---|---|
+| Capacity 1 or 101 | `CHECK (capacity BETWEEN 2 AND 100)` | ⟦?⟧ |
+| A type outside home / cafe / club / other (edited request) | `CHECK (venue_type IN (...))` | ⟦?⟧ |
+| Editing a venue that another user created | `WHERE created_by = <current user>` in the UPDATE | ⟦?⟧ 403 or "not found" |
+| Deleting a venue that an event uses | `ON DELETE RESTRICT` | "This venue has events, so it cannot be deleted." ⟦?⟧ |
+| Lowering the capacity below an existing event's player limit | `TODO(muhammet)`: the trigger checks events, not venues. Decide whether the page refuses this, and document the result | |
+| `/venues/new` ⟦?⟧ while logged out | Redirect to the login page | |
 
 ### FR-10 Create an event
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(muhammet)`: when the page exists (issue #23), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
+
+**Start:** logged in as `demo` / `demo123`. A venue and its capacity:
+
+```sql
+SELECT venue_id, name, capacity FROM venues WHERE capacity BETWEEN 8 AND 16 ORDER BY venue_id LIMIT 1;
+```
+
+**Steps and expected results**
+
+1. Open `/events/new` ⟦?⟧. Choose the venue, the title "Test Strateji Gecesi", a start one week from now,
+   an end four hours later, 6 players, level "any". Save.
+   Expected: a success message ⟦?⟧ and the event page with the host "Demo Oyuncu" and 5 free seats.
+2. Check that the event and the host's registration were written together:
+   ```sql
+   SELECT e.event_id, e.status, r.status AS host_registration
+   FROM events e
+   JOIN users u ON u.user_id = e.host_id
+   JOIN event_registrations r ON r.event_id = e.event_id AND r.user_id = e.host_id
+   WHERE e.title = 'Test Strateji Gecesi' AND u.username = 'demo';   -- scheduled, confirmed
+   ```
+
+**Rules to try** (nothing is saved)
+
+| Input | Refused by | Message |
+|---|---|---|
+| More players than the venue's capacity | trigger `events_capacity_check` | "max_players (…) exceeds the capacity of venue …" or a friendlier text ⟦?⟧ |
+| An end before the start | `CHECK events_time_order` | ⟦?⟧ |
+| 1 player or 31 players | `CHECK (max_players BETWEEN 2 AND 30)` | ⟦?⟧ |
+| A start in the past | `TODO(muhammet)`: not a database rule. Decide whether the form refuses it | ⟦?⟧ |
+| `/events/new` ⟦?⟧ while logged out | Redirect to the login page | |
+
+**The transaction:** if the host's registration cannot be inserted, the event must not exist.
+`TODO(muhammet)`: this cannot be provoked from the form; state how it was checked (for example by reading
+the code path that rolls back).
 
 ### FR-11 Edit, cancel and delete an event
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(muhammet)`: when the page exists (issue #24), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
+
+**Start:** logged in as `demo`, host of the event created in FR-10. For the last steps also `admin`.
+
+**Steps and expected results**
+
+1. Open the event and click **Edit** ⟦?⟧. Change the title and the player limit to 8, save.
+   Expected: the new values and `updated_at` changed.
+2. Click **Cancel event** ⟦?⟧ and confirm. Expected: the event is marked as cancelled and no longer
+   appears in the list of upcoming events (FR-12). Its registrations still exist.
+   ```sql
+   SELECT e.status, COUNT(r.user_id) AS registrations
+   FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
+   WHERE e.title LIKE 'Test Strateji Gecesi%' GROUP BY e.event_id;   -- cancelled, >= 1
+   ```
+3. Log in as `admin`, open the event and click **Delete** ⟦?⟧.
+   Expected: the event is gone, and so are its registrations, game offers and plays (`ON DELETE CASCADE`).
+
+**Rules to try**
+
+| Input | Refused by | Expected |
+|---|---|---|
+| Editing an event as a user who is not the host | `WHERE host_id = <current user>` | No **Edit** button; the edit URL answers 403 ⟦?⟧ |
+| Editing an event that has already started | `AND start_time > now()` in the UPDATE | Refused with a message ⟦?⟧ |
+| Raising the player limit above the venue's capacity | trigger `events_capacity_check` | Refused, the limit does not change |
+| Lowering the player limit below the number of confirmed participants | `TODO(muhammet)`: not a database rule. Decide and document | ⟦?⟧ |
+| Deleting an event as a normal user | Admin only | 403 ⟦?⟧ |
 
 ### FR-12 Upcoming events with filters
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(muhammet)`: when the page exists (issues #25 and #26), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
+
+**Start:** nobody needs to be logged in ⟦?⟧.
+
+**Steps and expected results**
+
+1. Open `/events/` ⟦?⟧. Expected: only scheduled events that start in the future, earliest first, each
+   with venue, district, level, player limit and free seats. Times are shown in Europe/Istanbul (NFR-06).
+2. Compare the free seats of one event with the database:
+   ```sql
+   SELECT e.event_id, e.title,
+          e.max_players - COUNT(r.user_id) FILTER (WHERE r.status = 'confirmed') AS free_seats
+   FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
+   WHERE e.status = 'scheduled' AND e.start_time > now()
+   GROUP BY e.event_id ORDER BY e.start_time LIMIT 5;
+   ```
+3. Filter by the district "Kadıköy" ⟦?⟧. Expected: only events at venues in Kadıköy.
+4. Filter by the level "beginner" ⟦?⟧. Expected: events for beginners and events for any level.
+5. Filter by the game "Catan" ⟦?⟧. Expected: only events where a copy of Catan is offered and not rejected.
+6. Tick "only events with free seats" ⟦?⟧. Expected: no event with 0 free seats.
+7. Compare one filtered list with Q-04 in `db/sql/muhammet_events.sql` using the same filter values.
+8. Open the venue popularity page `/venues/popular` ⟦?⟧. Expected: venues with events in the last 90 days,
+   events held and average fill rate, the same numbers as Q-05.
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| Filters that match nothing | An empty list with a short text, no error |
+| A cancelled event (FR-11) or a past event | Not in the list |
+| A full event without the "free seats" filter | Listed with 0 free seats |
 
 ## Registrations and event games (Ahmet Arif Akçay)
 
 ### FR-13 Games for an event
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(ahmet)`: when the page exists (issue #30), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+
+**Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered
+for the event yet:
+
+```sql
+SELECT e.event_id, hu.username AS host, pu.username AS participant, g.name AS game
+FROM events e
+JOIN users hu ON hu.user_id = e.host_id
+JOIN event_registrations r ON r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id
+JOIN users pu ON pu.user_id = r.user_id AND pu.is_active
+JOIN collection_items ci ON ci.user_id = r.user_id
+JOIN games g ON g.game_id = ci.game_id
+WHERE e.status = 'scheduled' AND e.start_time > now() AND hu.is_active
+  AND NOT EXISTS (SELECT 1 FROM event_games eg WHERE eg.event_id = e.event_id AND eg.item_id = ci.item_id)
+ORDER BY e.start_time LIMIT 1;   -- passwords: password123
+```
+
+**Steps and expected results**
+
+1. Log in as the participant, open the event `/events/<event_id>` ⟦?⟧ and offer ⟦?⟧ the game.
+   Expected: the game is in the event's game list as "pending", with the participant as its owner.
+2. Log in as the host and approve ⟦?⟧ it. Expected: the status is "approved".
+   ```sql
+   SELECT g.name, eg.status FROM event_games eg
+   JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
+   WHERE eg.event_id = <event_id>;
+   ```
+3. The game now appears in the "Planned for this event" group when a play is recorded (FR-17), and the
+   event is found by the game filter of FR-12.
+4. As the host, remove ⟦?⟧ the game from the event. Expected: it is gone from the list.
+
+**Rules to try**
+
+| Input | Refused by | Expected |
+|---|---|---|
+| Offering the same copy twice | `PRIMARY KEY (event_id, item_id)` | Refused ⟦?⟧ |
+| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert | Refused, nothing is inserted |
+| Offering as a user who is waitlisted or not registered | Participant check in the insert | No offer form ⟦?⟧; an edited request is refused |
+| Approving as a participant who is not the host | Host check | 403 ⟦?⟧ |
+| Removing the copy from the owner's collection (FR-07) | `ON DELETE CASCADE` | The offer disappears from the event |
+
+`TODO(ahmet)`: decide whether the host's own copies are approved at once or also start as "pending", and
+document it here.
 
 ### FR-14 Register for an event with waitlist
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(ahmet)`: when the page exists (issue #27), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+
+**Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
+
+```sql
+SELECT e.event_id, e.max_players,
+       COUNT(r.user_id) FILTER (WHERE r.status = 'confirmed') AS confirmed
+FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
+WHERE e.status = 'scheduled' AND e.start_time > now()
+GROUP BY e.event_id
+HAVING e.max_players - COUNT(r.user_id) FILTER (WHERE r.status = 'confirmed') = 1
+ORDER BY e.start_time LIMIT 1;
+
+SELECT username FROM users u
+WHERE is_active AND role = 'user'
+  AND NOT EXISTS (SELECT 1 FROM event_registrations r WHERE r.event_id = <event_id> AND r.user_id = u.user_id)
+ORDER BY user_id LIMIT 2;   -- passwords: password123
+```
+
+**Steps and expected results**
+
+1. Log in as the first user, open the event `/events/<event_id>` ⟦?⟧ and click **Register** ⟦?⟧.
+   Expected: "You are registered." ⟦?⟧ and the event shows 0 free seats.
+2. Log in as the second user and register for the same event.
+   Expected: "The event is full. You are number 1 on the waitlist." ⟦?⟧
+3. Check that the limit holds:
+   ```sql
+   SELECT e.max_players,
+          COUNT(*) FILTER (WHERE r.status = 'confirmed')  AS confirmed,
+          COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted
+   FROM events e JOIN event_registrations r ON r.event_id = e.event_id
+   WHERE e.event_id = <event_id> GROUP BY e.event_id;   -- confirmed = max_players
+   ```
+4. The waitlist of the event shows the second user at position 1 (Q-06).
+
+**Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for
+an event with one free seat. Run the first three lines in session A, then the same in session B: B waits
+at the `FOR UPDATE` until A commits, and then becomes waitlisted.
+
+```sql
+BEGIN;
+SELECT event_id FROM events WHERE event_id = <event_id> FOR UPDATE;
+-- the INSERT ... SELECT ... CASE of FR-14 from db/sql/ahmet_registrations.sql, with this user's id
+COMMIT;
+```
+
+Expected: one confirmed and one waitlisted, never two confirmed.
+
+**Rules to try**
+
+| Input | Refused by | Expected |
+|---|---|---|
+| Registering twice | `PRIMARY KEY (event_id, user_id)` | "You are already registered." ⟦?⟧, still one row |
+| Registering for a cancelled or past event | `WHERE` clause of the insert | No **Register** button ⟦?⟧; an edited request inserts nothing |
+| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE` | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at` |
+| Registering while logged out | Login needed | Redirect to the login page |
 
 ### FR-15 Cancel a registration, promote the waitlist
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(ahmet)`: when the page exists (issue #28), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+
+**Start:** the event of FR-14, which is full and has the second user on the waitlist. Logged in as the
+first user (confirmed).
+
+**Steps and expected results**
+
+1. Open the event and click **Cancel registration** ⟦?⟧, confirm.
+   Expected: "Your registration is cancelled." ⟦?⟧
+2. Check that the seat was given away in the same step:
+   ```sql
+   SELECT u.username, r.status
+   FROM event_registrations r JOIN users u ON u.user_id = r.user_id
+   WHERE r.event_id = <event_id> AND u.username IN ('<first user>', '<second user>');
+   -- first user: cancelled, second user: confirmed
+   ```
+   The number of confirmed registrations is the same as before, and the cancelled row still exists.
+3. Log in as the second user. Expected: the event shows him as confirmed, and his dashboard lists the
+   event under upcoming events with the status "confirmed".
+4. With a longer waitlist: after the cancellation, the user who was at position 2 is at position 1 (Q-06).
+
+**Rules to try**
+
+| Input | Expected |
+|---|---|
+| A waitlisted user cancels | His row becomes cancelled, nobody is promoted, the others move up one position |
+| A confirmed user cancels and nobody is waitlisted | One more free seat, nobody is promoted |
+| The host cancels his own registration | `TODO(ahmet)`: decide whether this is allowed or refused, and document the message ⟦?⟧ |
+| Cancelling after the event has started | `TODO(ahmet)`: decide and document ⟦?⟧ |
+| Cancelling someone else's registration (edited request) | Refused, nothing changes |
 
 ### FR-16 Participant list, removal, attendance
 
-To be written by the owner.
+> [!WARNING]
+> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
+> `TODO(ahmet)`: when the page exists (issue #29), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+
+**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event without
+marked attendance. `TODO(ahmet)`: add the two queries that find these events and their hosts.
+
+**Steps and expected results**
+
+1. Open the participant list of the upcoming event `/events/<event_id>/participants` ⟦?⟧.
+   Expected: the confirmed participants with their past attendance and no-shows at other events and their
+   no-show rate (Q-07), and below them the waitlist with positions (Q-06). A participant without history
+   has an empty rate, not 0 %.
+2. Compare one participant with Q-07 in `db/sql/ahmet_registrations.sql`: the numbers are the same.
+3. Remove ⟦?⟧ a confirmed participant. Expected: his registration is deleted, and the first user on the
+   waitlist is confirmed in the same step.
+   ```sql
+   SELECT COUNT(*) FILTER (WHERE status = 'confirmed') AS confirmed, e.max_players
+   FROM event_registrations r JOIN events e ON e.event_id = r.event_id
+   WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
+   ```
+4. Open the past event and mark ⟦?⟧ one participant as attended and one as a no-show.
+   Expected: both values are saved and shown.
+   ```sql
+   SELECT u.username, r.attendance FROM event_registrations r JOIN users u ON u.user_id = r.user_id
+   WHERE r.event_id = <past event_id> AND r.attendance IS NOT NULL;
+   ```
+5. A participant marked as a no-show can no longer be chosen as a player when a play is recorded (FR-17).
+
+**Rules to try**
+
+| Input | Refused by | Expected |
+|---|---|---|
+| Marking attendance for a waitlisted or cancelled registration | `CHECK event_registrations_attendance_confirmed` | Refused; only confirmed rows are offered ⟦?⟧ |
+| An attendance value outside attended / no_show (edited request) | `CHECK (attendance IN (...))` | Refused |
+| Marking attendance before the event has started | `TODO(ahmet)`: not a database rule. Decide and document | ⟦?⟧ |
+| Opening the participant list as a user who is not the host | Host only | 403 ⟦?⟧ |
+| The host removes himself | `TODO(ahmet)`: decide and document | ⟦?⟧ |
 
 ## Plays and reviews (Efe Bekteş)
 
