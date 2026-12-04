@@ -24,11 +24,9 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 
 ## Screenshots
 
-> [!WARNING]
-> **The seven images below are placeholders, not screenshots.** `TODO(efe)`: on a computer with the seeded
-> database, run `python scripts/screenshots.py`. It renders each page as the right logged-in user, takes
-> the pictures with a headless browser and overwrites these files in `docs/milestone3/screenshots/`. It
-> needs no running server and changes no data. Then delete this box.
+The pictures show the application with the sample data (`python db/seed.py`). They were taken on
+4 December 2026 with `python scripts/screenshots.py`, which renders each page as the logged-in user named
+in the table and photographs it with a headless browser. Running the script again replaces them.
 
 | # | Page | What it shows | Requirement |
 |---|---|---|---|
