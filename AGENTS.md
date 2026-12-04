@@ -67,5 +67,5 @@ Shared files (`app/__init__.py`, `app/db.py`, `app/auth_helpers.py`, `app/templa
 docker compose -f db/docker-compose.yml up -d        # PostgreSQL 16
 python db/seed.py           # recreate all tables and load the sample data
 python -m app               # http://127.0.0.1:5000
-python -m pytest            # smoke tests (needs the seeded database)
+python -m pytest            # all tests (needs the seeded database)
 ```

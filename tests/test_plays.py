@@ -56,7 +56,8 @@ def played_event(app):
                WHERE r.event_id = %s AND r.user_id <> %s AND r.status = 'confirmed'
                  AND r.attendance IS DISTINCT FROM 'no_show'
                ORDER BY r.user_id LIMIT 2""", (event["event_id"], event["host_id"]))
-        game = query_one("SELECT game_id FROM games WHERE min_players <= 2 AND max_players >= 3 ORDER BY game_id LIMIT 1")
+        game = query_one(
+            "SELECT game_id FROM games WHERE min_players <= 2 AND max_players >= 3 ORDER BY game_id LIMIT 1")
         outsider = query_one(
             """SELECT u.user_id FROM users u
                WHERE u.is_active AND u.role = 'user' AND u.user_id <> %s
@@ -141,7 +142,8 @@ def test_record_edit_delete_a_play(client, app, played_event):
     assert response.status_code == 302
     play, results = saved_play(app, ev["event_id"])
     assert play["recorded_by"] == ev["host"] and play["duration_minutes"] == 45
-    assert [(r["user_id"], r["score"], r["is_winner"]) for r in results] == [(a, 30, True), (b, 20, False), (c, 10, False)]
+    saved = [(r["user_id"], r["score"], r["is_winner"]) for r in results]
+    assert saved == [(a, 30, True), (b, 20, False), (c, 10, False)]
     session_id = play["session_id"]
     assert client.get(f"/plays/{session_id}").status_code == 200
     assert client.get(f"/plays/events/{ev['event_id']}").status_code == 200

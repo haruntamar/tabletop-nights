@@ -125,8 +125,8 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 | Requirement | State |
 |---|---|
-| NFR-09: SQL in data-access modules | Convention written in `CONTRIBUTING.md`. `plays` and `main` follow it; `catalog`, `collection` and `dev` are moved in pull request #55 with their statements unchanged |
-| NFR-10: test scenario per requirement | `docs/test-scenarios.md` has the format and the finished scenarios for FR-17 – FR-20. Pull request #56 adds FR-05 – FR-08 from the live pages and drafts with placeholders for the twelve requirements whose pages are not built yet; their owners complete them |
+| NFR-09: SQL in data-access modules | Done. The convention is written in `CONTRIBUTING.md`, and all five blueprints (`plays`, `main`, `catalog`, `collection`, `dev`) keep their SQL in a `queries.py` module; the statements of the other blueprints were moved unchanged |
+| NFR-10: test scenario per requirement | My part is done: `docs/test-scenarios.md` has a scenario for every requirement in one format, with FR-17 – FR-20 finished and FR-05 – FR-08 written from the live pages, and `tests/test_scenarios.py` runs the file's SQL in CI. The twelve scenarios of pages that are not built yet are drafts with marked placeholders; their owners complete them |
 | NFR-10: seed size | Done, see above |
 
 ## AI usage

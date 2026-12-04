@@ -288,7 +288,7 @@ tabletop-nights/
 │   ├── data/                 categories.csv and games.csv (the real board game catalog)
 │   ├── sql/                  each member's CRUD operations and complex queries (runnable with psql)
 │   └── docker-compose.yml    PostgreSQL 16
-├── tests/                    pytest: smoke tests and the plays tests (need the seeded database)
+├── tests/                    pytest: smoke, plays and scenario SQL tests (need the seeded database)
 ├── docs/                     everything to read
 │   ├── *.md                  documentation pages (also the source of the GitHub wiki)
 │   ├── PLAN.md               progress and work plan
@@ -297,7 +297,7 @@ tabletop-nights/
 │   ├── milestones/           Milestone 1 proposal and Milestone 2 report
 │   ├── milestone3/           report sections of the members
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
-├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, report screenshots
 ├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
 ├── README.md
 ├── CITATION.cff              how to cite the project
