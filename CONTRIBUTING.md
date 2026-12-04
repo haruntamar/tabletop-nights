@@ -30,6 +30,33 @@ Run your own `sql/<name>_*.sql` file if you changed it:
 cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < sql\<file>.sql"
 ```
 
+## Where the SQL lives (NFR-09)
+
+Each blueprint keeps its SQL in `app/<feature>/queries.py`, not inside the route functions.
+`app/plays/queries.py` is the reference example.
+
+- `queries.py` holds every statement of the feature as a named constant (`GAME_STATS_SQL`) and one small
+  function per operation (`game_stats(game_id)`) that runs it through `app/db.py` and returns rows.
+- `__init__.py` holds the routes. A route reads the request, calls functions from `queries.py`, and renders
+  a template or redirects. It contains no SQL and does not import `execute`, `query_all` or `query_one`.
+- An operation that writes more than one table is one function in `queries.py` that opens a cursor on
+  `get_db()`, runs the statements, commits once and rolls back on any error.
+- A broken rule that the user should read about (not a participant, wrong number of players) is raised from
+  `queries.py` as an exception of the feature and shown by the route as a flash message.
+- Comments in `queries.py` name the requirement or query (`FR-17`, `Q-08`), so the SQL of a requirement is
+  found with one search.
+- Values are always parameters (`%s` / `%(name)s`). A fixed SQL fragment that several statements share may
+  be put in with an f-string; user input never is.
+
+Each member moves the SQL of his own blueprints. `sql/<member>_<area>.sql` stays as the copy that runs in
+`psql`.
+
+## Test scenarios (NFR-10)
+
+`docs/test-scenarios.md` has one manual scenario for every functional requirement (FR-01 – FR-20): the
+starting point, the steps and the expected result. Each member writes the scenarios of his own
+requirements and updates them in the pull request that changes the behaviour.
+
 ## AI tools
 
 AI tools are allowed but must be visible: describe them in the pull request and log tokens every week

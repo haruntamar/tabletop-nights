@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}My dashboard · TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">My dashboard</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('plays.most_played') }}">Most played games</a>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.plays }}</div><div class="small text-muted">Games played</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.wins }}</div><div class="small text-muted">Wins</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{% if win_rate is not none %}{{ win_rate }}%{% else %}–{% endif %}</div><div class="small text-muted">Win rate</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.games }}</div><div class="small text-muted">Different games</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <h2 class="h5">Upcoming events ({{ upcoming|length }})</h2>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Event</th><th>Starts</th><th>Place</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for e in upcoming %}
+        <tr>
+          <td>{{ e.title }}{% if e.is_host %} <span class="badge text-bg-primary">Host</span>{% endif %}</td>
+          <td class="small">{{ e.start_time|dt }}</td>
+          <td class="small">{{ e.venue }}, {{ e.district }}</td>
+          <td><span class="badge {% if e.status == 'confirmed' %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ e.status }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted">You have no upcoming events.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col-lg-6">
+    <h2 class="h5">Past events</h2>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Event</th><th>Date</th><th>Attendance</th><th class="text-end">Plays</th></tr></thead>
+      <tbody>
+      {% for e in past %}
+        <tr>
+          <td><a href="{{ url_for('plays.event_plays', event_id=e.event_id) }}">{{ e.title }}</a>{% if e.is_host %} <span class="badge text-bg-primary">Host</span>{% endif %}</td>
+          <td class="small">{{ e.start_time|dt }}</td>
+          <td class="small">{{ (e.attendance or 'not marked')|replace('_', ' ') }}</td>
+          <td class="text-end">{{ e.my_sessions }} / {{ e.sessions }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted">You have not been to an event yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="small text-muted">Plays: the ones you played in / all plays recorded at the event. The last 10 events are shown.</p>
+  </div>
+</div>
+
+<h2 class="h5 mt-3">My games</h2>
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>Game</th><th class="text-end">Plays</th><th class="text-end">Wins</th><th class="text-end">Win rate</th><th>Last played</th><th></th></tr></thead>
+  <tbody>
+  {% for g in summary %}
+    <tr>
+      <td><a href="{{ url_for('plays.game_statistics', game_id=g.game_id) }}">{{ g.name }}</a></td>
+      <td class="text-end">{{ g.plays }}</td>
+      <td class="text-end">{{ g.wins }}</td>
+      <td class="text-end">{{ g.win_rate_pct }}%</td>
+      <td class="small">{{ g.last_played|dt }}</td>
+      <td class="text-end">
+        {% if g.reviewed %}<span class="small text-muted">Reviewed</span>
+        {% else %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('plays.game_statistics', game_id=g.game_id) }}#review">Review</a>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No recorded plays yet. Open a past event to record the games you played.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h5">Recent plays</h2>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Date</th><th>Game</th><th>Event</th><th class="text-end">Score</th><th></th></tr></thead>
+      <tbody>
+      {% for p in recent %}
+        <tr>
+          <td class="small"><a href="{{ url_for('plays.play_detail', session_id=p.session_id) }}">{{ p.started_at|dt }}</a></td>
+          <td>{{ p.game }}</td>
+          <td class="small">{{ p.event_title }}</td>
+          <td class="text-end">{{ p.score if p.score is not none else '–' }}</td>
+          <td>{% if p.is_winner %}<span class="badge text-bg-success">Won</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="text-muted">No recorded plays yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-5">
+    <h2 class="h5">My reviews ({{ reviews|length }})</h2>
+    <ul class="list-group list-group-flush">
+    {% for r in reviews %}
+      <li class="list-group-item px-0">
+        <a href="{{ url_for('plays.game_statistics', game_id=r.game_id) }}#review">{{ r.name }}</a>
+        <span class="badge text-bg-secondary">{{ r.rating }} / 5</span>
+        {% if r.comment %}<div class="small text-muted">{{ r.comment }}</div>{% endif %}
+      </li>
+    {% else %}
+      <li class="list-group-item px-0 text-muted">You have not written a review yet.</li>
+    {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
