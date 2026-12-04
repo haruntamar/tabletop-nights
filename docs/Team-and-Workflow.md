@@ -51,6 +51,42 @@ flowchart TB
 
 `.github/CODEOWNERS` encodes this table, so GitHub asks the right person to review every pull request.
 
+## Contributions
+
+What each member has delivered to `main`, by merged pull request, and what he is working on now. The list
+is by deliverable, not by number of commits: a pull request is listed under the member who opened it.
+
+| Member | Delivered (merged) | In progress |
+|---|---|---|
+| **Harun Yahya Tamar** · leader<br/>[tamar24@itu.edu.tr](mailto:tamar24@itu.edu.tr) | Repository setup and the Milestone 1 and 2 documents · [#6][pr6] database schema (13 tables, constraints, capacity trigger, indexes), account CRUD, Q-01, Q-02 · reviews and merges pull requests | Register, login, profile, account deletion, admin pages, monthly report, CSRF protection (issues #9 – #15) · Milestone 3 submission |
+| **Osman Nurullah Okutan**<br/>[okutano24@itu.edu.tr](mailto:okutano24@itu.edu.tr) | [#1][pr1] Flask application skeleton, game catalog with search (Q-03), collections · [#2][pr2] team rules, AI usage reporting, pull request template, CI · [#3][pr3] CI fix · [#8][pr8] CODEOWNERS for all members · [#45][pr45] work plan as issues and project board · [#46][pr46] dev helper | Category management, catalog of about 500 games, guest visibility, form errors and mobile layout (issues #16 – #21) |
+| **Muhammet Böler**<br/>[boler24@itu.edu.tr](mailto:boler24@itu.edu.tr) | [#4][pr4] venue and event CRUD in SQL, capacity trigger demonstration, Q-04, Q-05 | Venue pages, create, edit and cancel events, upcoming events with filters, venue popularity (issues #22 – #26) |
+| **Ahmet Arif Akçay**<br/>[akcaya24@itu.edu.tr](mailto:akcaya24@itu.edu.tr) | [#7][pr7] registration and waitlist transactions with row locking, event games, Q-06, Q-07 | Register and cancel with waitlist promotion, participant list and attendance, games for an event (issues #27 – #30) |
+| **Efe Bekteş**<br/>[bektes23@itu.edu.tr](mailto:bektes23@itu.edu.tr) | [#5][pr5] seed script with consistent sample data, play and review CRUD, Q-08, Q-09 · [#47][pr47] plays, dashboard, game statistics and review pages, seed of 500+ plays, SQL convention, test scenarios · [#48][pr48] blueprint registration and tests · [#49][pr49], [#50][pr50] README and documentation pages | Statistics on the catalog's game page, collecting the test scenarios, report section (issues #33, #36, #37, #42) |
+
+> [!NOTE]
+> AI tools were used in this project and are reported, not hidden: every pull request names the tool and
+> what it generated, and each member keeps a log in [`ai-usage/`](../ai-usage). The commit author is always
+> the member who is responsible for the change and can explain it.
+
+To cite the project, use [`CITATION.cff`](../CITATION.cff) in the repository root, or **Cite this
+repository** on the GitHub page.
+
+[pr1]: https://github.com/haruntamar/tabletop-nights/pull/1
+[pr2]: https://github.com/haruntamar/tabletop-nights/pull/2
+[pr3]: https://github.com/haruntamar/tabletop-nights/pull/3
+[pr4]: https://github.com/haruntamar/tabletop-nights/pull/4
+[pr5]: https://github.com/haruntamar/tabletop-nights/pull/5
+[pr6]: https://github.com/haruntamar/tabletop-nights/pull/6
+[pr7]: https://github.com/haruntamar/tabletop-nights/pull/7
+[pr8]: https://github.com/haruntamar/tabletop-nights/pull/8
+[pr45]: https://github.com/haruntamar/tabletop-nights/pull/45
+[pr46]: https://github.com/haruntamar/tabletop-nights/pull/46
+[pr47]: https://github.com/haruntamar/tabletop-nights/pull/47
+[pr48]: https://github.com/haruntamar/tabletop-nights/pull/48
+[pr49]: https://github.com/haruntamar/tabletop-nights/pull/49
+[pr50]: https://github.com/haruntamar/tabletop-nights/pull/50
+
 ## Course rules that are never broken
 
 > [!CAUTION]

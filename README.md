@@ -307,6 +307,31 @@ tabletop-nights/
 
 Contact: tamar24@itu.edu.tr · okutano24@itu.edu.tr · boler24@itu.edu.tr · akcaya24@itu.edu.tr · bektes23@itu.edu.tr
 
+What each member has delivered, by merged pull request:
+[Contributions](docs/Team-and-Workflow.md#contributions).
+
+## 🎓 How to cite
+
+Use **Cite this repository** in the sidebar of the GitHub page, or the metadata in
+[`CITATION.cff`](CITATION.cff).
+
+<details>
+<summary><b>BibTeX</b></summary>
+
+```bibtex
+@software{tabletop_nights_2026,
+  author       = {Tamar, Harun Yahya and Okutan, Osman Nurullah and B{\"o}ler, Muhammet and
+                  Ak{\c{c}}ay, Ahmet Arif and Bekte{\c{s}}, Efe},
+  title        = {{TableTop Nights}: Board Game Community and Game Night Organizer},
+  year         = {2026},
+  organization = {Istanbul Technical University},
+  note         = {Term project, BBF 302E Database Systems, Fall 2026},
+  url          = {https://github.com/haruntamar/tabletop-nights}
+}
+```
+
+</details>
+
 ## 📅 Roadmap
 
 ```mermaid
