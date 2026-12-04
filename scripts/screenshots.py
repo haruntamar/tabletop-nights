@@ -25,6 +25,10 @@ from app.db import query_one        # noqa: E402
 
 OUT = ROOT / "docs" / "milestone3" / "screenshots"
 
+# Height of the browser window per picture, so that the whole page is in it.
+HEIGHTS = {"01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
+           "05-most-played": 1150, "06-game-statistics-review-form": 1500, "07-game-statistics-admin": 1500}
+
 # Rows of the sample data that make good pictures. Suspended users cannot log in, so they are skipped.
 ACTIVE_PLAYER_SQL = """
 SELECT pr.user_id FROM play_results pr JOIN users u ON u.user_id = pr.user_id
@@ -84,6 +88,7 @@ def render_pages(app):
     def page(user_id, url, post=None):
         client = app.test_client()
         client.post("/dev/login-as", data={"user_id": user_id})
+        client.get("/plays/games")          # shows and clears the "logged in" message, so it is not in the picture
         response = client.post(url, data=post) if post is not None else client.get(url)
         if response.status_code != 200:
             raise SystemExit(f"{url} answered {response.status_code} for user {user_id}")
@@ -117,14 +122,14 @@ def find_browser():
     return None
 
 
-def screenshot(browser, html_file, png_file, profile_dir):
+def screenshot(browser, html_file, png_file, profile_dir, height=900):
     url = html_file.resolve().as_uri()
     if "firefox" in Path(browser).name.lower():
         cmd = [browser, "--headless", "--no-remote", "--profile", str(profile_dir),
-               "--window-size", "1280,900", "--screenshot", str(png_file), url]      # full page
+               "--window-size", f"1280,{height}", "--screenshot", str(png_file), url]
     else:
         cmd = [browser, "--headless", "--hide-scrollbars", f"--user-data-dir={profile_dir}",
-               "--window-size=1280,1700", f"--screenshot={png_file}", url]
+               f"--window-size=1280,{height}", f"--screenshot={png_file}", url]
     subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -151,7 +156,7 @@ def main():
             profile = Path(tmp) / "profile"
             shutil.rmtree(profile, ignore_errors=True)
             profile.mkdir()
-            screenshot(browser, html_dir / name, png, profile)
+            screenshot(browser, html_dir / name, png, profile, HEIGHTS.get(png.stem, 900))
             print("wrote", png.relative_to(ROOT) if png.is_relative_to(ROOT) else png)
 
 
