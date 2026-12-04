@@ -3,6 +3,9 @@
 Needs the database created by `python db/seed.py`. Every test that writes cleans up after itself.
 """
 
+import importlib.util
+from pathlib import Path
+
 import pytest
 
 from app import create_app
@@ -259,3 +262,24 @@ def test_reviews(client, app):
             execute("DELETE FROM game_reviews WHERE game_id = %s AND user_id IN (%s, %s) AND comment = 'pytest'",
                     (game_id, user_id, stranger["user_id"]))
             execute("DELETE FROM game_reviews WHERE game_id = %s AND user_id = %s", (game_id, user_id))
+
+
+def test_report_screenshot_pages_render(app):
+    """scripts/screenshots.py renders the seven pages of the report and saves nothing."""
+    path = Path(__file__).resolve().parent.parent / "scripts" / "screenshots.py"
+    spec = importlib.util.spec_from_file_location("screenshots", path)
+    screenshots = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(screenshots)
+    with app.app_context():
+        before = query_one("SELECT COUNT(*) AS n FROM play_sessions")["n"]
+    pages = dict(screenshots.render_pages(app))
+    assert len(pages) == 7
+    assert "My dashboard" in pages["01-dashboard.html"]
+    assert "Games played" in pages["02-event-plays.html"]
+    assert "Choose the winner" in pages["03-record-play-validation.html"]
+    assert "Winner" in pages["04-play-detail.html"]
+    assert "Most played games" in pages["05-most-played.html"]
+    assert "Save my review" in pages["06-game-statistics-review-form.html"]
+    assert "Remove" in pages["07-game-statistics-admin.html"]
+    with app.app_context():
+        assert query_one("SELECT COUNT(*) AS n FROM play_sessions")["n"] == before

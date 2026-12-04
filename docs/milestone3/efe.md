@@ -24,15 +24,49 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 
 ## Screenshots
 
-To be added before submission (taken from the running application with the sample data):
+> [!WARNING]
+> **The seven images below are placeholders, not screenshots.** `TODO(efe)`: on a computer with the seeded
+> database, run `python scripts/screenshots.py`. It renders each page as the right logged-in user, takes
+> the pictures with a headless browser and overwrites these files in `docs/milestone3/screenshots/`. It
+> needs no running server and changes no data. Then delete this box.
 
-1. Dashboard of an active player (`/plays/`)
-2. Plays of a past event (`/plays/events/<event_id>`)
-3. Record a play form with a validation message
-4. A saved play with the winner badge (`/plays/<session_id>`)
-5. Most played games (`/plays/games`)
-6. Game statistics with the review form (`/plays/games/<game_id>`)
-7. The same page as admin, with the **Remove** buttons
+| # | Page | What it shows | Requirement |
+|---|---|---|---|
+| 1 | `/plays/` as the most active player | Totals, upcoming and past events, plays / wins / win rate per game (Q-09), recent plays, own reviews | FR-18 |
+| 2 | `/plays/events/<event_id>` as the host | The games played at an event, with players, duration and winner, and **Record a play** | FR-17 |
+| 3 | `/plays/events/<event_id>/new` after a tie without a chosen winner | The form with its message "Choose the winner."; what was typed is kept and nothing is saved | FR-17 |
+| 4 | `/plays/<session_id>` | One play with scores and the **Winner** badge; **Edit** and **Delete** for the host | FR-17 |
+| 5 | `/plays/games` | Most played games with average players and top winners (Q-08) | FR-19 |
+| 6 | `/plays/games/<game_id>` as a player without a review | Statistics, recent plays and the review form | FR-19, FR-20 |
+| 7 | The same page as admin | **Remove** next to every review | FR-20 |
+
+**1. Dashboard**
+
+![Dashboard of an active player](screenshots/01-dashboard.png)
+
+**2. Plays of an event**
+
+![Plays of a past event](screenshots/02-event-plays.png)
+
+**3. Record a play: validation**
+
+![Record a play form with a validation message](screenshots/03-record-play-validation.png)
+
+**4. A saved play**
+
+![A saved play with the winner badge](screenshots/04-play-detail.png)
+
+**5. Most played games**
+
+![Most played games](screenshots/05-most-played.png)
+
+**6. Game statistics and review form**
+
+![Game statistics with the review form](screenshots/06-game-statistics-review-form.png)
+
+**7. Game statistics as admin**
+
+![Game statistics as admin with the Remove buttons](screenshots/07-game-statistics-admin.png)
 
 ## SQL and transactions
 
@@ -93,10 +127,29 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 | Requirement | State |
 |---|---|
-| NFR-09: SQL in data-access modules | Convention written in `CONTRIBUTING.md`; `app/plays/queries.py` follows it. The other blueprints are moved by their owners |
-| NFR-10: test scenario per requirement | `docs/test-scenarios.md` has the format and the scenarios for FR-17 – FR-20; the other owners add theirs |
+| NFR-09: SQL in data-access modules | Convention written in `CONTRIBUTING.md`. `plays` and `main` follow it; `catalog`, `collection` and `dev` are moved in pull request #55 with their statements unchanged |
+| NFR-10: test scenario per requirement | `docs/test-scenarios.md` has the format and the finished scenarios for FR-17 – FR-20. Pull request #56 adds FR-05 – FR-08 from the live pages and drafts with placeholders for the twelve requirements whose pages are not built yet; their owners complete them |
 | NFR-10: seed size | Done, see above |
 
 ## AI usage
 
-From `docs/ai-usage/efe.md`. To be completed with the token numbers of the local logs before submission.
+From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
+
+| Week | Tool | Input tokens | Output tokens | Total |
+|---|---|---:|---:|---:|
+| 30 Nov – 6 Dec 2026 | Claude Code | 73,589,665 | 360,970 | 73,950,635 |
+
+Of the input tokens, 72,403,954 are cache reads: the same conversation is read again at every step, so
+the number measures the length of the session, not the amount of new text. The numbers are from the local
+session log up to 4 December 2026, 11:19 UTC, counted once per message.
+
+What the tool produced in my area: the plays blueprint with its queries module and templates, the change
+of the seed size, the tests of the plays area, this report section, and the project documentation
+(README, the pages in `docs/`, the figures). In shared and other members' areas, always through pull
+requests for their review: the SQL convention and its application to the other blueprints, the test
+scenario file with drafts for the other requirements, the citation file, and the layout of the repository.
+
+> [!NOTE]
+> `TODO(efe)`: before submission, add what I changed or decided myself in this work, and update the token
+> row if more sessions follow. I must be able to explain every statement in `app/plays/queries.py`; the
+> section "SQL and transactions" above is the summary to prepare from.
