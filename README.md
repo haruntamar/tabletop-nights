@@ -1,48 +1,74 @@
 <div align="center">
 
-# TableTop Nights
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" width="100%"
-       alt="TableTop Nights: organize board game nights, fill the table, remember who won. Four steps: own games, host a night, fill the table, record who won.">
-</picture>
+<a href="#-see-it">
+  <img src="docs/assets/hero.svg" width="100%"
+       alt="TableTop Nights. Fill the table. Remember who won. A board game community on PostgreSQL 16 with 13 tables and 9 complex queries in hand-written SQL. Four steps: own games, host a night, fill the table, record who won.">
+</a>
 
 [![CI](https://github.com/haruntamar/tabletop-nights/actions/workflows/ci.yml/badge.svg)](https://github.com/haruntamar/tabletop-nights/actions/workflows/ci.yml)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Flask 3.1](https://img.shields.io/badge/Flask-3.1-000000?logo=flask&logoColor=white)
-![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
-![Raw SQL, no ORM](https://img.shields.io/badge/SQL-raw%2C%20no%20ORM-2F9E44)
+![Raw SQL, no ORM](https://img.shields.io/badge/SQL-hand--written%2C%20no%20ORM-2F9E44)
+[![Last commit](https://img.shields.io/github/last-commit/haruntamar/tabletop-nights?color=7c9bff)](https://github.com/haruntamar/tabletop-nights/commits/main)
+[![Pull requests](https://img.shields.io/github/issues-pr-closed/haruntamar/tabletop-nights?label=pull%20requests&color=c77dff)](https://github.com/haruntamar/tabletop-nights/pulls?q=is%3Apr+is%3Aclosed)
 
-[Quick start](#-quick-start) ·
+**[See it](#-see-it)** ·
+**[Run it](#-run-it-in-a-minute)** ·
+[What is worth a look](#-what-is-worth-a-look) ·
 [Features](#-features) ·
-[How a game night works](#-how-a-game-night-works) ·
 [Architecture](#-architecture) ·
 [Data model](#-data-model) ·
 [Team](#-team) ·
-[Roadmap](#-roadmap) ·
 [Documentation](#-documentation)
-
-<sub>BBF 302E Database Systems · Fall 2026 · Istanbul Technical University · Team ASLANLAR</sub>
 
 </div>
 
----
+TableTop Nights is where a board game community keeps its games, its game nights and its scores. Users
+list the games they own, hosts open a game night with a player limit, participants register and wait in a
+queue when the table is full, and afterwards the group records what was played and who won.
 
-## 📖 About
-
-TableTop Nights is the term project of team ASLANLAR for BBF 302E Database Systems. Users list the board
-games they own, hosts organize game nights at a venue with a player limit, participants register (and wait
-in a queue when the table is full), and after the night the group records which games were played and who
-won.
-
-The course is about the database, so the database does the work: 13 normalized tables, constraints and a
-trigger that enforce the rules, transactions with row locking for registrations, and nine complex queries.
+It is the term project of team ASLANLAR for BBF 302E Database Systems, so the database does the work:
+13 normalized tables, constraints and a trigger that enforce the rules, transactions with row locking, and
+nine complex queries.
 
 > [!IMPORTANT]
 > Every statement in this repository is **hand-written, parameterized SQL** run through psycopg2. There is
-> no ORM and no query builder. This is a rule of the course, and CI runs every SQL file on each pull request.
+> no ORM and no query builder. CI loads the schema and the sample data into a fresh PostgreSQL 16 and runs
+> every SQL file and every test on each pull request.
+
+## 👀 See it
+
+<img src="docs/assets/showcase.svg" width="100%"
+     alt="An illustration of the home page: game nights as round tables with one dot per seat, the most played games as a board of nineteen hexagons, a calendar of the plays of the last 26 weeks, the SQL statement behind a section, and a die that draws a random game for the number of players.">
+
+<sub>An illustration of the home page. In the application every dot, tile and square is a row from the
+database, and each section has a <b>See the SQL</b> button that shows the statement that drew it.</sub>
+
+## ⚡ Run it in a minute
+
+With Python 3.11+ and Docker running:
+
+```bash
+git clone https://github.com/haruntamar/tabletop-nights.git && cd tabletop-nights
+pip install -r app/requirements.txt
+./scripts/dev.sh start        # Windows: scripts\dev start
+```
+
+That starts PostgreSQL 16, creates the 13 tables, loads about 7,800 rows of consistent sample data and
+opens the application on <http://127.0.0.1:5000>. Log in as `demo` (a player) or `admin`.
+The step-by-step version is under [Quick start](#-quick-start).
+
+## 🔍 What is worth a look
+
+| | What | Where |
+|---|---|---|
+| 🎲 | **A home page drawn from live data.** Seat maps, a board of the most played games, a calendar of plays, and a die that asks the catalog for a game. Every section shows its own SQL, and the page says how many statements it ran and how long they took | `app/main/` |
+| 🔒 | **An event can never be overbooked.** Two people asking for the last seat at the same moment: one row lock decides, and the other joins the waitlist | [Registrations and waitlist](docs/Registrations-and-Waitlist.md) |
+| 🧱 | **The rules live in the database.** CHECK and UNIQUE constraints, delete rules that keep shared history, and a trigger for the one rule that spans two tables | [Database schema](docs/Database-Schema.md) |
+| 🧮 | **Nine complex queries, explained.** CTEs, window functions, a self-join, each with what it answers and why it is written that way | [SQL queries](docs/SQL-Queries.md) |
+| 🧪 | **Everything is tested on a real PostgreSQL.** The seed, every SQL file, the pages, and even the SQL inside the test scenarios run in CI | [`tests/`](tests) |
+| 🤝 | **Built like a team project.** One owner per area, issues for every task, reviewed pull requests, and AI usage reported instead of hidden | [Team and workflow](docs/Team-and-Workflow.md) |
 
 ## 🎲 How a game night works
 
@@ -79,6 +105,7 @@ flowchart LR
 
 | Area | What a user can do | Requirements | SQL | Pages |
 |---|---|---|:---:|:---:|
+| 🏠 **Home** | See the next game nights seat by seat, the most played games, the plays of the season and the latest results; roll a die for a game that fits the number of players | Q-08 and five more statements | ![done][done] | ![live][live] |
 | 🎲 **Game catalog** | Browse and search 118 real games by name, player count, play time, age and category; admins add, edit and delete games | FR-05, FR-06, FR-08 · Q-03 | ![done][done] | ![live][live] |
 | 📚 **Collections** | Keep a personal list of owned games with condition and notes; see who owns a game | FR-07, FR-08 | ![done][done] | ![live][live] |
 | 🏆 **Plays and reviews** | Record a played game with players and scores, see game statistics and a personal dashboard, review games you have played | FR-17 – FR-20 · Q-08, Q-09 | ![done][done] | ![live][live] |
@@ -261,6 +288,12 @@ results · ~420 reviews.
 
 ## 📁 Repository layout
 
+Six folders: `app/` (the Flask application), `db/` (schema, seed, SQL files), `tests/`, `docs/`,
+`scripts/` and `.github/`.
+
+<details>
+<summary><b>The whole tree</b></summary>
+
 ```
 tabletop-nights/
 ├── app/                      the Flask application
@@ -299,6 +332,8 @@ tabletop-nights/
 ├── CITATION.cff              how to cite the project
 └── AGENTS.md · CLAUDE.md     rules for AI coding agents
 ```
+
+</details>
 
 ## 👥 Team
 
@@ -384,3 +419,12 @@ flowchart LR
 
 Rules for contributors and AI tools: [CONTRIBUTING.md](.github/CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) ·
 [AI usage reporting](docs/ai-usage/README.md).
+
+---
+
+<div align="center">
+<sub>
+Made by team ASLANLAR at Istanbul Technical University · BBF 302E Database Systems · Fall 2026<br>
+<a href="#-see-it">Back to top</a>
+</sub>
+</div>
