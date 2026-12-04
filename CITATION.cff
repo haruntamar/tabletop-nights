@@ -1,0 +1,89 @@
+# Citation metadata for TableTop Nights (Citation File Format, https://citation-file-format.github.io/).
+# GitHub reads this file and shows "Cite this repository" on the repository page.
+cff-version: 1.2.0
+message: "If you use or refer to this project, please cite it using the metadata from this file."
+type: software
+title: "TableTop Nights: Board Game Community and Game Night Organizer"
+abstract: >-
+  TableTop Nights is a web application for board game communities. Users list the board games they own,
+  hosts organize game nights at a venue with a player limit, participants register and wait in a queue when
+  the table is full, and the group records which games were played and who won. The project is the term
+  project of team ASLANLAR for BBF 302E Database Systems (Fall 2026) at Istanbul Technical University. It is
+  built around the database: 13 normalized tables, constraints and a trigger that enforce the rules,
+  transactions with row locking for registrations, and nine complex queries, all in hand-written,
+  parameterized SQL without an object-relational mapper.
+authors:
+  - given-names: "Harun Yahya"
+    family-names: "Tamar"
+    email: "tamar24@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+  - given-names: "Osman Nurullah"
+    family-names: "Okutan"
+    email: "okutano24@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+  - given-names: "Muhammet"
+    family-names: "Böler"
+    email: "boler24@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+  - given-names: "Ahmet Arif"
+    family-names: "Akçay"
+    email: "akcaya24@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+  - given-names: "Efe"
+    family-names: "Bekteş"
+    email: "bektes23@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+contact:
+  - given-names: "Harun Yahya"
+    family-names: "Tamar"
+    email: "tamar24@itu.edu.tr"
+    affiliation: "Istanbul Technical University"
+repository-code: "https://github.com/haruntamar/tabletop-nights"
+url: "https://github.com/haruntamar/tabletop-nights"
+keywords:
+  - database systems
+  - relational database design
+  - PostgreSQL
+  - SQL
+  - transactions
+  - concurrency control
+  - Flask
+  - board games
+  - course project
+references:
+  - type: report
+    title: "Board Game Community and Game Night Organizer: Project Proposal"
+    authors:
+      - given-names: "Harun Yahya"
+        family-names: "Tamar"
+      - given-names: "Osman Nurullah"
+        family-names: "Okutan"
+      - given-names: "Muhammet"
+        family-names: "Böler"
+      - given-names: "Ahmet Arif"
+        family-names: "Akçay"
+      - given-names: "Efe"
+        family-names: "Bekteş"
+    year: 2026
+    institution:
+      name: "Istanbul Technical University"
+    notes: "BBF 302E Database Systems, Milestone 1, Fall 2026. Functional requirements FR-01 to FR-20."
+    url: "https://github.com/haruntamar/tabletop-nights/blob/main/docs/milestones/milestone1.pdf"
+  - type: report
+    title: "ER Diagram and Data Model Design"
+    authors:
+      - given-names: "Harun Yahya"
+        family-names: "Tamar"
+      - given-names: "Osman Nurullah"
+        family-names: "Okutan"
+      - given-names: "Muhammet"
+        family-names: "Böler"
+      - given-names: "Ahmet Arif"
+        family-names: "Akçay"
+      - given-names: "Efe"
+        family-names: "Bekteş"
+    year: 2026
+    institution:
+      name: "Istanbul Technical University"
+    notes: "BBF 302E Database Systems, Milestone 2, Fall 2026. ER diagram, relational schema, CRUD and query plan."
+    url: "https://github.com/haruntamar/tabletop-nights/blob/main/docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf"
