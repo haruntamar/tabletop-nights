@@ -126,7 +126,7 @@ The four scenarios below use one past event. Find it once and keep the three val
 -- A past event with at least 3 participants, its host and a planned game that fits 3 players.
 SELECT e.event_id, hu.username AS host_username, g.name AS game
 FROM events e
-JOIN users hu            ON hu.user_id = e.host_id
+JOIN users hu            ON hu.user_id = e.host_id AND hu.is_active
 JOIN event_games eg      ON eg.event_id = e.event_id AND eg.status = 'approved'
 JOIN collection_items ci ON ci.item_id = eg.item_id
 JOIN games g             ON g.game_id = ci.game_id
@@ -192,11 +192,12 @@ Below, `<event_id>`, `<host>` and `<game>` are the values of this row.
 
 ### FR-18 Personal dashboard
 
-**Start:** logged in as the most active player:
+**Start:** logged in as the most active player who can log in (suspended accounts cannot):
 
 ```sql
 SELECT u.username, COUNT(*) AS plays
 FROM play_results pr JOIN users u ON u.user_id = pr.user_id
+WHERE u.is_active
 GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 ```
 
@@ -216,9 +217,8 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 **Rules to try**
 
 - Log out and open `/plays/`: the login page opens.
-- Log in as a user without any play (`SELECT username FROM users u WHERE NOT EXISTS (SELECT 1 FROM
-  play_results pr WHERE pr.user_id = u.user_id) LIMIT 1;`): the numbers are 0, the win rate is "–" and the
-  tables show their empty messages.
+- A user without any play sees 0 in the numbers, "–" as the win rate and the empty messages in the tables.
+  In the sample data every user has played, so register a new account (FR-01) to see this.
 
 ### FR-19 Game statistics and most played games
 
@@ -250,7 +250,7 @@ SELECT u.username, g.game_id, g.name
 FROM play_results pr
 JOIN play_sessions ps ON ps.session_id = pr.session_id
 JOIN games g ON g.game_id = ps.game_id
-JOIN users u ON u.user_id = pr.user_id
+JOIN users u ON u.user_id = pr.user_id AND u.is_active
 WHERE NOT EXISTS (SELECT 1 FROM game_reviews gr
                   WHERE gr.user_id = pr.user_id AND gr.game_id = ps.game_id)
 LIMIT 1;
