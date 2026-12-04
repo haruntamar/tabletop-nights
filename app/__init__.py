@@ -28,11 +28,13 @@ def create_app():
     from .dev import bp as dev_bp
     from .catalog import bp as catalog_bp
     from .collection import bp as collection_bp
+    from .plays import bp as plays_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(dev_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(collection_bp)
+    app.register_blueprint(plays_bp)
 
     @app.template_filter("dt")
     def format_dt(value):
