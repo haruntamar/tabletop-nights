@@ -95,7 +95,8 @@ python -m pytest
 
 The tests need the seeded database. They check that every table has data, that the home page and the
 catalog search answer, that collection items and plays can be added, edited and deleted, that the rules
-for plays and reviews hold, and that the seed produces the promised number of play records.
+for plays and reviews hold, that the seed produces the promised number of play records, and that every
+SQL check in the [test scenarios](test-scenarios.md) runs on the sample data.
 
 > [!NOTE]
 > Every test that writes cleans up after itself, so the sample data is the same before and after a run.

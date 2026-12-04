@@ -805,7 +805,9 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 3. Click the first game. The statistics page shows the same times played, average players and at most
    three places of top winners with their number of wins, the recent plays of the game and its reviews.
 4. Click a date under **Recent plays**: the play page with its players and scores opens.
-5. Open the statistics page of a game that was never played
+5. Click **Catalog page**. The game's page in the catalog shows the same statistics under
+   **Play statistics**, and its link "Plays and reviews of this game" leads back.
+6. Open the statistics page of a game that was never played
    (`SELECT game_id FROM games g WHERE NOT EXISTS (SELECT 1 FROM play_sessions ps WHERE ps.game_id =
    g.game_id) LIMIT 1;`, then `/plays/games/<game_id>`): the page says the game has not been played yet.
 

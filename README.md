@@ -283,7 +283,7 @@ tabletop-nights/
 │   ├── data/                 categories.csv and games.csv (the real board game catalog)
 │   ├── sql/                  each member's CRUD operations and complex queries (runnable with psql)
 │   └── docker-compose.yml    PostgreSQL 16
-├── tests/                    pytest: smoke tests and the plays tests (need the seeded database)
+├── tests/                    pytest: smoke, plays and scenario SQL tests (need the seeded database)
 ├── docs/                     everything to read
 │   ├── *.md                  documentation pages (also the source of the GitHub wiki)
 │   ├── PLAN.md               progress and work plan
@@ -292,7 +292,7 @@ tabletop-nights/
 │   ├── milestones/           Milestone 1 proposal and Milestone 2 report
 │   ├── milestone3/           report sections of the members
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
-├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, report screenshots
 ├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
 ├── README.md
 ├── CITATION.cff              how to cite the project
@@ -379,6 +379,7 @@ flowchart LR
 | 🧭 [Routes](docs/Routes.md) | Which URLs exist, and who may open them? |
 | 👥 [Team and workflow](docs/Team-and-Workflow.md) | Who owns what, and how does a change reach `main`? |
 | ✅ [Test scenarios](docs/test-scenarios.md) | How is each functional requirement checked by hand? |
+| 📝 [Work plan](docs/PLAN.md) | What is done, what is open, and who does it by when? |
 
 Rules for contributors and AI tools: [CONTRIBUTING.md](.github/CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) ·
 [AI usage reporting](docs/ai-usage/README.md).

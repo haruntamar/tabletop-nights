@@ -1,5 +1,5 @@
 {# Play statistics of one game (FR-19, Q-08). Needs `stats` = plays.queries.game_stats(game_id), which is
-   None when the game was never played. Included by plays/game.html; the catalog's game page can include it too. #}
+   None when the game was never played. Included by plays/game.html and by the catalog's game page (catalog/detail.html). #}
 {% if stats %}
 <dl class="row mb-0">
   <dt class="col-sm-3">Times played</dt><dd class="col-sm-9">{{ stats.times_played }}</dd>

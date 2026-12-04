@@ -25,8 +25,12 @@ Implementation started on 3 December 2026; until then the repository held the Mi
 | Running Flask application connected to PostgreSQL, raw parameterized SQL through psycopg2; times shown in Europe/Istanbul | `app/` (start with `python -m app`) |
 | CRUD operations in raw SQL for every member's tables | `db/sql/*.sql` |
 | Complex queries Q-01 – Q-09 in SQL | `db/sql/*.sql` |
-| Flask pages: home (database status, next events), game catalog with search and pagination (Q-03, FR-05), game detail with owners (FR-08), admin game CRUD (FR-06), personal collection CRUD (FR-07) | `app/catalog`, `app/collection` |
-| Team workflow: branches and pull requests, CODEOWNERS, PR template, AI usage log, CI that loads the schema and seed and runs every member's SQL file and the smoke tests | `.github/`, `docs/ai-usage/` |
+| Flask pages: home (database status, next events), game catalog with search and pagination (Q-03, FR-05), game detail with owners and play statistics (FR-08, FR-19), admin game CRUD (FR-06), personal collection CRUD (FR-07) | `app/catalog`, `app/collection` |
+| Flask pages of the plays area: record, edit and delete a play in one transaction (FR-17), personal dashboard (FR-18, Q-09), most played games and game statistics (FR-19, Q-08), reviews with admin removal (FR-20) | `app/plays` |
+| SQL of every blueprint in a `queries.py` module, routes without SQL (NFR-09) | `app/*/queries.py` |
+| Tests on the seeded database: smoke tests, the plays area, and the SQL of the test scenarios | `tests/` |
+| Documentation: README, pages on architecture, schema, queries, routes and workflow, test scenarios for FR-01 – FR-20 (twelve as drafts for pages that are not built yet), citation file | `README.md`, `docs/`, `CITATION.cff` |
+| Team workflow: branches and pull requests, CODEOWNERS, PR template, AI usage log, CI that loads the schema and seed and runs every member's SQL file and the tests | `.github/`, `docs/ai-usage/` |
 
 Data consistency was checked with SQL: no event over its player limit, game copies only from the host or
 confirmed participants, results only for attendees, reviews only for played games, exactly one winner per

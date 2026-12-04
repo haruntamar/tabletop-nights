@@ -40,7 +40,7 @@ flowchart LR
         RR["remove any review"]:::plays
     end
 
-    HOME --> G --> GD
+    HOME --> G --> GD --> GS
     HOME --> MP --> GS --> PD
     HOME --> DB --> EP --> PD
     GD --> UC
@@ -79,7 +79,7 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 | Method | URL | Access | What it does | Requirement |
 |---|---|:---:|---|---|
 | ![GET][get] | `/games/` | 🌐 | Catalog with search and filters (`q`, `players`, `max_time`, `age`, `category`, `page`), 20 games per page | FR-05 · Q-03 |
-| ![GET][get] | `/games/<game_id>` | 🌐 | Game detail with categories and owners | FR-08 |
+| ![GET][get] | `/games/<game_id>` | 🌐 | Game detail with categories, play statistics and owners | FR-08, FR-19 |
 | ![GET][get] ![POST][post] | `/games/new` | 🛡️ | Add a game and its categories in one transaction | FR-06 |
 | ![GET][get] ![POST][post] | `/games/<game_id>/edit` | 🛡️ | Edit a game and replace its categories | FR-06 |
 | ![POST][post] | `/games/<game_id>/delete` | 🛡️ | Delete a game. Refused while the game is owned or has recorded plays | FR-06 |
