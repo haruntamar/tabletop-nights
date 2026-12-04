@@ -1,10 +1,7 @@
 # TableTop Nights documentation
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%"
-       alt="TableTop Nights: organize board game nights, fill the table, remember who won. Four steps: own games, host a night, fill the table, record who won.">
-</picture>
+<img src="assets/hero.svg" width="100%"
+     alt="TableTop Nights. Fill the table. Remember who won. A board game community on PostgreSQL 16 with 13 tables and 9 complex queries in hand-written SQL.">
 
 TableTop Nights is a web application for board game communities: a shared game catalog, personal
 collections, game nights with seat limits and waitlists, and a record of every game played. It is the
