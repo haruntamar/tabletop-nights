@@ -127,7 +127,9 @@ flowchart TB
 
     plays --> PQ["plays/queries.py"]:::plays
     PQ --> DBH
-    main & catalog & collection & dev --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
+    main --> MQ["main/queries.py"]:::shared
+    MQ --> DBH
+    catalog & collection & dev --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
     auth & events & regs -.-> DBH
     AH["auth_helpers.py<br/>current_user · login_required · admin_required"]:::shared --> DBH
     DBH --> PG[("🐘 PostgreSQL 16")]:::db
@@ -145,7 +147,7 @@ flowchart TB
 
 | Blueprint | URL prefix | Owner | SQL lives in | Status |
 |---|---|---|---|:---:|
-| `main` | `/` | shared | `main/__init__.py` | ![live][live] |
+| `main` | `/` | shared | `main/queries.py` | ![live][live] |
 | `catalog` | `/games` | Osman Nurullah Okutan | `catalog/__init__.py`, moving to `queries.py` (#37) | ![live][live] |
 | `collection` | `/collection` | Osman Nurullah Okutan | `collection/__init__.py`, moving to `queries.py` (#37) | ![live][live] |
 | `plays` | `/plays` | Efe Bekteş | `plays/queries.py` | ![live][live] |
