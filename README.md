@@ -90,6 +90,17 @@ python run.py
 python -m pytest
 ```
 
+**Shortcut** after the first `pip install` (Windows: `dev.cmd`, macOS / Linux: `./scripts/dev.sh`):
+
+```powershell
+.\dev start                     # database up (+ tables and data if empty), SQL shell in a new tab, Flask here
+.\dev db                        # SQL shell (psql)
+.\dev sql sql\osman_catalog.sql # run a member's SQL file
+.\dev seed                      # recreate the tables and the sample data
+.\dev test                      # smoke tests
+.\dev stop                      # stop the database (data is kept)
+```
+
 `python db/seed.py` can be run again at any time. It drops and recreates every table and produces the same
 data set (fixed random seed). It runs in one transaction, so it either inserts everything or nothing.
 
@@ -206,11 +217,12 @@ tabletop-nights/
 ├── tests/                    smoke tests (pytest, need the seeded database)
 ├── docs/                     documentation pages (also the source of the GitHub wiki)
 │   └── milestones/           Milestone 1 proposal and Milestone 2 report
-├── scripts/                  helper scripts (publish the wiki)
+├── scripts/                  helper scripts (dev shortcut, publish the wiki)
 ├── ai-usage/                 one AI usage log per member
 ├── .github/                  CI workflow, CODEOWNERS, pull request template
 ├── docker-compose.yml        PostgreSQL 16
 ├── run.py                    starts the development server
+├── dev.cmd                   Windows shortcut for scripts/dev.ps1
 ├── PLAN.md                   progress and Milestone 3 work plan
 └── AGENTS.md · CONTRIBUTING.md · AI_USAGE.md · CLAUDE.md
 ```

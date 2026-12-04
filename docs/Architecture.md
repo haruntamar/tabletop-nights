@@ -132,7 +132,7 @@ tabletop-nights/
 ├── tests/                    smoke tests (pytest, need the seeded database)
 ├── docs/                     documentation pages (also the source of the GitHub wiki)
 │   └── milestones/           Milestone 1 proposal and Milestone 2 report
-├── scripts/                  helper scripts (publish the wiki)
+├── scripts/                  helper scripts (dev shortcut, publish the wiki)
 ├── ai-usage/                 one AI usage log per member
 ├── .github/                  CI workflow, CODEOWNERS, pull request template
 ├── docker-compose.yml        PostgreSQL 16

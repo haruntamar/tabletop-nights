@@ -1,3 +1,7 @@
+Closes #
+
+<!-- The issue this PR finishes (one line per issue). It is closed automatically when the PR is merged. -->
+
 ## What changed
 
 <!-- One feature or fix: what it does and how you checked it (page, SQL output, screenshot). -->
