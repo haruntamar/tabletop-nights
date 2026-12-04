@@ -17,6 +17,9 @@
 /.github/                  @OsmanNurullahOkutan
 
 # Plays, reviews and the seed script: Efe
+/app/plays/                @itu-itis25-bektes23
+/app/templates/plays/      @itu-itis25-bektes23
+/tests/test_plays.py       @itu-itis25-bektes23
 /db/seed.py                @itu-itis25-bektes23
 /sql/efe_plays.sql         @itu-itis25-bektes23
 

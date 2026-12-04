@@ -12,8 +12,10 @@
     <a class="navbar-brand" href="{{ url_for('main.index') }}">TableTop Nights</a>
     <ul class="navbar-nav me-auto">
       <li class="nav-item"><a class="nav-link" href="{{ url_for('catalog.list_games') }}">Games</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('plays.most_played') }}">Most played</a></li>
       {% if current_user %}
       <li class="nav-item"><a class="nav-link" href="{{ url_for('collection.my_collection') }}">My collection</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('plays.dashboard') }}">Dashboard</a></li>
       {% endif %}
     </ul>
     <span class="navbar-text">
