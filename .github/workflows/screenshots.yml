@@ -1,0 +1,64 @@
+# Takes the screenshots of the application from the seeded database.
+# It never runs by itself: a member starts it from the Actions tab (Run workflow) and chooses the branch.
+# The images are always offered as a download. With "commit" ticked they are also committed to that
+# branch, which must not be main.
+name: Screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit the images to the chosen branch (not main)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tabletop
+          POSTGRES_PASSWORD: tabletop
+          POSTGRES_DB: tabletop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tabletop"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://tabletop:tabletop@localhost:5432/tabletop
+      SECRET_KEY: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r app/requirements.txt
+      - name: Create the tables and load the sample data
+        run: python db/seed.py
+      - name: Take the screenshots
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.shots-tmp"
+          TMPDIR="$GITHUB_WORKSPACE/.shots-tmp" python scripts/screenshots.py
+          rm -rf "$GITHUB_WORKSPACE/.shots-tmp"
+      - name: Offer the images as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            docs/assets/app-*.png
+            docs/milestone3/screenshots/*.png
+      - name: Commit the images to the chosen branch
+        if: inputs.commit && github.ref_name != 'main'
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add docs/assets docs/milestone3/screenshots
+          git commit -m "Screenshots of the application from the seeded database" || echo "nothing to commit"
+          git push origin "HEAD:${{ github.ref_name }}"
