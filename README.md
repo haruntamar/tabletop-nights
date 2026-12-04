@@ -39,11 +39,38 @@ nine complex queries.
 
 ## 👀 See it
 
-<img src="docs/assets/showcase.svg" width="100%"
-     alt="An illustration of the home page: game nights as round tables with one dot per seat, the most played games as a board of nineteen hexagons, a calendar of the plays of the last 26 weeks, the SQL statement behind a section, and a die that draws a random game for the number of players.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-home-dark.png">
+  <img src="docs/assets/app-home-light.png" width="100%"
+       alt="The home page of the application: the headline Fill the table, remember who won, a die that draws a game for the number of players, and the community in numbers.">
+</picture>
 
-<sub>An illustration of the home page. In the application every dot, tile and square is a row from the
-database, and each section has a <b>See the SQL</b> button that shows the statement that drew it.</sub>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/app-nights.png" width="100%"
+        alt="The next game nights as round tables with one dot per seat: filled dots are confirmed registrations, with the free seats and the waitlist beside each table."></td>
+    <td width="50%"><img src="docs/assets/app-board.png" width="100%"
+        alt="The nineteen most played games laid out as a board of hexagons, coloured from cool to warm by how often they were played."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Who has a seat, who is waiting.</b> One dot is one seat; free seats are computed, never stored.</td>
+    <td align="center"><b>The board.</b> The most played games, from Q-08 with four CTEs and <code>RANK()</code>.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/assets/app-season.png" width="100%"
+        alt="A calendar of the plays of the last 26 weeks, one square per day, brighter for more plays."></td>
+    <td><img src="docs/assets/app-results.png" width="100%"
+        alt="The latest results with their winners, and the five players with the most wins."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>A season of play.</b> One square is one day of the last 26 weeks.</td>
+    <td align="center"><b>Fresh from the table.</b> The latest results and the players with the most wins.</td>
+  </tr>
+</table>
+
+<sub>Screenshots of the running application with the sample data (<code>python scripts/screenshots.py</code>).
+Every dot, tile and square is a row from the database, and each section has a <b>See the SQL</b> button
+that shows the statement that drew it.</sub>
 
 ## ⚡ Run it in a minute
 
