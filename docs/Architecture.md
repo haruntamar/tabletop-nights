@@ -215,8 +215,14 @@ zone set to `Europe/Istanbul`.
 
 ### Templates
 
-`app/templates/base.html` holds the navigation bar, the flash messages and the Bootstrap 5 stylesheet.
-Every page extends it and fills the `title` and `content` blocks.
+`app/templates/base.html` holds the navigation bar, the flash messages, the Bootstrap 5 stylesheet and the
+application's own theme (`app/static/css/app.css`: a dark and a light palette that re-dress Bootstrap, so
+every page gets the look without changes to its template). Every page extends it and fills the `title`
+and `content` blocks; the home page also fills `hero` and `scripts`.
+
+The home page turns rows into shapes on the server: `app/main/__init__.py` computes the seats around each
+table, the rows of the board and the weeks of the calendar, so the page is complete without JavaScript.
+`app/static/js/home.js` only adds motion, the die and the colouring of the SQL panels.
 
 ## Where the SQL lives
 
@@ -273,12 +279,13 @@ tabletop-nights/
 │   ├── __main__.py           starts the development server: python -m app
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
-│   ├── main/                 home page: database status, next events
+│   ├── main/                 home page drawn from live data, the die (/roll)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
 │   ├── dev/                  temporary development login
+│   ├── static/               the theme (css/app.css) and the scripts of the home page
 │   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
 │   ├── requirements.txt      Python dependencies
 │   └── .env.example          settings template, copied to .env in the root
