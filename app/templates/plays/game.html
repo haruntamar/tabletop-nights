@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ game.name }} statistics · TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start">
+  <h1 class="h4">{{ game.name }} <small class="text-muted">{{ game.publication_year or '' }}</small></h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('catalog.game_detail', game_id=game.game_id) }}">Catalog page</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('plays.most_played') }}">Most played games</a>
+  </div>
+</div>
+
+<h2 class="h5 mt-2">Play statistics</h2>
+{% include "plays/_game_stats.html" %}
+
+{% if sessions %}
+<h2 class="h5 mt-4">Recent plays</h2>
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>Date</th><th>Event</th><th class="text-end">Players</th><th class="text-end">Minutes</th><th>Winner</th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td class="small"><a href="{{ url_for('plays.play_detail', session_id=s.session_id) }}">{{ s.started_at|dt }}</a></td>
+      <td><a href="{{ url_for('plays.event_plays', event_id=s.event_id) }}">{{ s.event_title }}</a></td>
+      <td class="text-end">{{ s.n_players }}</td>
+      <td class="text-end">{{ s.duration_minutes or '–' }}</td>
+      <td>{{ s.winner or '–' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2 class="h5 mt-4" id="review">Reviews
+  <small class="text-muted">{% if rating.n %}{{ rating.avg_rating }} / 5 from {{ rating.n }} reviews{% else %}none yet{% endif %}</small>
+</h2>
+
+{% if current_user %}
+  {% if has_played %}
+  <form method="post" action="{{ url_for('plays.save_review', game_id=game.game_id) }}" class="row g-2 mb-2" style="max-width: 48rem">
+    <div class="col-md-3">
+      <label class="form-label" for="rating">Your rating</label>
+      <select class="form-select" id="rating" name="rating" required>
+        {% if not my_review %}<option value="">Choose</option>{% endif %}
+        {% for n in ratings %}<option value="{{ n }}" {% if my_review and my_review.rating == n %}selected{% endif %}>{{ n }} / 5</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-9">
+      <label class="form-label" for="comment">Comment (optional)</label>
+      <textarea class="form-control" id="comment" name="comment" rows="2" maxlength="1000">{{ my_review.comment if my_review and my_review.comment else '' }}</textarea>
+    </div>
+    <div class="col-12"><button class="btn btn-primary btn-sm">{% if my_review %}Update my review{% else %}Save my review{% endif %}</button></div>
+  </form>
+  {% if my_review %}
+  <form method="post" action="{{ url_for('plays.delete_review', game_id=game.game_id) }}" class="mb-3"
+        onsubmit="return confirm('Delete your review of this game?')">
+    <button class="btn btn-outline-danger btn-sm">Delete my review</button>
+  </form>
+  {% endif %}
+  {% else %}
+  <p class="small text-muted">You can review this game after you have played it at an event.</p>
+  {% endif %}
+{% else %}
+  <p class="small text-muted">Log in to review the games you have played.</p>
+{% endif %}
+
+<ul class="list-group list-group-flush" style="max-width: 48rem">
+{% for r in reviews %}
+  <li class="list-group-item px-0 d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <strong>{{ r.display_name }}</strong> <span class="badge text-bg-secondary">{{ r.rating }} / 5</span>
+      <span class="small text-muted">{{ r.updated_at|dt }}</span>
+      {% if r.comment %}<div>{{ r.comment }}</div>{% endif %}
+    </div>
+    {% if current_user and current_user.role == 'admin' %}
+    <form method="post" action="{{ url_for('plays.admin_delete_review', game_id=game.game_id, user_id=r.user_id) }}"
+          onsubmit="return confirm('Remove this review?')">
+      <button class="btn btn-sm btn-outline-danger">Remove</button>
+    </form>
+    {% endif %}
+  </li>
+{% else %}
+  <li class="list-group-item px-0 text-muted">No reviews yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Most played games · TableTop Nights{% endblock %}
+{% block content %}
+<h1 class="h4">Most played games</h1>
+<p class="small text-muted">{{ total }} games have been played · page {{ page }} / {{ pages }}</p>
+
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th class="text-end">#</th><th>Game</th><th class="text-end">Times played</th><th class="text-end">Average players</th><th>Top winners (wins)</th><th>Last played</th></tr></thead>
+  <tbody>
+  {% for g in games %}
+    <tr>
+      <td class="text-end text-muted">{{ first_rank + loop.index0 }}</td>
+      <td><a href="{{ url_for('plays.game_statistics', game_id=g.game_id) }}">{{ g.name }}</a></td>
+      <td class="text-end">{{ g.times_played }}</td>
+      <td class="text-end">{{ g.avg_players }}</td>
+      <td class="small">{{ g.top_winners or '–' }}</td>
+      <td class="small">{{ g.last_played|dt }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No plays have been recorded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<nav class="d-flex gap-2">
+  {% if page > 1 %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('plays.most_played', page=page - 1) }}">Previous</a>{% endif %}
+  {% if page < pages %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('plays.most_played', page=page + 1) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{% if play %}Edit play{% else %}Record a play{% endif %} · TableTop Nights{% endblock %}
+{% block content %}
+<h1 class="h4">{% if play %}Edit play{% else %}Record a play{% endif %}</h1>
+<p class="text-muted">{{ event.title }} · {{ event.start_time|dt }} · {{ event.venue }}, {{ event.district }}</p>
+
+<form method="post" class="row g-3" style="max-width: 52rem">
+  <div class="col-md-6"><label class="form-label" for="game_id">Game</label>
+    <select class="form-select" id="game_id" name="game_id" required>
+      <option value="">Choose a game</option>
+      <optgroup label="Planned for this event">
+      {% for g in games if g.planned %}
+        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players }}–{{ g.max_players }} players)</option>
+      {% endfor %}
+      </optgroup>
+      <optgroup label="Other games in the catalog">
+      {% for g in games if not g.planned %}
+        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players }}–{{ g.max_players }} players)</option>
+      {% endfor %}
+      </optgroup>
+    </select></div>
+  <div class="col-md-3"><label class="form-label" for="started_at">Started at</label>
+    <input class="form-control" type="datetime-local" id="started_at" name="started_at" value="{{ values.started_at or '' }}"></div>
+  <div class="col-md-3"><label class="form-label" for="duration">Duration (minutes)</label>
+    <input class="form-control" type="number" min="1" max="1440" id="duration" name="duration" value="{{ values.duration if values.duration is not none else '' }}"></div>
+
+  <div class="col-12">
+    <label class="form-label">Players, scores and winner</label>
+    <table class="table table-sm align-middle mb-1">
+      <thead><tr><th>Played</th><th>Participant</th><th style="width: 9rem">Score</th><th>Winner</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><input class="form-check-input" type="checkbox" name="players" value="{{ r.user_id }}" id="player_{{ r.user_id }}" {% if r.checked %}checked{% endif %}></td>
+          <td><label for="player_{{ r.user_id }}">{{ r.display_name }}</label></td>
+          <td><input class="form-control form-control-sm" type="number" name="score_{{ r.user_id }}" value="{{ r.score if r.score is not none else '' }}" aria-label="Score of {{ r.display_name }}"></td>
+          <td><input class="form-check-input" type="radio" name="winner" value="{{ r.user_id }}" {% if r.is_winner %}checked{% endif %} aria-label="{{ r.display_name }} won"></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted">This event has no participants.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="form-text">Only participants of the event are listed. Scores are optional. If no winner is chosen, the highest score wins.</div>
+  </div>
+
+  <div class="col-12"><label class="form-label" for="notes">Notes</label>
+    <input class="form-control" id="notes" name="notes" maxlength="255" value="{{ values.notes or '' }}"></div>
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary">Save</button>
+    <a class="btn btn-outline-secondary" href="{% if play %}{{ url_for('plays.play_detail', session_id=play.session_id) }}{% else %}{{ url_for('plays.event_plays', event_id=event.event_id) }}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
