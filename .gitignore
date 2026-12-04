@@ -50,3 +50,6 @@ odevtanim.png
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Wiki build output (scripts/publish-wiki.sh)
+.wiki-build/
