@@ -1,6 +1,7 @@
-"""Take the screenshots for the Milestone 3 report section of the plays area.
+"""Take the screenshots of the application: the home page for the README and the seven pages of the
+Milestone 3 report section of the plays area.
 
-    python scripts/screenshots.py              # writes docs/milestone3/screenshots/*.png
+    python scripts/screenshots.py              # writes docs/assets/home-*.png and docs/milestone3/screenshots/*.png
     python scripts/screenshots.py --html-only  # only the HTML pages, no browser needed
 
 Needs the seeded database (python db/seed.py). It does not need a running server and changes no
@@ -24,9 +25,11 @@ from app import create_app          # noqa: E402
 from app.db import query_one        # noqa: E402
 
 OUT = ROOT / "docs" / "milestone3" / "screenshots"
+HOME_OUT = ROOT / "docs" / "assets"
+STATIC = ROOT / "app" / "static"
 
 # Height of the browser window per picture, so that the whole page is in it.
-HEIGHTS = {"01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
+HEIGHTS = {"home-dark": 3350, "home-light": 3350, "01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
            "05-most-played": 1150, "06-game-statistics-review-form": 1500, "07-game-statistics-admin": 1500}
 
 # Rows of the sample data that make good pictures. Suspended users cannot log in, so they are skipped.
@@ -71,6 +74,20 @@ TWO_PLAYER_GAME_SQL = "SELECT game_id FROM games WHERE min_players <= 2 AND max_
 ADMIN_SQL = "SELECT user_id FROM users WHERE username = 'admin'"
 
 
+def standalone(html, theme="dark"):
+    """Make a rendered page work as a file: local style and script paths, the final state of every
+    animation, and the chosen theme."""
+    html = html.replace('"/static/', '"' + STATIC.as_uri() + "/")
+    return html.replace('<html lang="en" data-bs-theme="dark">',
+                        f'<html lang="en" data-bs-theme="{theme}" data-motion="off">')
+
+
+def render_home(app):
+    """The home page as a visitor sees it, in both themes."""
+    html = app.test_client().get("/").get_data(as_text=True)
+    return [("home-dark.html", standalone(html, "dark")), ("home-light.html", standalone(html, "light"))]
+
+
 def render_pages(app):
     """Return [(file name, HTML)] for the seven pictures of docs/milestone3/efe.md."""
     with app.app_context():
@@ -92,7 +109,7 @@ def render_pages(app):
         response = client.post(url, data=post) if post is not None else client.get(url)
         if response.status_code != 200:
             raise SystemExit(f"{url} answered {response.status_code} for user {user_id}")
-        return response.get_data(as_text=True)
+        return standalone(response.get_data(as_text=True))
 
     a, b = pair
     # A tie without a chosen winner: the form comes back with its message and nothing is saved.
@@ -140,19 +157,22 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
-    pages = render_pages(create_app())
+    app = create_app()
+    home, pages = render_home(app), render_pages(app)
+    HOME_OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         html_dir = args.out if args.html_only else Path(tmp)
-        for name, html in pages:
+        for name, html in home + pages:
             (html_dir / name).write_text(html, encoding="utf-8")
         if args.html_only:
-            print(f"Wrote {len(pages)} HTML pages to {args.out}")
+            print(f"Wrote {len(home + pages)} HTML pages to {args.out}")
             return
         browser = find_browser()
         if browser is None:
             raise SystemExit("No browser found. Install Firefox or Chrome, or set BROWSER to its path.")
-        for name, _ in pages:
-            png = args.out / name.replace(".html", ".png")
+        for name, _ in home + pages:
+            folder = HOME_OUT if name.startswith("home-") else args.out
+            png = folder / name.replace(".html", ".png")
             profile = Path(tmp) / "profile"
             shutil.rmtree(profile, ignore_errors=True)
             profile.mkdir()
