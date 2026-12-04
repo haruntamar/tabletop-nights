@@ -367,9 +367,13 @@ def seed_plays(cur, events, games, attended, planned):
         if not candidates:
             continue
         t = ev["start"] + timedelta(minutes=rnd.randint(5, 30))
-        for _ in range(rnd.randint(2, 6)):
+        # 5 to 8 games per night; the 6-hour limit below ends long nights earlier. Together with the
+        # table-size rule this gives at least 500 sessions and about 2,000 results (NFR-10, M2 section 7).
+        for _ in range(rnd.randint(5, 8)):
             g = rnd.choice(candidates)
-            n = rnd.randint(g["min_players"], min(g["max_players"], len(players_pool)))
+            # People prefer a full table: take the larger of two draws within the game's player range.
+            most = min(g["max_players"], len(players_pool))
+            n = max(rnd.randint(g["min_players"], most), rnd.randint(g["min_players"], most))
             players = rnd.sample(players_pool, n)
             duration = rnd.randint(g["min_playtime"], max(g["min_playtime"], g["max_playtime"]))
             duration = min(duration, 1440)

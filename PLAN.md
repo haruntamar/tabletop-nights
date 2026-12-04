@@ -10,7 +10,7 @@ Implementation started on 3 December 2026; until then the repository held the Mi
 |---|---|
 | All 13 tables of the Milestone 2 schema with PKs, FKs (ON DELETE rules), CHECK / UNIQUE constraints, indexes | `db/schema.sql` |
 | Cross-table rule max_players ≤ venue capacity as a trigger | `db/schema.sql` |
-| Consistent sample data: 100 users, 118 real games, 20 categories, ~1,200 collection items, 50 venues, 200 events, ~2,000 registrations, ~600 event games, ~400 play sessions, ~1,300 results, ~320 reviews | `db/seed.py` |
+| Consistent sample data: 100 users, 118 real games, 20 categories, ~1,200 collection items, 50 venues, 200 events, ~2,000 registrations, ~600 event games, ~560 play sessions, ~2,100 results, ~420 reviews | `db/seed.py` |
 | Running Flask application connected to PostgreSQL, raw SQL through psycopg2 | `app/`, `run.py` |
 | CRUD operations in raw SQL for every member's tables | `sql/*.sql` |
 | Complex queries Q-01 – Q-09 in SQL | `sql/*.sql` |
