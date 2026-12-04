@@ -48,7 +48,7 @@ Each blueprint keeps its SQL in `app/<feature>/queries.py`, not inside the route
 - Values are always parameters (`%s` / `%(name)s`). A fixed SQL fragment that several statements share may
   be put in with an f-string; user input never is.
 
-Each member moves the SQL of his own blueprints. `db/sql/<member>_<area>.sql` stays as the copy that runs in
+Every existing blueprint follows this, and a new one starts with `queries.py`. `db/sql/<member>_<area>.sql` stays as the copy that runs in
 `psql`.
 
 ## Test scenarios (NFR-10)
