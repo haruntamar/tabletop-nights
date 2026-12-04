@@ -10,11 +10,12 @@ from app.db import execute, query_all, query_one
 
 NOTE = "pytest play"
 
-# A past scheduled event with a host and at least 3 participants (confirmed, not marked as no-show).
+# A past scheduled event with an active host and at least 3 participants (confirmed, not marked as no-show).
 EVENT_SQL = """
 SELECT e.event_id, e.host_id
 FROM events e
-WHERE e.start_time < now() AND e.status = 'scheduled' AND e.host_id IS NOT NULL
+JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+WHERE e.start_time < now() AND e.status = 'scheduled'
   AND (SELECT COUNT(*) FROM event_registrations r
        WHERE r.event_id = e.event_id AND r.status = 'confirmed'
          AND r.attendance IS DISTINCT FROM 'no_show') >= 3
@@ -107,7 +108,12 @@ def test_seed_has_the_promised_play_records(app):
 def test_dashboard(client, app):
     assert client.get("/plays/").status_code == 302          # login needed
     with app.app_context():
-        most_active = query_one("SELECT user_id, COUNT(*) AS n FROM play_results GROUP BY user_id ORDER BY n DESC LIMIT 1")
+        # Suspended users cannot log in, so the most active player is chosen among active accounts.
+        most_active = query_one(
+            """SELECT pr.user_id, COUNT(*) AS n
+               FROM play_results pr JOIN users u ON u.user_id = pr.user_id
+               WHERE u.is_active
+               GROUP BY pr.user_id ORDER BY n DESC, pr.user_id LIMIT 1""")
     login(client, most_active["user_id"])
     page = client.get("/plays/")
     assert page.status_code == 200
