@@ -33,6 +33,7 @@ for page in "$ROOT"/docs/*.md; do
     sed -E \
         -e "s#\]\(\.\./([^)]*)\)#](${REPO_URL}/blob/${BRANCH}/\1)#g" \
         -e "s#\]\(milestones/([^)]*)\)#](${REPO_URL}/blob/${BRANCH}/docs/milestones/\1)#g" \
+        -e "s#(src|srcset)=\"assets/#\1=\"${REPO_URL}/raw/${BRANCH}/docs/assets/#g" \
         -e 's#\]\(([A-Za-z0-9_-]+)\.md(\#[^)]*)?\)#](\1\2)#g' \
         "$page" > "$BUILD/$(basename "$page")"
 done
