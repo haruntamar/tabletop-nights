@@ -4,7 +4,7 @@ How a seat is taken, how the queue works, and why an event can never be overbook
 FR-13 – FR-16 and the queries Q-06 and Q-07.
 
 > [!NOTE]
-> The SQL on this page is finished and runs in CI (`sql/ahmet_registrations.sql`). The pages that call it
+> The SQL on this page is finished and runs in CI (`db/sql/ahmet_registrations.sql`). The pages that call it
 > are in progress (issues #27 – #30, owner Ahmet Arif Akçay). The diagrams describe the rules the pages
 > must follow.
 

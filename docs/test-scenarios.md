@@ -3,7 +3,7 @@
 One manual scenario for every functional requirement (FR-01 – FR-20), as promised in NFR-10. Each member
 writes the scenarios of his own requirements; Efe Bekteş collects and checks the file.
 
-All scenarios start from the sample data: run `python db/seed.py`, then `python run.py`, and open
+All scenarios start from the sample data: run `python db/seed.py`, then `python -m app`, and open
 <http://127.0.0.1:5000>. Test accounts: `admin` / `admin123` (admin), `demo` / `demo123` (user); every
 generated user has the password `password123`.
 
@@ -211,7 +211,7 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 4. **Past events** lists the last 10 events he was confirmed for, with his attendance and the number of
    plays (his own / all).
 5. **My games** has one row per game with plays, wins and win rate, most played first. Compare one row
-   with Q-09 in `sql/efe_plays.sql`: the numbers are the same.
+   with Q-09 in `db/sql/efe_plays.sql`: the numbers are the same.
 6. A game without a review has the button **Review**; a reviewed game shows "Reviewed".
 
 **Rules to try**
@@ -228,7 +228,7 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 
 1. Open `/plays/games`. The list shows the played games with times played, average players, top winners
    and last played, most played first, 20 per page, with **Next** and **Previous**.
-2. Compare the first rows with Q-08 in `sql/efe_plays.sql`: same games, same numbers, same winners.
+2. Compare the first rows with Q-08 in `db/sql/efe_plays.sql`: same games, same numbers, same winners.
 3. Click the first game. The statistics page shows the same times played, average players and at most
    three places of top winners with their number of wins, the recent plays of the game and its reviews.
 4. Click a date under **Recent plays**: the play page with its players and scores opens.

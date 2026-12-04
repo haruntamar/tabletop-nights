@@ -2,7 +2,7 @@
 
 ## Workflow
 
-1. Every piece of work has an issue (PLAN.md lists them). Pick yours, or open one with the *Task* or *Bug*
+1. Every piece of work has an issue (docs/PLAN.md lists them). Pick yours, or open one with the *Task* or *Bug*
    template, and move it to *In Progress* on the project board when you start.
 2. Work on your own branch: `part/<area>-<name>` (AGENTS.md, section 6). Never commit directly to `main`.
 3. Before you start and before you open a pull request, bring in the latest `main`:
@@ -20,14 +20,14 @@ account (`git config user.email`), so the commits count as his contribution.
 
 ```powershell
 python db/seed.py      # schema and seed still load
-python run.py          # open the pages you changed
+python -m app          # open the pages you changed
 python -m pytest       # smoke tests
 ```
 
-Run your own `sql/<name>_*.sql` file if you changed it:
+Run your own `db/sql/<name>_*.sql` file if you changed it:
 
 ```powershell
-cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < sql\<file>.sql"
+cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < db\sql\<file>.sql"
 ```
 
 ## Where the SQL lives (NFR-09)
@@ -48,7 +48,7 @@ Each blueprint keeps its SQL in `app/<feature>/queries.py`, not inside the route
 - Values are always parameters (`%s` / `%(name)s`). A fixed SQL fragment that several statements share may
   be put in with an f-string; user input never is.
 
-Each member moves the SQL of his own blueprints. `sql/<member>_<area>.sql` stays as the copy that runs in
+Each member moves the SQL of his own blueprints. `db/sql/<member>_<area>.sql` stays as the copy that runs in
 `psql`.
 
 ## Test scenarios (NFR-10)
@@ -60,5 +60,5 @@ requirements and updates them in the pull request that changes the behaviour.
 ## AI tools
 
 AI tools are allowed but must be visible: describe them in the pull request and log tokens every week
-([AI_USAGE.md](AI_USAGE.md)). You must be able to explain every line you commit; the TA asks each member
+([AI usage reporting](../docs/ai-usage/README.md)). You must be able to explain every line you commit; the TA asks each member
 about his own part.

@@ -43,7 +43,7 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest
+        run: pip install -r app/requirements.txt pytest
       - name: Check that the app imports
         run: python -c "from app import create_app; create_app()"
       - name: Create the tables and load the sample data
@@ -52,7 +52,7 @@ jobs:
       - name: Run every member's SQL file
         if: steps.files.outputs.ready == 'true'
         run: |
-          for f in sql/*.sql; do
+          for f in db/sql/*.sql; do
             echo "::group::$f"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f" > /dev/null
             echo "::endgroup::"

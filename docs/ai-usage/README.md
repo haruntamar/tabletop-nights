@@ -28,7 +28,7 @@ Other tools: set the longest log retention they offer.
 
 ## 3. Report every week
 
-Add one row per tool to your own file in `ai-usage/` (`harun.md`, `osman.md`, `muhammet.md`, `ahmet.md`,
+Add one row per tool to your own file in `docs/ai-usage/` (`harun.md`, `osman.md`, `muhammet.md`, `ahmet.md`,
 `efe.md`). One file per person avoids merge conflicts.
 
 ## 4. In commits and pull requests

@@ -2,7 +2,7 @@
 -- Osman Nurullah Okutan - games, categories, game_categories, collection_items
 -- FR-05, FR-06, FR-07, FR-08 · complex query Q-03
 --
--- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/osman_catalog.sql
+-- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/osman_catalog.sql
 -- Write operations run inside BEGIN ... ROLLBACK so the demo can be repeated
 -- without changing the data. In the Flask app the same statements end with COMMIT
 -- (app/catalog/__init__.py, app/collection/__init__.py).

@@ -2,7 +2,7 @@
 -- Harun Yahya Tamar - users, user_profiles
 -- FR-01, FR-02, FR-03, FR-04 · complex queries Q-01, Q-02
 --
--- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/harun_accounts.sql
+-- Run:  docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/harun_accounts.sql
 -- Write operations run inside BEGIN ... ROLLBACK so the demo can be repeated.
 -- In Flask the same statements end with COMMIT and the password hash is made with
 -- werkzeug.security.generate_password_hash (the value below is only a placeholder).

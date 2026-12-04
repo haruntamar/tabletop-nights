@@ -81,7 +81,7 @@ code or table it is.
 | Registrations and event games | Ahmet Arif Akçay | ![done][done] | ![in progress][building] | #27 – #30 |
 
 Milestone 3 (working application) is due on 11 December 2026 and Milestone 4 (demo and documentation) on
-22 December 2026. The work plan with owners and target dates is in [PLAN.md](../PLAN.md).
+22 December 2026. The work plan with owners and target dates is in [PLAN.md](PLAN.md).
 
 [done]: https://img.shields.io/badge/done-2F9E44?style=flat-square
 [live]: https://img.shields.io/badge/live-2F9E44?style=flat-square

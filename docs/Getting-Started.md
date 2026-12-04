@@ -5,9 +5,9 @@ From a fresh clone to a running application with sample data takes about five mi
 ```mermaid
 flowchart LR
     A["Clone"]:::shared --> B["pip install"]:::shared --> C["Copy .env"]:::shared
-    C --> D[("Start PostgreSQL<br/>docker compose up -d")]:::db
+    C --> D[("Start PostgreSQL<br/>docker compose up")]:::db
     D --> E["Seed<br/>python db/seed.py"]:::db
-    E --> F["Run<br/>python run.py"]:::shared
+    E --> F["Run<br/>python -m app"]:::shared
     F --> G(["Open 127.0.0.1:5000"]):::shared
     E -.-> T["Test<br/>python -m pytest"]:::shared
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -32,11 +32,11 @@ flowchart LR
 ```powershell
 git clone https://github.com/haruntamar/tabletop-nights.git
 cd tabletop-nights
-pip install -r requirements.txt
-copy .env.example .env
-docker compose up -d
+pip install -r app/requirements.txt
+copy app\.env.example .env
+docker compose -f db/docker-compose.yml up -d
 python db/seed.py
-python run.py
+python -m app
 ```
 
 **macOS / Linux**
@@ -44,22 +44,22 @@ python run.py
 ```bash
 git clone https://github.com/haruntamar/tabletop-nights.git
 cd tabletop-nights
-pip install -r requirements.txt
-cp .env.example .env
-docker compose up -d
+pip install -r app/requirements.txt
+cp app/.env.example .env
+docker compose -f db/docker-compose.yml up -d
 python db/seed.py
-python run.py
+python -m app
 ```
 
 Then open <http://127.0.0.1:5000>.
 
 | Step | What it does |
 |---|---|
-| `pip install -r requirements.txt` | Installs Flask, psycopg2, Werkzeug, Faker and python-dotenv |
-| `copy .env.example .env` | Creates your local settings file. `.env` is never committed |
-| `docker compose up -d` | Starts PostgreSQL 16 on `localhost:5432` in the container `tabletop_db` (user, password and database are all `tabletop`) |
+| `pip install -r app/requirements.txt` | Installs Flask, psycopg2, Werkzeug, Faker and python-dotenv |
+| `copy app\.env.example .env` | Creates your local settings file. `.env` is never committed |
+| `docker compose -f db/docker-compose.yml up -d` | Starts PostgreSQL 16 on `localhost:5432` in the container `tabletop_db` (user, password and database are all `tabletop`) |
 | `python db/seed.py` | Runs `db/schema.sql` (drops and recreates all 13 tables) and inserts the sample data |
-| `python run.py` | Starts the Flask development server |
+| `python -m app` | Starts the Flask development server |
 
 > [!TIP]
 > After the first `pip install`, the dev shortcut replaces the last four steps. It starts the database,
@@ -67,12 +67,12 @@ Then open <http://127.0.0.1:5000>.
 >
 > | | Windows | macOS / Linux |
 > |---|---|---|
-> | Start everything | `.\dev start` | `./scripts/dev.sh start` |
-> | SQL shell | `.\dev db` | `./scripts/dev.sh db` |
-> | Run a SQL file | `.\dev sql sql\efe_plays.sql` | `./scripts/dev.sh sql sql/efe_plays.sql` |
-> | Reset the data | `.\dev seed` | `./scripts/dev.sh seed` |
-> | Tests | `.\dev test` | `./scripts/dev.sh test` |
-> | Stop the database | `.\dev stop` | `./scripts/dev.sh stop` |
+> | Start everything | `scripts\dev start` | `./scripts/dev.sh start` |
+> | SQL shell | `scripts\dev db` | `./scripts/dev.sh db` |
+> | Run a SQL file | `scripts\dev sql db\sql\efe_plays.sql` | `./scripts/dev.sh sql db/sql/efe_plays.sql` |
+> | Reset the data | `scripts\dev seed` | `./scripts/dev.sh seed` |
+> | Tests | `scripts\dev test` | `./scripts/dev.sh test` |
+> | Stop the database | `scripts\dev stop` | `./scripts/dev.sh stop` |
 
 ## 2. Log in
 
@@ -121,15 +121,15 @@ docker exec -it tabletop_db psql -U tabletop -d tabletop
 Run a member's SQL file:
 
 ```powershell
-cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < sql\efe_plays.sql"
+cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < db\sql\efe_plays.sql"
 ```
 
 ```bash
-docker exec -i tabletop_db psql -U tabletop -d tabletop < sql/efe_plays.sql
+docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/efe_plays.sql
 ```
 
 > [!NOTE]
-> Write operations in the `sql/` files are wrapped in `BEGIN ... ROLLBACK`, so running them never changes
+> Write operations in the `db/sql/` files are wrapped in `BEGIN ... ROLLBACK`, so running them never changes
 > the data. They exist to be read and demonstrated.
 
 Reset the data at any time with `python db/seed.py`. It uses a fixed random seed, so everyone gets the same
@@ -146,7 +146,7 @@ Find the message you see and open it.
 The database container is not running. Start Docker Desktop, then:
 
 ```powershell
-docker compose up -d
+docker compose -f db/docker-compose.yml up -d
 docker ps          # tabletop_db must be listed
 ```
 
@@ -155,7 +155,7 @@ docker ps          # tabletop_db must be listed
 <details>
 <summary><code>port is already allocated</code> when starting the container</summary>
 
-Another PostgreSQL already uses port 5432. Stop it, or change the port mapping in `docker-compose.yml`
+Another PostgreSQL already uses port 5432. Stop it, or change the port mapping in `db/docker-compose.yml`
 (for example `"5433:5432"`) and use the same port in `DATABASE_URL` in `.env`.
 
 </details>

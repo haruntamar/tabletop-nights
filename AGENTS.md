@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for every AI coding agent in this repository (Claude Code, GitHub Copilot, Codex and others).
-People follow the same rules, see [CONTRIBUTING.md](CONTRIBUTING.md).
+People follow the same rules, see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## 1. Project in one paragraph
 
@@ -28,7 +28,7 @@ waitlist) and record the games they played. The data model is the Milestone 2 re
 3. Check before you claim. Run the app or the SQL file and show the output; say what you could not check.
 4. Do not add the name of the AI agent anywhere in a commit. No `Co-Authored-By` line for an AI tool, no
    "Generated with ...". The commit author is the team member. AI use is reported in the pull request and in
-   `ai-usage/` (see [AI_USAGE.md](AI_USAGE.md)).
+   `docs/ai-usage/` (see [AI usage reporting](docs/ai-usage/README.md)).
 
 ## 4. Working rules for agents
 
@@ -43,11 +43,11 @@ waitlist) and record the games they played. The data model is the Milestone 2 re
 
 | Area | Owner | Tables | Code |
 |---|---|---|---|
-| Accounts and admin | Harun Yahya Tamar | users, user_profiles | `app/auth/`, `app/admin/`, `sql/harun_accounts.sql`, `db/schema.sql` |
-| Catalog and collections | Osman Nurullah Okutan | games, categories, game_categories, collection_items | `app/catalog/`, `app/collection/`, `sql/osman_catalog.sql`, `db/data/` |
-| Venues and events | Muhammet Böler | venues, events | `app/events/`, `sql/muhammet_events.sql` |
-| Registrations and event games | Ahmet Arif Akçay | event_registrations, event_games | `app/registrations/`, `sql/ahmet_registrations.sql` |
-| Plays and reviews | Efe Bekteş | play_sessions, play_results, game_reviews | `app/plays/`, `sql/efe_plays.sql`, `db/seed.py` |
+| Accounts and admin | Harun Yahya Tamar | users, user_profiles | `app/auth/`, `app/admin/`, `db/sql/harun_accounts.sql`, `db/schema.sql` |
+| Catalog and collections | Osman Nurullah Okutan | games, categories, game_categories, collection_items | `app/catalog/`, `app/collection/`, `db/sql/osman_catalog.sql`, `db/data/` |
+| Venues and events | Muhammet Böler | venues, events | `app/events/`, `db/sql/muhammet_events.sql` |
+| Registrations and event games | Ahmet Arif Akçay | event_registrations, event_games | `app/registrations/`, `db/sql/ahmet_registrations.sql` |
+| Plays and reviews | Efe Bekteş | play_sessions, play_results, game_reviews | `app/plays/`, `db/sql/efe_plays.sql`, `db/seed.py` |
 
 Shared files (`app/__init__.py`, `app/db.py`, `app/auth_helpers.py`, `app/templates/base.html`, `README.md`,
 `.github/`, this file) change only through a `chore/` branch that another member reviews.
@@ -64,8 +64,8 @@ Shared files (`app/__init__.py`, `app/db.py`, `app/auth_helpers.py`, `app/templa
 ## 7. Commands
 
 ```powershell
-docker compose up -d        # PostgreSQL 16
+docker compose -f db/docker-compose.yml up -d        # PostgreSQL 16
 python db/seed.py           # recreate all tables and load the sample data
-python run.py               # http://127.0.0.1:5000
+python -m app               # http://127.0.0.1:5000
 python -m pytest            # smoke tests (needs the seeded database)
 ```
