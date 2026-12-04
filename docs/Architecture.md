@@ -79,7 +79,7 @@ sequenceDiagram
 ## The transaction pattern
 
 Every multi-statement write in the project has this shape. `record_play()` in `app/plays/queries.py` and
-`create_game()` in `app/catalog/__init__.py` are two examples.
+`create_game()` in `app/catalog/queries.py` are two examples.
 
 ```mermaid
 flowchart LR
@@ -126,10 +126,11 @@ flowchart TB
     end
 
     plays --> PQ["plays/queries.py"]:::plays
-    PQ --> DBH
+    catalog --> CQ["catalog/queries.py"]:::catalog
+    collection --> LQ["collection/queries.py"]:::catalog
     main --> MQ["main/queries.py"]:::shared
-    MQ --> DBH
-    catalog & collection & dev --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
+    dev --> DQ["dev/queries.py"]:::shared
+    PQ & CQ & LQ & MQ & DQ --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
     auth & events & regs -.-> DBH
     AH["auth_helpers.py<br/>current_user · login_required · admin_required"]:::shared --> DBH
     DBH --> PG[("🐘 PostgreSQL 16")]:::db
@@ -148,10 +149,10 @@ flowchart TB
 | Blueprint | URL prefix | Owner | SQL lives in | Status |
 |---|---|---|---|:---:|
 | `main` | `/` | shared | `main/queries.py` | ![live][live] |
-| `catalog` | `/games` | Osman Nurullah Okutan | `catalog/__init__.py`, moving to `queries.py` (#37) | ![live][live] |
-| `collection` | `/collection` | Osman Nurullah Okutan | `collection/__init__.py`, moving to `queries.py` (#37) | ![live][live] |
+| `catalog` | `/games` | Osman Nurullah Okutan | `catalog/queries.py` | ![live][live] |
+| `collection` | `/collection` | Osman Nurullah Okutan | `collection/queries.py` | ![live][live] |
 | `plays` | `/plays` | Efe Bekteş | `plays/queries.py` | ![live][live] |
-| `dev` | `/dev` | shared | `dev/__init__.py` | ![temporary][temporary] |
+| `dev` | `/dev` | shared | `dev/queries.py` | ![temporary][temporary] |
 | `auth`, `admin` | | Harun Yahya Tamar | | ![in progress][building] |
 | `events` | | Muhammet Böler | | ![in progress][building] |
 | `registrations` | | Ahmet Arif Akçay | | ![in progress][building] |
@@ -184,9 +185,9 @@ def my_review(user_id, game_id):
 ```
 
 > [!NOTE]
-> `plays` is the reference example of this convention (NFR-09, written down in
-> [CONTRIBUTING.md](../.github/CONTRIBUTING.md)). The older blueprints still keep their SQL next to the routes and
-> are being moved by their owners.
+> Every blueprint follows this convention (NFR-09, written down in
+> [CONTRIBUTING.md](../.github/CONTRIBUTING.md)). The one statement outside a `queries.py` is the
+> current-user lookup in the shared `auth_helpers.py`.
 
 ### Database access: `app/db.py`
 

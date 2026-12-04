@@ -143,7 +143,7 @@ WHERE (%(q)s::text IS NULL OR g.name ILIKE '%%' || %(q)s::text || '%%')
 
 Owner count and average rating come from aggregated subqueries, and `COUNT(*) OVER ()` returns the total
 number of matches in the same round trip as the page of 20 rows. The full statement is
-`CATALOG_SEARCH_SQL` in `app/catalog/__init__.py`.
+`CATALOG_SEARCH_SQL` in `app/catalog/queries.py`.
 
 </details>
 
