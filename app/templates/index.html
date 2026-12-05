@@ -219,7 +219,7 @@
                   <a href="{{ url_for('plays.play_detail', session_id=p.session_id) }}">{{ p.game }}</a> was played
                 {% endif %}
               </div>
-              <div class="sub">{{ p.n_players }} player{{ '' if p.n_players == 1 else 's' }} at {{ p.event_title }} in {{ p.district }}</div>
+              <div class="sub">{{ p.n_players }} player{{ '' if p.n_players == 1 else 's' }} at {{ p.event_title }}{% if p.district not in p.event_title %} in {{ p.district }}{% endif %}</div>
             </div>
             <time datetime="{{ p.started_at.isoformat() if p.started_at else '' }}">{{ p.started_at|dt_short }}</time>
           </li>
