@@ -262,7 +262,8 @@ Table rules:
 
 - `CONSTRAINT games_players_range  CHECK (max_players >= min_players)`
 - `CONSTRAINT games_playtime_range CHECK (max_playtime >= min_playtime)`
-- `CONSTRAINT games_name_year_uq   UNIQUE (name, publication_year)`
+- `CONSTRAINT games_name_year_uq   UNIQUE NULLS NOT DISTINCT (name, publication_year)`: two games with the
+  same name and no year count as duplicates too (PostgreSQL 15+)
 
 </details>
 
@@ -544,7 +545,7 @@ Besides the indexes that primary keys and UNIQUE constraints create:
 
 | Index | Columns | Supports |
 |---|---|---|
-| `idx_games_name` | `games (name)` | catalog search |
+| `idx_games_name_trgm` | `games USING gin (name gin_trgm_ops)` | catalog search by name: `ILIKE '%text%'` (pg_trgm) |
 | `idx_games_players` | `games (min_players, max_players)` | catalog filter by player count |
 | `idx_events_start_time` | `events (start_time)` | upcoming events |
 | `idx_venues_district` | `venues (district)` | event filter by district |
@@ -588,16 +589,16 @@ flowchart LR
 |---|---:|---|---|
 | `users`, `user_profiles` | 100 | `█` | Faker (`tr_TR`) and the `admin` and `demo` test accounts |
 | `categories` | 20 | `▏` | [`db/data/categories.csv`](../db/data/categories.csv) |
-| `games` | 118 | `█` | [`db/data/games.csv`](../db/data/games.csv), real board games |
-| `game_categories` | ~270 | `███` | from the CSV |
-| `collection_items` | ~1,200 | `██████████████` | generated |
+| `games` | 519 | `███████` | [`db/data/games.csv`](../db/data/games.csv), real board games |
+| `game_categories` | ~960 | `████████████` | from the CSV |
+| `collection_items` | ~1,150 | `██████████████` | generated |
 | `venues` | 50 | `▌` | generated, in İstanbul districts |
 | `events` | 200 | `██` | generated, about 60 % past and 40 % upcoming |
-| `event_registrations` | ~2,000 | `███████████████████████` | generated |
-| `event_games` | ~600 | `███████` | generated |
-| `play_sessions` | ~560 | `██████` | generated |
-| `play_results` | ~2,100 | `████████████████████████` | generated |
-| `game_reviews` | ~420 | `█████` | generated |
+| `event_registrations` | ~1,650 | `█████████████████████` | generated |
+| `event_games` | ~650 | `████████` | generated |
+| `play_sessions` | ~550 | `███████` | generated |
+| `play_results` | ~1,900 | `████████████████████████` | generated |
+| `game_reviews` | ~380 | `█████` | generated |
 
 > [!NOTE]
 > The generated data obeys the application's rules, and this was checked with SQL: no event is over its

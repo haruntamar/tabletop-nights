@@ -1,0 +1,36 @@
+{#- Form fields with the error under the field (NFR-04). Owner: Osman Nurullah Okutan.
+
+  Use in any template:
+    {% from "_form_macros.html" import input, textarea, error, invalid %}
+    {{ input("name", "Name", game.name, errors, col="col-md-8", attrs='required maxlength="150"') }}
+
+  `errors` is a dict {field name: message} that the route passes to the template; an empty dict or
+  None shows no errors. The route checks the form, and on errors renders the same template again
+  with the typed values and `errors`, instead of a flash message at the top of the page.
+-#}
+
+{% macro invalid(errors, name) -%}
+{{ ' is-invalid' if errors and errors.get(name) }}
+{%- endmacro %}
+
+{% macro error(errors, name) -%}
+{% if errors and errors.get(name) %}<div class="invalid-feedback d-block" id="err-{{ name }}">{{ errors[name] }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro input(name, label, value='', errors=None, type='text', col='col-12', attrs='') -%}
+<div class="{{ col }}">
+  <label class="form-label" for="f-{{ name }}">{{ label }}</label>
+  <input id="f-{{ name }}" class="form-control{{ invalid(errors, name) }}" type="{{ type }}" name="{{ name }}"
+         value="{{ '' if value is none else value }}" {{ attrs|safe }}
+         {% if errors and errors.get(name) %}aria-describedby="err-{{ name }}"{% endif %}>
+  {{ error(errors, name) }}
+</div>
+{%- endmacro %}
+
+{% macro textarea(name, label, value='', errors=None, col='col-12', rows=3, attrs='') -%}
+<div class="{{ col }}">
+  <label class="form-label" for="f-{{ name }}">{{ label }}</label>
+  <textarea id="f-{{ name }}" class="form-control{{ invalid(errors, name) }}" name="{{ name }}" rows="{{ rows }}" {{ attrs|safe }}>{{ '' if value is none else value }}</textarea>
+  {{ error(errors, name) }}
+</div>
+{%- endmacro %}

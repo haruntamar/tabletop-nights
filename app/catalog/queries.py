@@ -23,9 +23,11 @@ SELECT g.game_id, g.name, g.publication_year,
        COALESCE(r.review_count, 0) AS review_count,
        COUNT(*) OVER ()            AS total_count
 FROM games g
-LEFT JOIN (SELECT game_id, COUNT(*) AS owner_count
-           FROM collection_items
-           GROUP BY game_id) o ON o.game_id = g.game_id
+LEFT JOIN (SELECT ci.game_id, COUNT(*) AS owner_count      -- active owners only, as in the owners list
+           FROM collection_items ci
+           JOIN users u ON u.user_id = ci.user_id
+           WHERE u.is_active
+           GROUP BY ci.game_id) o ON o.game_id = g.game_id
 LEFT JOIN (SELECT game_id, ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS review_count
            FROM game_reviews
            GROUP BY game_id) r ON r.game_id = g.game_id
@@ -87,6 +89,25 @@ INSERT_GAME_CATEGORY_SQL = "INSERT INTO game_categories (game_id, category_id) V
 
 # ON DELETE RESTRICT: a game that is owned or was played cannot be deleted.
 DELETE_GAME_SQL = "DELETE FROM games WHERE game_id = %s"
+
+
+# FR-06: category management (admin). name is UNIQUE; deleting a category removes only its
+# game_categories rows (ON DELETE CASCADE), the games stay.
+CATEGORY_LIST_SQL = """
+SELECT c.category_id, c.name, c.description, COUNT(gc.game_id) AS game_count
+FROM categories c
+LEFT JOIN game_categories gc ON gc.category_id = c.category_id
+GROUP BY c.category_id
+ORDER BY c.name
+"""
+
+CATEGORY_SQL = "SELECT category_id, name, description FROM categories WHERE category_id = %s"
+
+INSERT_CATEGORY_SQL = "INSERT INTO categories (name, description) VALUES (%s, %s) RETURNING category_id"
+
+UPDATE_CATEGORY_SQL = "UPDATE categories SET name = %s, description = %s WHERE category_id = %s"
+
+DELETE_CATEGORY_SQL = "DELETE FROM categories WHERE category_id = %s"
 
 
 def search_games(params):
@@ -156,3 +177,27 @@ def update_game(values, category_ids):
 def delete_game(game_id):
     """FR-06 delete. Raises psycopg2.errors.ForeignKeyViolation if the game is owned or was played."""
     return execute(DELETE_GAME_SQL, (game_id,))
+
+
+def category_list():
+    """Every category with the number of games in it."""
+    return query_all(CATEGORY_LIST_SQL)
+
+
+def get_category(category_id):
+    return query_one(CATEGORY_SQL, (category_id,))
+
+
+def create_category(name, description):
+    """Raises psycopg2.errors.UniqueViolation if the name exists."""
+    return execute(INSERT_CATEGORY_SQL, (name, description), returning=True)["category_id"]
+
+
+def update_category(category_id, name, description):
+    """Raises psycopg2.errors.UniqueViolation if another category has the name. Returns rows changed."""
+    return execute(UPDATE_CATEGORY_SQL, (name, description, category_id))
+
+
+def delete_category(category_id):
+    """Its game_categories rows go with it (CASCADE); the games stay. Returns rows deleted."""
+    return execute(DELETE_CATEGORY_SQL, (category_id,))

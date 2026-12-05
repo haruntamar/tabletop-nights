@@ -21,7 +21,7 @@ Implementation started on 3 December 2026; until then the repository held the Mi
 |---|---|
 | All 13 tables of the Milestone 2 schema with PKs, FKs (ON DELETE rules), CHECK / UNIQUE constraints, the 8 planned indexes | `db/schema.sql` |
 | Event rules enforced in the database (NFR-05): player limit 2–30, max_players ≤ venue capacity (trigger), end after start, one registration per user and event | `db/schema.sql` |
-| Consistent sample data, fixed random seed, one command (NFR-09): 100 users (3 admins, 4 suspended), 118 real games, 20 categories, ~1,200 collection items, 50 venues, 200 events, ~2,000 registrations, ~600 event games, ~560 play sessions, ~2,100 results, ~420 reviews | `db/seed.py` |
+| Consistent sample data, fixed random seed, one command (NFR-09): 100 users (3 admins, 4 suspended), 519 real games, 20 categories, ~1,150 collection items, 50 venues, 200 events, ~1,650 registrations, ~650 event games, ~550 play sessions, ~1,900 results, ~380 reviews | `db/seed.py` |
 | Running Flask application connected to PostgreSQL, raw parameterized SQL through psycopg2; times shown in Europe/Istanbul | `app/` (start with `python -m app`) |
 | CRUD operations in raw SQL for every member's tables | `db/sql/*.sql` |
 | Complex queries Q-01 – Q-09 in SQL | `db/sql/*.sql` |
@@ -59,15 +59,15 @@ everything the Milestone 1 and 2 reports promise that is not built yet.
 
 ### Osman Nurullah Okutan (`area: catalog`)
 
-| Issue | Task | Target |
-|---|---|---|
-| #16 | Category management for admins (FR-06) | 8 Dec |
-| #17 | Extend the game catalog to about 500 real games (NFR-03) | 8 Dec |
-| #18 | Hide collections and owner lists from guests (M1 user roles, FR-08) | 8 Dec |
-| #19 | Q-03 owner count includes suspended users | 8 Dec |
-| #20 | Two games with the same name and no year can be added | 8 Dec |
-| #21 | Form errors next to the field and 360 px layout (NFR-04) | 8 Dec |
-| #39 | Milestone 3 report: own section (Osman Nurullah Okutan) | 10 Dec |
+| Issue | Task | Target | State |
+|---|---|---|---|
+| #16 | Category management for admins (FR-06) | 8 Dec | done, 5 Dec |
+| #17 | Extend the game catalog to about 500 real games (NFR-03) | 8 Dec | done, 5 Dec: 519 games, Q-03 in about 2 ms |
+| #18 | Hide collections and owner lists from guests (M1 user roles, FR-08) | 8 Dec | done, 5 Dec |
+| #19 | Q-03 owner count includes suspended users | 8 Dec | done, 5 Dec |
+| #20 | Two games with the same name and no year can be added | 8 Dec | done, 5 Dec (schema change, Harun reviews) |
+| #21 | Form errors next to the field and 360 px layout (NFR-04) | 8 Dec | done, 5 Dec: macro `app/templates/_form_macros.html` |
+| #39 | Milestone 3 report: own section (Osman Nurullah Okutan) | 10 Dec | done, 5 Dec |
 
 ### Muhammet Böler (`area: events`)
 

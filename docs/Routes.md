@@ -13,8 +13,7 @@ flowchart LR
     subgraph PUB["🌐 Anyone"]
         direction TB
         G["/games/<br/>catalog and search"]:::catalog
-        GD["/games/‹id›<br/>game and owners"]:::catalog
-        UC["/collection/user/‹id›<br/>someone's collection"]:::catalog
+        GD["/games/‹id›<br/>game, owner count"]:::catalog
         MP["/plays/games<br/>most played"]:::plays
         GS["/plays/games/‹id›<br/>statistics and reviews"]:::plays
         EP["/plays/events/‹id›<br/>plays of an event"]:::plays
@@ -24,6 +23,7 @@ flowchart LR
     subgraph USER["🔑 Logged-in user"]
         direction TB
         MC["/collection/<br/>my collection"]:::catalog
+        UC["/collection/user/‹id›<br/>someone's collection,<br/>owners of a game"]:::catalog
         DB["/plays/<br/>my dashboard"]:::plays
         RV["review a game<br/>after playing it"]:::plays
     end
@@ -37,6 +37,7 @@ flowchart LR
     subgraph ADMIN["🛡️ Admin"]
         direction TB
         GN["/games/new · edit · delete<br/>manage the catalog"]:::catalog
+        GC["/games/categories<br/>manage categories"]:::catalog
         RR["remove any review"]:::plays
     end
 
@@ -80,10 +81,13 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 | Method | URL | Access | What it does | Requirement |
 |---|---|:---:|---|---|
 | ![GET][get] | `/games/` | 🌐 | Catalog with search and filters (`q`, `players`, `max_time`, `age`, `category`, `page`), 20 games per page | FR-05 · Q-03 |
-| ![GET][get] | `/games/<game_id>` | 🌐 | Game detail with categories, play statistics and owners | FR-08, FR-19 |
+| ![GET][get] | `/games/<game_id>` | 🌐 | Game detail with categories and play statistics. The owners list (name, district, condition) only for logged-in users; guests see the number of owners | FR-08, FR-19 |
 | ![GET][get] ![POST][post] | `/games/new` | 🛡️ | Add a game and its categories in one transaction | FR-06 |
 | ![GET][get] ![POST][post] | `/games/<game_id>/edit` | 🛡️ | Edit a game and replace its categories | FR-06 |
 | ![POST][post] | `/games/<game_id>/delete` | 🛡️ | Delete a game. Refused while the game is owned or has recorded plays | FR-06 |
+| ![GET][get] ![POST][post] | `/games/categories` | 🛡️ | List categories with their number of games; add a category (a duplicate name shows a message) | FR-06 |
+| ![GET][get] ![POST][post] | `/games/categories/<category_id>/edit` | 🛡️ | Rename a category or change its description | FR-06 |
+| ![POST][post] | `/games/categories/<category_id>/delete` | 🛡️ | Delete a category. Only its links to games go; the games stay | FR-06 |
 
 ## Collections: `collection`
 
@@ -92,7 +96,7 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 | Method | URL | Access | What it does | Requirement |
 |---|---|:---:|---|---|
 | ![GET][get] | `/collection/` | 🔑 | My collection | FR-07 |
-| ![GET][get] | `/collection/user/<user_id>` | 🌐 | Another user's collection | FR-08 |
+| ![GET][get] | `/collection/user/<user_id>` | 🔑 | Another user's collection (guests cannot see collections, M1 user roles) | FR-08 |
 | ![POST][post] | `/collection/add` | 🔑 | Add a game to my collection. A game can be listed once | FR-07 |
 | ![GET][get] ![POST][post] | `/collection/<item_id>/edit` | 🔑 | Change condition and note of my own copy | FR-07 |
 | ![POST][post] | `/collection/<item_id>/delete` | 🔑 | Remove my own copy | FR-07 |
@@ -146,7 +150,6 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 |---|---|---|---|---|
 | `auth` | Register, log in, log out, profile view and edit, change password, delete account | FR-01 – FR-03 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #9 – #12 |
 | `admin` | User list, suspend and role change, monthly report | FR-04 · Q-01, Q-02 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #13, #14 |
-| `catalog` (additions) | Category management | FR-06 | ![Osman](https://img.shields.io/badge/Osman-0CA678?style=flat-square) | #16 |
 | `events` | Venue list, create, edit and delete; create, edit and cancel an event; upcoming events with filters; venue popularity | FR-09 – FR-12 · Q-04, Q-05 | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | #22 – #26 |
 | `registrations` | Register and cancel with waitlist promotion; waitlist positions; participant list with reliability; attendance; offering and approving games | FR-13 – FR-16 · Q-06, Q-07 | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | #27 – #30 |
 

@@ -1,30 +1,25 @@
 {% extends "base.html" %}
+{% from "_form_macros.html" import input, textarea, error %}
 {% block content %}
 <h1 class="h4">{% if game and game.game_id %}Edit game{% else %}Add game{% endif %}</h1>
-<form method="post" class="row g-3" style="max-width: 48rem">
-  <div class="col-md-8"><label class="form-label">Name</label>
-    <input class="form-control" name="name" required maxlength="150" value="{{ game.name if game else '' }}"></div>
-  <div class="col-md-4"><label class="form-label">Publication year</label>
-    <input class="form-control" type="number" min="1800" max="2100" name="publication_year" value="{{ game.publication_year if game and game.publication_year else '' }}"></div>
-  <div class="col-md-3"><label class="form-label">Min players</label>
-    <input class="form-control" type="number" min="1" name="min_players" required value="{{ game.min_players if game else '' }}"></div>
-  <div class="col-md-3"><label class="form-label">Max players</label>
-    <input class="form-control" type="number" min="1" name="max_players" required value="{{ game.max_players if game else '' }}"></div>
-  <div class="col-md-3"><label class="form-label">Min minutes</label>
-    <input class="form-control" type="number" min="1" name="min_playtime" required value="{{ game.min_playtime if game else '' }}"></div>
-  <div class="col-md-3"><label class="form-label">Max minutes</label>
-    <input class="form-control" type="number" min="1" name="max_playtime" required value="{{ game.max_playtime if game else '' }}"></div>
-  <div class="col-md-3"><label class="form-label">Minimum age</label>
-    <input class="form-control" type="number" min="0" max="21" name="min_age" value="{{ game.min_age if game else 0 }}"></div>
-  <div class="col-12"><label class="form-label">Categories</label>
+{% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
+<form method="post" class="row g-3" style="max-width: 48rem" novalidate>
+  {{ input("name", "Name", game.name if game else '', errors, col="col-md-8", attrs='required maxlength="150"') }}
+  {{ input("publication_year", "Publication year", game.publication_year if game else '', errors, type="number", col="col-md-4", attrs='min="1800" max="2100"') }}
+  {{ input("min_players", "Min players", game.min_players if game else '', errors, type="number", col="col-6 col-md-3", attrs='min="1" required') }}
+  {{ input("max_players", "Max players", game.max_players if game else '', errors, type="number", col="col-6 col-md-3", attrs='min="1" required') }}
+  {{ input("min_playtime", "Min minutes", game.min_playtime if game else '', errors, type="number", col="col-6 col-md-3", attrs='min="1" required') }}
+  {{ input("max_playtime", "Max minutes", game.max_playtime if game else '', errors, type="number", col="col-6 col-md-3", attrs='min="1" required') }}
+  {{ input("min_age", "Minimum age", game.min_age if game else 0, errors, type="number", col="col-6 col-md-3", attrs='min="0" max="21"') }}
+  <div class="col-12"><span class="form-label d-block">Categories</span>
     <div class="d-flex flex-wrap gap-3">
     {% for c in categories %}
       <label class="form-check-label"><input class="form-check-input" type="checkbox" name="categories" value="{{ c.category_id }}" {% if c.category_id in selected %}checked{% endif %}> {{ c.name }}</label>
     {% endfor %}
     </div>
+    {{ error(errors, "categories") }}
   </div>
-  <div class="col-12"><label class="form-label">Description</label>
-    <textarea class="form-control" name="description" rows="3">{{ game.description if game and game.description else '' }}</textarea></div>
+  {{ textarea("description", "Description", game.description if game else '', errors) }}
   <div class="col-12"><button class="btn btn-primary">Save</button></div>
 </form>
 {% endblock %}
