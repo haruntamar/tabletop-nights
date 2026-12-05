@@ -66,17 +66,17 @@
     var n = data.players, g = data.game;
     var who = n === 1 ? "one player" : n + " players";
     if (!g) {
-      result.innerHTML = '<div class="for">For ' + who + '</div><div class="idle">No game in the catalog fits. Roll again.</div>';
+      result.innerHTML = '<div class="for">For ' + who + '</div><div class="idle">Nobody owns a game for that many players. Roll again.</div>';
     } else {
       var facts = [g.players + " players", g.minutes + " min", g.age + "+"];
       if (g.rating !== null) { facts.push("★ " + g.rating.toFixed(1)); }
       facts.push(g.owners + (g.owners === 1 ? " owner" : " owners"));
-      facts.push("played " + g.times_played + (g.times_played === 1 ? " time" : " times"));
+      facts.push(g.times_played ? "played " + g.times_played + (g.times_played === 1 ? " time" : " times") : "never played here yet");
       result.innerHTML =
         '<div class="for">For ' + who + "</div>" +
         '<a class="name" href="' + esc(g.url) + '">' + esc(g.name) + (g.year ? ' <small style="opacity:.55;font-weight:500">' + esc(g.year) + "</small>" : "") + "</a>" +
         '<div class="facts">' + facts.map(fact).join("") + "</div>" +
-        '<div class="drawn">Drawn from ' + g.candidates + " games that fit" + (g.categories ? " · " + esc(g.categories) : "") + "</div>";
+        '<div class="drawn">Drawn from ' + g.candidates + " owned games that fit" + (g.categories ? " · " + esc(g.categories) : "") + "</div>";
     }
     result.classList.remove("show");
     void result.offsetWidth;               /* restart the entrance animation */
