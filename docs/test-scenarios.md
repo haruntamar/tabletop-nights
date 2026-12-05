@@ -236,9 +236,9 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 **Steps and expected results**
 
 1. Click **Games** in the navigation bar (`/games/`). Expected: a table of games with year, players,
-   minutes, age, owners and rating, and the line "519 games found · page 1 / 26". Most-owned games are
+   minutes, age, owners and rating, and the line "519 games found. Page 1 of 26." Most-owned games are
    first; the owner count counts active users only.
-2. Click **Next**. Expected: page 2 / 26 with 20 other games; **Previous** goes back.
+2. Click **Next**. Expected: page 2 of 26 with 20 other games; **Previous** goes back.
 3. Enter 4 in **Players** and 60 in **Max minutes**, click **Search**.
    Expected: Carcassonne is in the list, Twilight Imperium is not, and every row has a player range that
    contains 4 and a play time of at most 60 minutes. The count in the line above the table is smaller.
@@ -320,7 +320,7 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 2. Choose a game, the condition "new" and the note "Test notu", click **Add**.
    Expected: "Game added to your collection." and the game is in the table with its condition and note.
 3. Click **Edit** on that row, change the condition to "worn" and clear the note, save.
-   Expected: "Collection item updated." and the new values in the table.
+   Expected: "Your copy was updated." and the new values in the table.
 4. Click **Remove** and confirm. Expected: "Removed from your collection." and the game can be chosen in
    the add list again.
    ```sql
@@ -334,7 +334,7 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 |---|---|
 | `/collection/` while logged out | Redirect to the login page |
 | The edit page of another user's item (`/collection/<item_id>/edit` with a foreign id) | `404 Not Found`: ownership is part of the WHERE clause |
-| Deleting another user's item (edited request) | "Item not found." and the item still exists |
+| Deleting another member's copy (edited request) | "This copy is not in your collection." and the copy still exists |
 | Adding a game that is already in the collection (edited request, the form does not offer it) | "This game is already in your collection." under the game field (`UNIQUE (user_id, game_id)`) |
 | A condition other than new, good or worn (edited request) | "Choose new, good or worn." under the field; nothing changes |
 | A note longer than 255 characters (edited request) | "Note can have at most 255 characters." under the field |
@@ -544,7 +544,7 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
    JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
    WHERE eg.event_id = <event_id>;
    ```
-3. The game now appears in the "Planned for this event" group when a play is recorded (FR-17), and the
+3. The game now appears in the "Brought to this game night" group when a play is recorded (FR-17), and the
    event is found by the game filter of FR-12.
 4. As the host, remove ⟦?⟧ the game from the event. Expected: it is gone from the list.
 
@@ -727,10 +727,10 @@ Below, `<event_id>`, `<host>` and `<game>` are the values of this row.
 
 **Steps and expected results**
 
-1. Open `/plays/events/<event_id>`. The page shows the event and the games already played there, and the
-   button **Record a play**.
-2. Click **Record a play**. The game list starts with the group "Planned for this event", and the player
-   table lists only the participants of this event.
+1. Open `/plays/events/<event_id>`. The page shows the game night, the plays recorded there under
+   **Plays**, and the button **Record a play**.
+2. Click **Record a play**. The game list starts with the group "Brought to this game night", and the
+   player table lists only the participants of this game night.
 3. Choose `<game>`, tick three players, enter the scores 30, 20 and 10, enter 45 minutes and the note
    "Test play", leave the winner empty, and click **Save**.
    Expected: the message "Play recorded." and the play page, where the player with 30 points has the
@@ -745,8 +745,8 @@ Below, `<event_id>`, `<host>` and `<game>` are the values of this row.
    ```
 5. Click **Edit**. The form shows the saved game, players, scores and winner. Untick one player, change
    the duration to 50 and choose the other remaining player as the winner. Click **Save**.
-   Expected: "Play updated.", two players in the results, the chosen player is the winner, 50 minutes.
-6. Click **Delete** and confirm. Expected: "Play deleted." and the event page without the play. The query
+   Expected: "Play updated.", two players on the play page, the chosen player is the winner, 50 minutes.
+6. Click **Delete** and confirm. Expected: "Play deleted." and the page of the game night without the play. The query
    of step 4 returns no row, so the result rows were deleted with the session.
 
 **Rules to try** (each one shows a red message and saves nothing)
@@ -756,7 +756,7 @@ Below, `<event_id>`, `<host>` and `<game>` are the values of this row.
 | No player ticked | Choose at least one player. |
 | Two players with the same top score and no winner chosen | Choose the winner. |
 | A winner who is not ticked as a player | The winner must be one of the players. |
-| One player for a game that needs at least two | *game* is played by *n* to *m* players; 1 were chosen. |
+| One player for a game that needs at least two | *game* is for *n* to *m* players, and 1 was chosen. |
 | Duration 0 or 2000 | The duration must be between 1 and 1440 minutes. |
 
 **Access to try**
@@ -767,8 +767,8 @@ Below, `<event_id>`, `<host>` and `<game>` are the values of this row.
   with a warning.
 - As the same user, open a play of the event: there are no **Edit** and **Delete** buttons, and
   `/plays/<session_id>/edit` answers 403.
-- Open `/plays/events/<id>` of an upcoming event as its host: the page says the event has not started and
-  has no **Record a play** button.
+- Open `/plays/events/<id>` of an upcoming event as its host: the page says "This game night has not
+  started yet." and has no **Record a play** button.
 
 ### FR-18 Personal dashboard
 
@@ -783,13 +783,13 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 
 **Steps and expected results**
 
-1. Click **Dashboard** in the navigation bar (`/plays/`).
-2. The four numbers at the top show games played, wins, win rate and different games. "Games played"
-   equals the `plays` value of the query above.
-3. **Upcoming events** lists the scheduled future events where the user is confirmed or waitlisted, with
-   the status as a badge and **Host** on his own events.
-4. **Past events** lists the last 10 events he was confirmed for, with his attendance and the number of
-   plays (his own / all).
+1. Click **My dashboard** in the navigation bar (`/plays/`).
+2. The four numbers at the top show plays, wins, win rate and different games. "plays" equals the
+   `plays` value of the query above.
+3. **My upcoming game nights** lists the scheduled future events where the user is confirmed or on the
+   waitlist, with **Confirmed** or **On the waitlist** under **Registration** and **Host** on his own events.
+4. **My past game nights** lists the last 10 events he was confirmed for, with his attendance and, under
+   **My plays**, "*n* of *m*" (the plays he took part in, of all plays recorded that night).
 5. **My games** has one row per game with plays, wins and win rate, most played first. Compare one row
    with Q-09 in `db/sql/efe_plays.sql`: the numbers are the same.
 6. A game without a review has the button **Review**; a reviewed game shows "Reviewed".
@@ -806,12 +806,12 @@ GROUP BY u.username ORDER BY plays DESC LIMIT 1;
 
 **Steps and expected results**
 
-1. Open `/plays/games`. The list shows the played games with times played, average players, top winners
-   and last played, most played first, 20 per page, with **Next** and **Previous**.
+1. Open `/plays/games`. The list shows the played games with their rank, plays, average players, most
+   wins and last played, most played first, 20 per page, with **Next** and **Previous**.
 2. Compare the first rows with Q-08 in `db/sql/efe_plays.sql`: same games, same numbers, same winners.
-3. Click the first game. The statistics page shows the same times played, average players and at most
-   three places of top winners with their number of wins, the recent plays of the game and its reviews.
-4. Click a date under **Recent plays**: the play page with its players and scores opens.
+3. Click the first game. The statistics page shows the same plays, average players and at most three
+   places under **Most wins** with their number of wins, the latest plays of the game and its reviews.
+4. Click a date under **Latest plays**: the play page with its players and scores opens.
 5. Click **Catalog page**. The game's page in the catalog shows the same statistics under
    **Play statistics**, and its link "Plays and reviews of this game" leads back.
 6. Open the statistics page of a game that was never played
@@ -842,10 +842,10 @@ LIMIT 1;
 
 1. Log in as this user and open `/plays/games/<game_id>`. Under **Reviews** there is a form with a rating
    and a comment.
-2. Choose 4 / 5, write "Test review" and click **Save my review**. Expected: "Review saved.", the review
+2. Choose "4 out of 5", write "Test review" and click **Save my review**. Expected: "Review saved.", the review
    is in the list with the user's name, and the average in the heading has changed.
 3. Change the rating to 2 and click **Update my review**. Expected: "Review saved." and still one review
-   of this user in the list, now with 2 / 5.
+   of this user in the list, now with "2 out of 5".
    ```sql
    SELECT COUNT(*) FROM game_reviews gr JOIN users u ON u.user_id = gr.user_id
    WHERE u.username = '<username>' AND gr.game_id = <game_id>;   -- 1
@@ -857,6 +857,6 @@ LIMIT 1;
 **Rules to try**
 
 - Log in as a user who never played the game and open its statistics page: there is no form, only the
-  text "You can review this game after you have played it at an event."
+  text "You can review this game after you have played it at a game night."
 - Log out and open the page: the text asks to log in, and the reviews are still readable.
 - As a normal user, the reviews of other users have no **Remove** button.
