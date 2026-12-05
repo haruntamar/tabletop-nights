@@ -42,12 +42,23 @@ def _when(start, now):
     return "tomorrow" if days == 1 else f"in {days} days"
 
 
+def _heat(counts):
+    """Colour 1-5 for each play count, from the fewest to the most plays among the shown games.
+
+    Equal counts get the same colour. The distinct counts are spread over the five colours, so the whole
+    scale is used even when the shown games were all played about as often."""
+    levels = sorted(set(counts))
+    if len(levels) <= 1:
+        return {c: 5 for c in levels}
+    return {c: 1 + round(4 * i / (len(levels) - 1)) for i, c in enumerate(levels)}
+
+
 def _board(games):
     """The most played games as rows of hexagons; `heat` 1-5 says how often a game was played."""
-    top = max((g["times_played"] for g in games), default=1)
+    heat = _heat([g["times_played"] for g in games])
     tiles = [{"rank": i + 1, "game_id": g["game_id"], "name": g["name"], "times_played": g["times_played"],
               "avg_players": g["avg_players"], "top_winners": g["top_winners"],
-              "heat": 1 + min(4, int(4 * g["times_played"] / top))} for i, g in enumerate(games)]
+              "heat": heat[g["times_played"]]} for i, g in enumerate(games)]
     rows, start = [], 0
     for size in BOARD_ROWS:
         if start >= len(tiles):

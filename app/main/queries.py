@@ -84,12 +84,13 @@ ORDER BY wins DESC, win_rate_pct DESC, p.display_name
 LIMIT %s
 """
 
-# "What should we play tonight?": one random game of the catalog for a given number of players,
-# with its owners, rating and times played. COUNT(*) OVER () says how many games were in the draw.
+# "What should we play tonight?": one random game for a given number of players, drawn only from the
+# games that at least one active member owns (a game nobody can bring cannot be played tonight), with
+# its owners, rating and times played. COUNT(*) OVER () says how many games were in the draw.
 RANDOM_GAME_SQL = """
 SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players,
        g.min_playtime, g.max_playtime, g.min_age,
-       COALESCE(o.owners, 0)        AS owners,
+       o.owners,
        r.avg_rating,
        COALESCE(pl.times_played, 0) AS times_played,
        (SELECT string_agg(c.name, ', ' ORDER BY c.name)
@@ -97,8 +98,10 @@ SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players,
         WHERE gc.game_id = g.game_id) AS categories,
        COUNT(*) OVER ()             AS candidates
 FROM games g
-LEFT JOIN (SELECT game_id, COUNT(*) AS owners
-           FROM collection_items GROUP BY game_id) o ON o.game_id = g.game_id
+JOIN (SELECT ci.game_id, COUNT(*) AS owners
+      FROM collection_items ci
+      JOIN users u ON u.user_id = ci.user_id AND u.is_active
+      GROUP BY ci.game_id) o ON o.game_id = g.game_id
 LEFT JOIN (SELECT game_id, ROUND(AVG(rating), 1) AS avg_rating
            FROM game_reviews GROUP BY game_id) r ON r.game_id = g.game_id
 LEFT JOIN (SELECT game_id, COUNT(*) AS times_played
@@ -130,10 +133,10 @@ def recent_plays(limit=8):
     return query_all(RECENT_PLAYS_SQL, (limit,))
 
 
-def hall_of_fame(min_plays=5, limit=5):
+def hall_of_fame(min_plays=5, limit=8):
     return query_all(HALL_OF_FAME_SQL, (min_plays, limit))
 
 
 def random_game(players):
-    """A random catalog game that `players` people can play, or None if there is none."""
+    """A random owned game that `players` people can play, or None if there is none."""
     return query_one(RANDOM_GAME_SQL, {"players": players})

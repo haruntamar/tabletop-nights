@@ -58,13 +58,18 @@ def test_roll_draws_a_game_that_fits(client, app):
         data = answer.get_json()
         assert data["players"] == players
         with app.app_context():
-            fitting = query_one("SELECT COUNT(*) AS n FROM games WHERE %s BETWEEN min_players AND max_players",
-                                (players,))["n"]
+            # only games that an active member owns are in the draw
+            fitting = query_one(
+                """SELECT COUNT(*) AS n FROM games g
+                   WHERE %s BETWEEN g.min_players AND g.max_players
+                     AND EXISTS (SELECT 1 FROM collection_items ci JOIN users u ON u.user_id = ci.user_id
+                                 WHERE ci.game_id = g.game_id AND u.is_active)""", (players,))["n"]
         if fitting == 0:
             assert data["game"] is None
             continue
         game = data["game"]
         assert game["candidates"] == fitting
+        assert game["owners"] >= 1
         with app.app_context():
             row = query_one("SELECT min_players, max_players FROM games WHERE name = %s "
                             "AND %s BETWEEN min_players AND max_players", (game["name"], players))

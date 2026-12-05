@@ -40,7 +40,7 @@
     <div class="roll-card">
       <span class="eyebrow">What should we play tonight?</span>
       <h2>Roll for it.</h2>
-      <p class="hint">The die shows how many of you are at the table. The catalog answers with a game that fits.</p>
+      <p class="hint">The die shows how many of you are at the table. The answer is a game that fits, and that somebody here owns.</p>
       <div class="roll-stage">
         <div class="die-scene">
           <div class="die" id="die" data-face="{{ first_roll.players }}" role="img" aria-label="A six-sided die">
@@ -64,11 +64,11 @@
               <span class="fact">{{ g.age }}+</span>
               {% if g.rating is not none %}<span class="fact">★ {{ '%.1f'|format(g.rating) }}</span>{% endif %}
               <span class="fact">{{ g.owners }} owner{{ '' if g.owners == 1 else 's' }}</span>
-              <span class="fact">played {{ g.times_played }} time{{ '' if g.times_played == 1 else 's' }}</span>
+              <span class="fact">{% if g.times_played %}played {{ g.times_played }} time{{ '' if g.times_played == 1 else 's' }}{% else %}never played here yet{% endif %}</span>
             </div>
-            <div class="drawn">Drawn from {{ g.candidates }} games that fit{% if g.categories %} · {{ g.categories }}{% endif %}</div>
+            <div class="drawn">Drawn from {{ g.candidates }} owned games that fit{% if g.categories %} · {{ g.categories }}{% endif %}</div>
           {% else %}
-            <div class="idle">No game in the catalog fits. Roll again.</div>
+            <div class="idle">Nobody owns a game for that many players. Roll again.</div>
           {% endif %}
         </div>
       </div>
