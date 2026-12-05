@@ -59,10 +59,10 @@ is by deliverable, not by number of commits: a pull request is listed under the 
 | Member | Delivered (merged) | In progress |
 |---|---|---|
 | **Harun Yahya Tamar** · leader<br/>[tamar24@itu.edu.tr](mailto:tamar24@itu.edu.tr) | Repository setup and the Milestone 1 and 2 documents · [#6][pr6] database schema (13 tables, constraints, capacity trigger, indexes), account CRUD, Q-01, Q-02 · reviews and merges pull requests | Register, login, profile, account deletion, admin pages, monthly report, CSRF protection (issues #9 – #15) · Milestone 3 submission |
-| **Osman Nurullah Okutan**<br/>[okutano24@itu.edu.tr](mailto:okutano24@itu.edu.tr) | [#1][pr1] Flask application skeleton, game catalog with search (Q-03), collections · [#2][pr2] team rules, AI usage reporting, pull request template, CI · [#3][pr3] CI fix · [#8][pr8] CODEOWNERS for all members · [#45][pr45] work plan as issues and project board · [#46][pr46] dev helper | Category management, catalog of about 500 games, guest visibility, form errors and mobile layout (issues #16 – #21) |
+| **Osman Nurullah Okutan**<br/>[okutano24@itu.edu.tr](mailto:okutano24@itu.edu.tr) | [#1][pr1] Flask application skeleton, game catalog with search (Q-03), collections · [#2][pr2] team rules, AI usage reporting, pull request template, CI · [#3][pr3] CI fix · [#8][pr8] CODEOWNERS for all members · [#45][pr45] work plan as issues and project board · [#46][pr46] dev helper · [#68][pr68] category management, a catalog of 519 games, guest visibility, form errors under their field and the 360 px layout, the trigram index for the name search, test scenarios FR-05 – FR-08, his Milestone 3 report section | All his issues are closed |
 | **Muhammet Böler**<br/>[boler24@itu.edu.tr](mailto:boler24@itu.edu.tr) | [#4][pr4] venue and event CRUD in SQL, capacity trigger demonstration, Q-04, Q-05 | Venue pages, create, edit and cancel events, upcoming events with filters, venue popularity (issues #22 – #26) |
 | **Ahmet Arif Akçay**<br/>[akcaya24@itu.edu.tr](mailto:akcaya24@itu.edu.tr) | [#7][pr7] registration and waitlist transactions with row locking, event games, Q-06, Q-07 | Register and cancel with waitlist promotion, participant list and attendance, games for an event (issues #27 – #30) |
-| **Efe Bekteş**<br/>[bektes23@itu.edu.tr](mailto:bektes23@itu.edu.tr) | [#5][pr5] seed script with consistent sample data, play and review CRUD, Q-08, Q-09 · [#47][pr47], [#48][pr48] plays, dashboard, game statistics and review pages with tests, seed of 500+ plays · [#53][pr53] play statistics on the catalog page · [#54][pr54], [#55][pr55] SQL convention and `queries.py` modules for every blueprint · [#56][pr56], [#58][pr58] test scenario file, drafts for the other areas, and a test that runs its SQL · [#57][pr57], [#59][pr59], [#60][pr60] report section with screenshots, daytime event hours in the seed · [#49][pr49], [#50][pr50] README and documentation pages · [#51][pr51] citation file and this table · [#52][pr52] repository layout · [#61][pr61] dev script fix | Checking the other areas' test scenarios as their owners complete them (issue #36) |
+| **Efe Bekteş**<br/>[bektes23@itu.edu.tr](mailto:bektes23@itu.edu.tr) | [#5][pr5] seed script with consistent sample data, play and review CRUD, Q-08, Q-09 · [#47][pr47], [#48][pr48] plays, dashboard, game statistics and review pages with tests, seed of 500+ plays · [#53][pr53] play statistics on the catalog page · [#54][pr54], [#55][pr55] SQL convention and `queries.py` modules for every blueprint · [#56][pr56], [#58][pr58] test scenario file, drafts for the other areas, and a test that runs its SQL · [#57][pr57], [#59][pr59], [#60][pr60] report section with screenshots, daytime event hours in the seed · [#49][pr49], [#50][pr50] README and documentation pages · [#51][pr51] citation file and this table · [#52][pr52] repository layout · [#61][pr61] dev script fix · [#62][pr62], [#63][pr63] final pass over every file · [#64][pr64] the theme of the application and the home page drawn from live data · [#65][pr65], [#66][pr66], [#67][pr67] the README front page, the screenshot workflow and real screenshots · [#69][pr69] polish after the screenshots | Checking the other areas' test scenarios as their owners complete them (issue #36) |
 
 > [!NOTE]
 > AI tools were used in this project and are reported, not hidden: every pull request names the tool and
@@ -97,6 +97,14 @@ repository** on the GitHub page.
 [pr59]: https://github.com/haruntamar/tabletop-nights/pull/59
 [pr60]: https://github.com/haruntamar/tabletop-nights/pull/60
 [pr61]: https://github.com/haruntamar/tabletop-nights/pull/61
+[pr62]: https://github.com/haruntamar/tabletop-nights/pull/62
+[pr63]: https://github.com/haruntamar/tabletop-nights/pull/63
+[pr64]: https://github.com/haruntamar/tabletop-nights/pull/64
+[pr65]: https://github.com/haruntamar/tabletop-nights/pull/65
+[pr66]: https://github.com/haruntamar/tabletop-nights/pull/66
+[pr67]: https://github.com/haruntamar/tabletop-nights/pull/67
+[pr68]: https://github.com/haruntamar/tabletop-nights/pull/68
+[pr69]: https://github.com/haruntamar/tabletop-nights/pull/69
 
 ## Course rules that are never broken
 
