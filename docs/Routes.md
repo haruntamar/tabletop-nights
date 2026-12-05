@@ -71,8 +71,8 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 
 | Method | URL | Access | What it does |
 |---|---|:---:|---|
-| ![GET][get] | `/` | 🌐 | Home page, drawn from live data: the next game nights with one dot per seat, the 19 most played games as a board (Q-08), a calendar of the plays of the last 26 weeks, the latest results, the players with the most wins, and the database status. Every section can show its SQL |
-| ![GET][get] | `/roll?players=<1-6>` | 🌐 | JSON: one random game that fits the number of players on the die and that at least one active member owns (`ORDER BY random()`), with owners, rating and times played. 400 for other numbers |
+| ![GET][get] | `/` | 🌐 | Home page, drawn from live data. The next game nights with one dot per seat, the 19 most played games as a board (Q-08), a calendar of the plays of the last 26 weeks, the latest plays, the members with the most wins, What to play tonight, and the row count of every table. Every section can show the SQL behind it |
+| ![GET][get] | `/suggest?players=<1-6>` | 🌐 | JSON for What to play tonight. One random game for that many players that at least one active member owns (`ORDER BY random()`), with its owners, rating and number of plays, as numbers and as the sentences the page shows. 400 for other numbers |
 
 ## Game catalog: `catalog`
 

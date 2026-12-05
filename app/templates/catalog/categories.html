@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import input %}
-{% block title %}Categories · TableTop Nights{% endblock %}
+{% block title %}Categories | TableTop Nights{% endblock %}
 {% block content %}
 <h1 class="h4">Categories ({{ categories|length }})</h1>
-<p class="text-muted small">Deleting a category removes it from its games; the games stay in the catalog.</p>
+<p class="text-muted small">Deleting a category removes it from its games. The games stay in the catalog.</p>
 
 <form method="post" class="row g-2 align-items-start mb-4" novalidate>
   {{ input("name", "New category", typed.name, errors, col="col-12 col-md-4", attrs='required maxlength="50"') }}

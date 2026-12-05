@@ -2,11 +2,11 @@
    None when the game was never played. Included by plays/game.html and by the catalog's game page (catalog/detail.html). #}
 {% if stats %}
 <dl class="row mb-0">
-  <dt class="col-sm-3">Times played</dt><dd class="col-sm-9">{{ stats.times_played }}</dd>
-  <dt class="col-sm-3">Average players</dt><dd class="col-sm-9">{{ stats.avg_players }}</dd>
-  <dt class="col-sm-3">Top winners</dt><dd class="col-sm-9">{{ stats.top_winners or '–' }}</dd>
+  <dt class="col-sm-3">Plays</dt><dd class="col-sm-9">{{ stats.times_played }}</dd>
+  <dt class="col-sm-3">Average players</dt><dd class="col-sm-9">{{ '%.1f'|format(stats.avg_players) }}</dd>
+  <dt class="col-sm-3">Most wins</dt><dd class="col-sm-9">{{ stats.top_winners or '–' }}</dd>
   <dt class="col-sm-3">Last played</dt><dd class="col-sm-9">{{ stats.last_played|dt }}</dd>
 </dl>
 {% else %}
-<p class="text-muted mb-0">This game has not been played at an event yet.</p>
+<p class="text-muted mb-0">This game has not been played at a game night yet.</p>
 {% endif %}

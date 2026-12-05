@@ -42,12 +42,6 @@ ISTANBUL_DISTRICTS = [
     "Bakırköy", "Fatih", "Kartal", "Pendik", "Ümraniye", "Esenyurt", "Başakşehir", "Beylikdüzü",
     "Kağıthane", "Eyüpsultan", "Zeytinburnu", "Avcılar",
 ]
-EVENT_TITLES = [
-    "{d} Strateji Gecesi", "{d} Kutu Oyunu Akşamı", "Hafta Sonu Oyun Buluşması",
-    "Yeni Başlayanlar için Oyun Gecesi", "{d} Euro Game Kulübü", "Parti Oyunları Gecesi",
-    "Kooperatif Oyun Akşamı", "Uzun Oyun Maratonu", "{d} Masa Oyunu Buluşması",
-    "Cuma Akşamı Oyun Gecesi", "Pazar Öğleden Sonra Oyunları", "İki Kişilik Oyunlar Turnuvası",
-]
 CAFE_NAMES = ["Zar Atölyesi", "Kutu Kafe", "Piyon Cafe", "Meeple House", "Masa Başı", "Oyun Durağı",
               "Hamle Kafe", "Kart & Kahve", "Taş Cafe", "Strateji Evi"]
 CLUB_NAMES = ["Üniversite Oyun Kulübü", "Gençlik Merkezi Oyun Odası", "Kültür Merkezi Salon B",
@@ -227,6 +221,31 @@ def seed_venues(cur, users):
     return venues
 
 
+def event_title(start, hours, level, district):
+    """A title that fits the game night: its day, its hour, its length and its level.
+
+    No title promises a kind of game (strategy, party, two players), because the games of a night are the
+    copies that its participants bring, whatever they are."""
+    local = start + timedelta(hours=3)                    # Istanbul time
+    evening = local.hour >= 17
+    titles = [f"{district} Masa Oyunu Buluşması"]
+    if evening:
+        titles += [f"{district} Oyun Gecesi", f"{district} Kutu Oyunu Akşamı"]
+        if local.weekday() == 4:
+            titles.append("Cuma Akşamı Oyun Gecesi")
+    if local.weekday() >= 5:
+        titles.append("Hafta Sonu Oyun Buluşması")
+        if local.weekday() == 6 and not evening:
+            titles.append("Pazar Öğleden Sonra Oyunları")
+    if hours >= 6:
+        titles.append("Uzun Oyun Maratonu")
+    if level == "beginner":
+        titles.append("Yeni Başlayanlar için Oyun Gecesi" if evening else "Yeni Başlayanlar için Oyun Buluşması")
+    elif level == "experienced":
+        titles.append("Deneyimli Oyuncular Buluşması")
+    return rnd.choice(titles)
+
+
 def seed_events(cur, users, venues):
     events = []
     active_users = [u for u in users]
@@ -234,14 +253,16 @@ def seed_events(cur, users, venues):
         venue = rnd.choice(venues)
         # A home venue is used by its owner; other venues by anyone.
         host = venue["creator"] if venue["type"] == "home" else rnd.choice(active_users)["user_id"]
-        upcoming = rnd.random() < 0.4
+        upcoming = rnd.random() < 0.35
         if upcoming:
             start = NOW + timedelta(days=rnd.randint(1, 60))
         else:
             start = NOW - timedelta(days=rnd.randint(1, 180))
-        # Hours are UTC. Istanbul is UTC+3, so events start between 10:00 and 19:00 local time.
-        start = start.replace(hour=rnd.choice([7, 9, 11, 13, 15, 16]))
-        end = start + timedelta(hours=rnd.choice([2, 3, 4, 5, 6]))
+        # Hours are UTC, and Istanbul is UTC+3. Game nights start at 18:00 or 19:00 local time on
+        # weekdays, and at 13:00, 15:00 or 18:00 at the weekend.
+        local_hours = [18, 19] if start.weekday() < 5 else [13, 15, 18]
+        start = start.replace(hour=rnd.choice(local_hours) - 3)
+        end = start + timedelta(hours=rnd.choice([3, 4, 5, 6]))
         max_players = rnd.randint(2, min(30, venue["capacity"]))
         if max_players < 4 and venue["capacity"] >= 4:
             max_players = rnd.randint(4, min(30, venue["capacity"]))
@@ -252,10 +273,10 @@ def seed_events(cur, users, venues):
             """INSERT INTO events (host_id, venue_id, title, description, start_time, end_time,
                                    max_players, experience_level, status, created_at, updated_at)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING event_id""",
-            (host, venue["venue_id"], rnd.choice(EVENT_TITLES).format(d=venue["district"]),
+            (host, venue["venue_id"], event_title(start, (end - start).total_seconds() / 3600, level, venue["district"]),
              fake.paragraph(nb_sentences=2), start, end, max_players, level, status, created, created),
         )
-        events.append({"event_id": cur.fetchone()[0], "host": host, "start": start, "created": created,
+        events.append({"event_id": cur.fetchone()[0], "host": host, "start": start, "end": end, "created": created,
                        "max_players": max_players, "status": status, "past": start < NOW})
     log(f"  events: {len(events)}")
     return events
@@ -368,8 +389,8 @@ def seed_plays(cur, events, games, attended, planned):
         if not candidates:
             continue
         t = ev["start"] + timedelta(minutes=rnd.randint(5, 30))
-        # 5 to 8 games per night; the 6-hour limit below ends long nights earlier. Together with the
-        # table-size rule this gives at least 500 sessions and about 2,000 results (NFR-10, M2 section 7).
+        # 5 to 8 games per night, but no game starts after the night has ended. Together with the
+        # table-size rule this gives at least 500 sessions and about 1,900 results (NFR-10, M2 section 7).
         for _ in range(rnd.randint(5, 8)):
             g = rnd.choice(candidates)
             # People prefer a full table: take the larger of two draws within the game's player range.
@@ -403,7 +424,7 @@ def seed_plays(cur, events, games, attended, planned):
             for p in players:
                 played_pairs.add((p, g["game_id"], t))
             t += timedelta(minutes=duration + rnd.randint(5, 20))
-            if t > ev["start"] + timedelta(hours=6):
+            if t >= ev["end"]:              # no new game starts after the night is over
                 break
     log(f"  play_sessions: {session_count}, play_results: {result_count}")
     return played_pairs

@@ -5,9 +5,11 @@ Milestone 3 report section of the plays area.
     python scripts/screenshots.py --html-only  # only the HTML pages, no browser needed
 
 Needs the seeded database (python db/seed.py). It does not need a running server and changes no
-data: every page is rendered through Flask's test client as a logged-in user, saved as HTML, and
-photographed by a headless browser (Firefox, Chrome, Chromium or Edge). Set BROWSER to the path of
-the browser if it is not found. The pages load Bootstrap from the CDN, so the computer must be online.
+data. Every page is rendered through Flask's test client as a logged-in member, saved as HTML, and
+photographed by a headless browser. A browser built on Chromium (Chrome, Chromium or Edge) comes first,
+because only Chromium draws the squircle corners of the theme (corner-shape in app.css). Firefox works
+too and draws ordinary rounded corners. Set BROWSER to the path of the browser if it is not found. The
+pages load Bootstrap from the CDN, so the computer must be online.
 """
 
 import argparse
@@ -29,8 +31,8 @@ HOME_OUT = ROOT / "docs" / "assets"
 STATIC = ROOT / "app" / "static"
 
 # Height of the browser window per picture, so that the whole page is in it.
-HEIGHTS = {"app-home-dark": 860, "app-home-light": 860, "app-nights": 650, "app-board": 700, "app-season": 500,
-           "app-results": 720, "01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
+HEIGHTS = {"app-home-dark": 860, "app-home-light": 860, "app-nights": 700, "app-board": 700, "app-season": 560,
+           "app-results": 800, "01-dashboard": 1900, "02-event-plays": 760, "03-record-play-validation": 1500, "04-play-detail": 700,
            "05-most-played": 1150, "06-game-statistics-review-form": 1500, "07-game-statistics-admin": 1500}
 
 # Rows of the sample data that make good pictures. Suspended users cannot log in, so they are skipped.
@@ -137,12 +139,13 @@ def render_pages(app):
 
 
 def find_browser():
-    candidates = [os.environ.get("BROWSER"), "firefox", "chromium", "chromium-browser", "google-chrome", "chrome",
-                  "msedge", r"C:\Program Files\Mozilla Firefox\firefox.exe",
+    """Chromium first (it draws the squircle corners), then Firefox."""
+    candidates = [os.environ.get("BROWSER"), "google-chrome", "chromium", "chromium-browser", "chrome", "msedge",
                   r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                   r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                  "/Applications/Firefox.app/Contents/MacOS/firefox",
-                  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+                  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                  "firefox", r"C:\Program Files\Mozilla Firefox\firefox.exe",
+                  "/Applications/Firefox.app/Contents/MacOS/firefox"]
     for c in candidates:
         if c and (shutil.which(c) or Path(c).exists()):
             return shutil.which(c) or c
@@ -155,7 +158,9 @@ def screenshot(browser, html_file, png_file, profile_dir, height=900, width=1280
         cmd = [browser, "--headless", "--no-remote", "--profile", str(profile_dir),
                "--window-size", f"{width},{height}", "--screenshot", str(png_file), url]
     else:
-        cmd = [browser, "--headless", "--hide-scrollbars", f"--user-data-dir={profile_dir}",
+        # The virtual time budget lets the web font and Bootstrap arrive before the picture is taken.
+        cmd = [browser, "--headless", "--hide-scrollbars", "--force-device-scale-factor=1",
+               "--virtual-time-budget=5000", f"--user-data-dir={profile_dir}",
                f"--window-size={width},{height}", f"--screenshot={png_file}", url]
     subprocess.run(cmd, check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

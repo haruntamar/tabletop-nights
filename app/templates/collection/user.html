@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <h1 class="h4">{{ owner.display_name }}'s collection</h1>
-<p class="text-muted">@{{ owner.username }} · {{ owner.district or 'İstanbul' }} · {{ items|length }} games</p>
+<p class="text-muted">@{{ owner.username }} from {{ owner.district or 'Istanbul' }}, {{ items|length }} game{{ '' if items|length == 1 else 's' }} in the collection</p>
 <div class="table-responsive">
 <table class="table table-sm">
   <thead><tr><th>Game</th><th>Players</th><th>Condition</th></tr></thead>
   <tbody>
   {% for i in items %}
     <tr><td><a href="{{ url_for('catalog.game_detail', game_id=i.game_id) }}">{{ i.name }}</a></td>
-        <td>{{ i.min_players }}–{{ i.max_players }}</td><td>{{ i.condition }}</td></tr>
+        <td>{{ i.min_players|span(i.max_players) }}</td><td>{{ i.condition|capitalize }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
