@@ -22,8 +22,8 @@
       {% for e in upcoming %}
         <tr>
           <td>{{ e.title }}{% if e.is_host %} <span class="badge text-bg-primary">Host</span>{% endif %}</td>
-          <td class="small">{{ e.start_time|dt }}</td>
-          <td class="small">{{ e.venue }}, {{ e.district }}</td>
+          <td class="small">{{ e.start_time|schedule }}</td>
+          <td class="small">{{ e.venue|place(e.district) }}</td>
           <td><span class="badge {% if e.status == 'confirmed' %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ 'Confirmed' if e.status == 'confirmed' else 'On the waitlist' }}</span></td>
         </tr>
       {% else %}

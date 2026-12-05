@@ -49,7 +49,7 @@ documents were written that way. Code and SQL keep the table names.
 | Ratings | Out of 5, or a star where space is short | 4 out of 5, ★ 4.3 |
 | Places | Istanbul in English, districts in Turkish | Kadıköy, Beşiktaş |
 
-The filters are `dt`, `dt_short`, `schedule`, `day`, `day_short` and `span` (for ranges) in `app/__init__.py`.
+The filters are `dt`, `dt_short`, `schedule`, `day`, `day_short`, `span` (for ranges) and `place` (a venue with its district, which is not repeated when the name already says it) in `app/__init__.py`.
 
 Sentences end with a full stop. The interface uses no semicolons, no middle dots as separators and no
 colons in sentences (a colon belongs only to a clock time or to code). Headings name what follows,

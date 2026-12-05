@@ -2,7 +2,7 @@
 {% block title %}{% if play %}Edit play{% else %}Record a play{% endif %} | TableTop Nights{% endblock %}
 {% block content %}
 <h1 class="h4">{% if play %}Edit play{% else %}Record a play{% endif %}</h1>
-<p class="text-muted">{{ event.title }}, {{ event.start_time|dt }} at {{ event.venue }}, {{ event.district }}</p>
+<p class="text-muted">{{ event.title }}, {{ event.start_time|dt }} at {{ event.venue|place(event.district) }}</p>
 
 <form method="post" class="row g-3" style="max-width: 52rem">
   <div class="col-md-6"><label class="form-label" for="game_id">Game</label>

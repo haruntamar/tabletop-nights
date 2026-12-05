@@ -106,7 +106,7 @@
         <h3 class="night-title">{{ n.title }}</h3>
         <p class="night-meta">
           {{ n.start_time|schedule(n.end_time) }}<br>
-          {{ n.venue }}, {{ n.district }}{% if n.host %}<br>Hosted by {{ n.host }}{% endif %}
+          {{ n.venue|place(n.district) }}{% if n.host %}<br>Hosted by {{ n.host }}{% endif %}
         </p>
         <div class="night-seats">
           {% if n.free_seats > 0 %}

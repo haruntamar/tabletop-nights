@@ -58,6 +58,11 @@ def create_app():
         """12 December"""
         return f"{value.day} {value:%B}" if value else "–"
 
+    @app.template_filter("place")
+    def format_place(venue, district):
+        """Kutu Kafe, Kadıköy. The district is left out when the venue's name already says it."""
+        return venue if not district or district in (venue or "") else f"{venue}, {district}"
+
     @app.template_filter("span")
     def format_span(low, high):
         """2–4, or just 2 when both ends are the same, for player counts and playing times."""
