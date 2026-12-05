@@ -106,7 +106,7 @@ flowchart LR
 | Area | What a user can do | Requirements | SQL | Pages |
 |---|---|---|:---:|:---:|
 | 🏠 **Home** | See the next game nights seat by seat, the most played games, the plays of the season and the latest results; roll a die for a game that fits the number of players | Q-08 and five more statements | ![done][done] | ![live][live] |
-| 🎲 **Game catalog** | Browse and search 118 real games by name, player count, play time, age and category; admins add, edit and delete games | FR-05, FR-06, FR-08 · Q-03 | ![done][done] | ![live][live] |
+| 🎲 **Game catalog** | Browse and search 519 real games by name, player count, play time, age and category; admins manage games and categories | FR-05, FR-06, FR-08 · Q-03 | ![done][done] | ![live][live] |
 | 📚 **Collections** | Keep a personal list of owned games with condition and notes; see who owns a game | FR-07, FR-08 | ![done][done] | ![live][live] |
 | 🏆 **Plays and reviews** | Record a played game with players and scores, see game statistics and a personal dashboard, review games you have played | FR-17 – FR-20 · Q-08, Q-09 | ![done][done] | ![live][live] |
 | 👤 **Accounts and admin** | Register, log in, edit profile, change password, delete account; admins suspend users and read activity reports | FR-01 – FR-04 · Q-01, Q-02 | ![done][done] | ![in progress][building] |
@@ -282,9 +282,9 @@ The full ER diagram with every column, the constraints, the delete rules and the
 [docs/SQL-Queries.md](docs/SQL-Queries.md), and the registration and waitlist rules in
 [docs/Registrations-and-Waitlist.md](docs/Registrations-and-Waitlist.md).
 
-**Sample data** (`python db/seed.py`): 100 users · 118 real games in 20 categories · ~1,200 collection
-items · 50 venues · 200 events · ~2,000 registrations · ~600 event games · ~560 play sessions · ~2,100
-results · ~420 reviews.
+**Sample data** (`python db/seed.py`): 100 users · 519 real games in 20 categories · ~1,150 collection
+items · 50 venues · 200 events · ~1,650 registrations · ~650 event games · ~550 play sessions · ~1,900
+results · ~380 reviews.
 
 ## 📁 Repository layout
 

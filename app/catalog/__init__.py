@@ -9,7 +9,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 from ..auth_helpers import admin_required
 from ..plays import queries as play_queries
-from . import queries
+from . import forms, queries
 
 bp = Blueprint("catalog", __name__, url_prefix="/games")
 
@@ -53,18 +53,9 @@ def game_detail(game_id):
 # ---------------------------------------------------------------------------
 # FR-06: catalog management (admin)
 # ---------------------------------------------------------------------------
-def _game_form_values():
-    f = request.form
-    return {
-        "name": f["name"].strip(),
-        "publication_year": int(f["publication_year"]) if f.get("publication_year") else None,
-        "min_players": int(f["min_players"]),
-        "max_players": int(f["max_players"]),
-        "min_playtime": int(f["min_playtime"]),
-        "max_playtime": int(f["max_playtime"]),
-        "min_age": int(f.get("min_age") or 0),
-        "description": f.get("description", "").strip() or None,
-    }, [int(c) for c in f.getlist("categories")]
+def _game_form_page(game, categories, selected, errors):
+    return render_template("catalog/form.html", game=game, categories=categories,
+                           selected=selected, errors=errors)
 
 
 @bp.route("/new", methods=["GET", "POST"])
@@ -72,16 +63,17 @@ def _game_form_values():
 def create_game():
     categories = queries.all_categories()
     if request.method == "POST":
-        values, category_ids = _game_form_values()
-        try:
-            game_id = queries.create_game(values, category_ids)
-        except psycopg2.Error as e:
-            flash(f"Could not save the game: {e.diag.message_primary}", "danger")
-            return render_template("catalog/form.html", game=values, categories=categories,
-                                   selected=category_ids)
-        flash("Game added to the catalog.", "success")
-        return redirect(url_for("catalog.game_detail", game_id=game_id))
-    return render_template("catalog/form.html", game=None, categories=categories, selected=[])
+        values, category_ids, errors = forms.game_form(request.form)      # NFR-04: errors per field
+        if not errors:
+            try:
+                game_id = queries.create_game(values, category_ids)
+            except psycopg2.Error as e:
+                errors = forms.constraint_error(e) or {"form": f"Could not save the game: {e.diag.message_primary}"}
+            else:
+                flash("Game added to the catalog.", "success")
+                return redirect(url_for("catalog.game_detail", game_id=game_id))
+        return _game_form_page(values, categories, category_ids, errors), 400
+    return _game_form_page(None, categories, [], {})
 
 
 @bp.route("/<int:game_id>/edit", methods=["GET", "POST"])
@@ -92,18 +84,18 @@ def edit_game(game_id):
         abort(404)
     categories = queries.all_categories()
     if request.method == "POST":
-        values, category_ids = _game_form_values()
+        values, category_ids, errors = forms.game_form(request.form)
         values["game_id"] = game_id
-        try:
-            queries.update_game(values, category_ids)
-        except psycopg2.Error as e:
-            flash(f"Could not save the game: {e.diag.message_primary}", "danger")
-            return render_template("catalog/form.html", game=values, categories=categories,
-                                   selected=category_ids)
-        flash("Game updated.", "success")
-        return redirect(url_for("catalog.game_detail", game_id=game_id))
-    return render_template("catalog/form.html", game=game, categories=categories,
-                           selected=queries.game_category_ids(game_id))
+        if not errors:
+            try:
+                queries.update_game(values, category_ids)
+            except psycopg2.Error as e:
+                errors = forms.constraint_error(e) or {"form": f"Could not save the game: {e.diag.message_primary}"}
+            else:
+                flash("Game updated.", "success")
+                return redirect(url_for("catalog.game_detail", game_id=game_id))
+        return _game_form_page(values, categories, category_ids, errors), 400
+    return _game_form_page(game, categories, queries.game_category_ids(game_id), {})
 
 
 @bp.route("/<int:game_id>/delete", methods=["POST"])
@@ -117,3 +109,60 @@ def delete_game(game_id):
         return redirect(url_for("catalog.game_detail", game_id=game_id))
     flash("Game deleted.", "success")
     return redirect(url_for("catalog.list_games"))
+
+
+# ---------------------------------------------------------------------------
+# FR-06: category management (admin)
+# ---------------------------------------------------------------------------
+def _categories_page(errors=None, typed=None, status=200):
+    return render_template("catalog/categories.html", categories=queries.category_list(),
+                           errors=errors or {}, typed=typed or {}), status
+
+
+@bp.route("/categories", methods=["GET", "POST"])
+@admin_required
+def manage_categories():
+    if request.method == "POST":                       # add a category
+        name, description, errors = forms.category_form(request.form)
+        if not errors:
+            try:
+                queries.create_category(name, description)
+            except psycopg2.Error as e:              # UNIQUE (name)
+                errors = forms.constraint_error(e) or {"name": e.diag.message_primary}
+            else:
+                flash(f"Category {name} added.", "success")
+                return redirect(url_for("catalog.manage_categories"))
+        return _categories_page(errors, {"name": name, "description": description}, 400)
+    return _categories_page()
+
+
+@bp.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
+@admin_required
+def edit_category(category_id):
+    category = queries.get_category(category_id)
+    if category is None:
+        abort(404)
+    errors = {}
+    if request.method == "POST":
+        name, description, errors = forms.category_form(request.form)
+        if not errors:
+            try:
+                queries.update_category(category_id, name, description)
+            except psycopg2.Error as e:
+                errors = forms.constraint_error(e) or {"name": e.diag.message_primary}
+            else:
+                flash("Category saved.", "success")
+                return redirect(url_for("catalog.manage_categories"))
+        category = {"category_id": category_id, "name": name, "description": description}
+    return render_template("catalog/category_edit.html", category=category, errors=errors), 400 if errors else 200
+
+
+@bp.route("/categories/<int:category_id>/delete", methods=["POST"])
+@admin_required
+def delete_category(category_id):
+    # ON DELETE CASCADE on game_categories: the links go, the games stay.
+    if queries.delete_category(category_id):
+        flash("Category deleted. Its games stay in the catalog.", "success")
+    else:
+        flash("Category not found.", "warning")
+    return redirect(url_for("catalog.manage_categories"))

@@ -11,8 +11,8 @@ A scenario passes when every expected result is seen. Run `python db/seed.py` ag
 scenarios, because they change data.
 
 > [!IMPORTANT]
-> **How to read the drafts.** FR-17 – FR-20 are finished. FR-05 – FR-08 were written from the live pages
-> and wait for their owner's confirmation. FR-01 – FR-04 and FR-09 – FR-16 are drafts for pages that do
+> **How to read the drafts.** FR-05 – FR-08 and FR-17 – FR-20 are finished and checked by their owners.
+> FR-01 – FR-04 and FR-09 – FR-16 are drafts for pages that do
 > not exist yet: the starting data, the SQL checks and the database rules are real, but
 >
 > - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
@@ -30,10 +30,10 @@ scenarios, because they change data.
 | FR-02 | Log in and log out | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
 | FR-03 | Profile, password, delete own account | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
 | FR-04 | Admin user management | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
-| FR-05 | Browse and search the catalog | Osman Nurullah Okutan | from the live pages, owner to confirm |
-| FR-06 | Admin game and category management | Osman Nurullah Okutan | from the live pages, owner to confirm |
-| FR-07 | Manage the personal collection | Osman Nurullah Okutan | from the live pages, owner to confirm |
-| FR-08 | Owners of a game | Osman Nurullah Okutan | from the live pages, owner to confirm |
+| FR-05 | Browse and search the catalog | Osman Nurullah Okutan | written |
+| FR-06 | Admin game and category management | Osman Nurullah Okutan | written |
+| FR-07 | Manage the personal collection | Osman Nurullah Okutan | written |
+| FR-08 | Owners of a game | Osman Nurullah Okutan | written |
 | FR-09 | Venues | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
@@ -231,20 +231,19 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 
 ### FR-05 Browse and search the catalog
 
-> [!NOTE]
-> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
-
 **Start:** nobody needs to be logged in.
 
 **Steps and expected results**
 
 1. Click **Games** in the navigation bar (`/games/`). Expected: a table of games with year, players,
-   minutes, age, owners and rating, and the line "118 games found · page 1 / 6". Most-owned games are first.
-2. Click **Next**. Expected: page 2 / 6 with 20 other games; **Previous** goes back.
+   minutes, age, owners and rating, and the line "519 games found · page 1 / 26". Most-owned games are
+   first; the owner count counts active users only.
+2. Click **Next**. Expected: page 2 / 26 with 20 other games; **Previous** goes back.
 3. Enter 4 in **Players** and 60 in **Max minutes**, click **Search**.
    Expected: Carcassonne is in the list, Twilight Imperium is not, and every row has a player range that
    contains 4 and a play time of at most 60 minutes. The count in the line above the table is smaller.
-4. Add the name "ticket". Expected: only games whose name contains "ticket", in any letter case.
+4. Add the name "ticket". Expected: only games whose name contains "ticket", in any letter case. A part
+   from the middle of a name ("icket") finds them too (`ILIKE '%icket%'`, trigram index).
 5. Choose a category and search again. Expected: only games of that category; click a game and its
    category badge is on the detail page.
 6. Compare one search with Q-03 in `db/sql/osman_catalog.sql` using the same filters: same games, same
@@ -260,9 +259,6 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 | A name with a quote, for example `O'Brien` or `'; DROP TABLE games; --` | No error and no effect: the value is a parameter, not part of the SQL |
 
 ### FR-06 Admin game and category management
-
-> [!NOTE]
-> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
 
 **Start:** logged in as `admin` / `admin123`.
 
@@ -289,19 +285,31 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 
 | Input | Expected |
 |---|---|
-| Maximum players smaller than minimum players | "Could not save the game: …" with the constraint `games_players_range`; the form keeps what was typed |
-| Maximum minutes smaller than minimum minutes | The same, with `games_playtime_range` |
-| A second game with the same name and year | Refused by `UNIQUE (name, publication_year)` |
+| Maximum players smaller than minimum players | "Max players cannot be less than min players." under the field, red border (`games_players_range`); the form keeps what was typed |
+| Maximum minutes smaller than minimum minutes | "Max minutes cannot be less than min minutes." under the field (`games_playtime_range`) |
+| Empty name, a letter in a number field, year 1500, age 30 | One message under each wrong field; nothing is saved |
+| A second game with the same name and year | "A game with this name and year is already in the catalog." under the name (`games_name_year_uq`) |
+| A second game with the same name and no year | The same message: the constraint is `UNIQUE NULLS NOT DISTINCT` |
 | `/games/new` as `demo` | `403 Forbidden` |
 | `/games/new` while logged out | Redirect to the login page |
 
-`TODO(osman)`: category management for admins (issue #16) is not built. Add steps for creating, renaming
-and deleting a category when it is, including that deleting a category removes its links but not the games.
+**Categories** (same start, `admin`):
+
+1. On `/games/` click **Categories** (`/games/categories`). Expected: the 20 categories with the number of
+   games in each.
+2. Add the category "Test Kategori". Expected: "Category Test Kategori added." and the row with 0 games.
+3. Add "Strategy" again. Expected: "A category with this name already exists." under the name field
+   (`UNIQUE (name)`); nothing is added.
+4. Give "Test Kategori" to one game (edit the game, tick it), then click **Rename** on the category and
+   save it as "Test Kategori 2". Expected: "Category saved." and the new name on the game's page.
+5. Click **Delete** on it and confirm. Expected: "Category deleted. Its games stay in the catalog." The
+   game is still in the catalog, without the category:
+   ```sql
+   SELECT COUNT(*) FROM categories WHERE name LIKE 'Test Kategori%';   -- 0
+   ```
+6. Open `/games/categories` as `demo`. Expected: `403 Forbidden`.
 
 ### FR-07 Manage the personal collection
-
-> [!NOTE]
-> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
 
 **Start:** logged in as `demo` / `demo123`.
 
@@ -327,14 +335,14 @@ and deleting a category when it is, including that deleting a category removes i
 | `/collection/` while logged out | Redirect to the login page |
 | The edit page of another user's item (`/collection/<item_id>/edit` with a foreign id) | `404 Not Found`: ownership is part of the WHERE clause |
 | Deleting another user's item (edited request) | "Item not found." and the item still exists |
-| Adding a game that is already in the collection (edited request, the form does not offer it) | "This game is already in your collection." (`UNIQUE (user_id, game_id)`) |
+| Adding a game that is already in the collection (edited request, the form does not offer it) | "This game is already in your collection." under the game field (`UNIQUE (user_id, game_id)`) |
+| A condition other than new, good or worn (edited request) | "Choose new, good or worn." under the field; nothing changes |
+| A note longer than 255 characters (edited request) | "Note can have at most 255 characters." under the field |
 
 ### FR-08 Owners of a game
 
-> [!NOTE]
-> Written by Efe from the pages that are live on `main`. `TODO(osman)`: read it once, correct what is wrong, and set the row in the status table to "written".
-
-**Start:** nobody needs to be logged in. Use Catan, which many users own.
+**Start:** logged in as `demo` / `demo123` (guests do not see owners, see the last rule). Use Catan,
+which many users own.
 
 **Steps and expected results**
 
@@ -358,9 +366,8 @@ and deleting a category when it is, including that deleting a category removes i
 |---|---|
 | `/collection/user/<id>` of a suspended user | `404 Not Found` |
 | `/games/999999` | `404 Not Found` |
-
-`TODO(osman)`: issue #18 will hide collections and owner lists from guests. When it is merged, change
-"nobody needs to be logged in" and add the case "logged out: the owner list is not shown".
+| Logged out: the detail page of Catan | "Owners (n)" with the number, and "Log in to see who owns this game and where." instead of the table |
+| Logged out: `/collection/user/<id>` | Redirect to the login page (M1 user roles: guests cannot see collections) |
 
 ## Venues and events (Muhammet Böler)
 
