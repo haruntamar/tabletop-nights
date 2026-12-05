@@ -82,7 +82,7 @@ pip install -r app/requirements.txt
 ./scripts/dev.sh start        # Windows: scripts\dev start
 ```
 
-That starts PostgreSQL 16, creates the 13 tables, loads about 7,800 rows of consistent sample data and
+That starts PostgreSQL 16, creates the 13 tables, loads over 8,000 rows of consistent sample data and
 opens the application on <http://127.0.0.1:5000>. Log in as `demo` (a player) or `admin`.
 The step-by-step version is under [Quick start](#-quick-start).
 
