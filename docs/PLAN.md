@@ -21,7 +21,7 @@ Implementation started on 3 December 2026; until then the repository held the Mi
 |---|---|
 | All 13 tables of the Milestone 2 schema with PKs, FKs (ON DELETE rules), CHECK / UNIQUE constraints, the 8 planned indexes | `db/schema.sql` |
 | Event rules enforced in the database (NFR-05): player limit 2–30, max_players ≤ venue capacity (trigger), end after start, one registration per user and event | `db/schema.sql` |
-| Consistent sample data, fixed random seed, one command (NFR-09): 100 users (3 admins, 4 suspended), 519 real games, 20 categories, ~1,150 collection items, 50 venues, 200 events, ~1,650 registrations, ~650 event games, ~550 play sessions, ~1,900 results, ~380 reviews | `db/seed.py` |
+| Consistent sample data, fixed random seed, one command (NFR-09): 100 users (3 admins, 4 suspended), 519 real games, 20 categories, ~1,150 collection items, 50 venues, 200 events, ~2,100 registrations, ~650 event games, ~550 play sessions, ~1,900 results, ~420 reviews | `db/seed.py` |
 | Running Flask application connected to PostgreSQL, raw parameterized SQL through psycopg2; times shown in Europe/Istanbul | `app/` (start with `python -m app`) |
 | CRUD operations in raw SQL for every member's tables | `db/sql/*.sql` |
 | Complex queries Q-01 – Q-09 in SQL | `db/sql/*.sql` |

@@ -116,7 +116,7 @@ first. The dashboard adds whether the user has already reviewed the game (`EXIST
 
 ### Sample data (`db/seed.py`)
 
-The plays part of the seed script now produces 558 play sessions and 2,094 results (promised: at least
+The plays part of the seed script now produces about 540 play sessions and 1,900 results (promised: at least
 500 play records, about 2,000 results), still with one command and a fixed random seed. The generated
 data follows the application's rules: players are attendees of the event, the number of players is inside
 the game's range, every session has exactly one winner, and reviews exist only for games the user played.

@@ -73,7 +73,7 @@ whose code or table it is.
 | **Database** | PostgreSQL 16 with 13 tables, CHECK, UNIQUE and foreign-key constraints, one trigger and 8 secondary indexes |
 | **Application** | Python 3.11 or newer, Flask 3.1, one blueprint per area, Jinja2 and Bootstrap 5 |
 | **Data access** | psycopg2 with raw, parameterized SQL. No ORM, no query builder |
-| **Sample data** | 100 members, 519 real games, 200 game nights, about 1,650 registrations and about 550 plays |
+| **Sample data** | 100 members, 519 real games, 200 game nights, about 2,100 registrations and about 550 plays |
 | **Requirements** | 20 functional requirements (FR-01 – FR-20) and 9 complex queries (Q-01 – Q-09) |
 
 ## Status
