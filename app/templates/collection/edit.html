@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_form_macros.html" import input, invalid, error %}
 {% block content %}
-<h1 class="h4">Edit: {{ item.name }}</h1>
+<h1 class="h4">Edit my copy of {{ item.name }}</h1>
 <form method="post" class="row g-3" style="max-width: 32rem" novalidate>
   <div class="col-12"><label class="form-label" for="f-condition">Condition</label>
     <select id="f-condition" name="condition" class="form-select{{ invalid(errors, 'condition') }}">

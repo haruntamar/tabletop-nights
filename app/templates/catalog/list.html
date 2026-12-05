@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Games · TableTop Nights{% endblock %}
+{% block title %}Game catalog | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center">
   <h1 class="h4">Game catalog</h1>
@@ -27,7 +27,7 @@
   <div class="col-12 col-md-2"><button class="btn btn-primary w-100">Search</button></div>
 </form>
 
-<p class="small text-muted">{{ total }} games found · page {{ page }} / {{ pages }}</p>
+<p class="small text-muted">{{ total }} game{{ '' if total == 1 else 's' }} found. Page {{ page }} of {{ pages }}.</p>
 <div class="table-responsive">
 <table class="table table-hover table-sm align-middle">
   <thead><tr><th>Name</th><th>Year</th><th>Players</th><th>Minutes</th><th>Age</th>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ game.name }} · TableTop Nights{% endblock %}
+{% block title %}{{ game.name }} | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start">
   <div>
@@ -24,7 +24,7 @@
   <dt class="col-sm-3">Play time</dt><dd class="col-sm-9">{{ game.min_playtime }}–{{ game.max_playtime }} minutes</dd>
   <dt class="col-sm-3">Minimum age</dt><dd class="col-sm-9">{{ game.min_age }}+</dd>
   <dt class="col-sm-3">Rating</dt>
-  <dd class="col-sm-9">{% if rating.n %}{{ rating.avg_rating }} / 5 from {{ rating.n }} reviews{% else %}No reviews yet{% endif %}</dd>
+  <dd class="col-sm-9">{% if rating.n %}{{ '%.1f'|format(rating.avg_rating) }} out of 5 from {{ rating.n }} review{{ '' if rating.n == 1 else 's' }}{% else %}No reviews yet{% endif %}</dd>
   <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ game.description or '–' }}</dd>
 </dl>
 
@@ -38,7 +38,7 @@
 {% else %}
 <div class="table-responsive">
 <table class="table table-sm">
-  <thead><tr><th>User</th><th>District</th><th>Condition</th></tr></thead>
+  <thead><tr><th>Member</th><th>District</th><th>Condition</th></tr></thead>
   <tbody>
   {% for o in owners %}
     <tr><td><a href="{{ url_for('collection.user_collection', user_id=o.user_id) }}">{{ o.display_name }}</a></td>
