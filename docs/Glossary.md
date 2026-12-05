@@ -42,14 +42,14 @@ documents were written that way. Code and SQL keep the table names.
 | A recent moment | The same without the year | 5 Dec, 17:42 |
 | An upcoming game night | Weekday, date and both times | Sat 12 Dec, 18:00–22:00 |
 | A day in the calendar | In full | Saturday 12 December 2026 |
-| Ranges | En dash, no spaces | 2–4 players, 60–90 min |
+| Ranges | En dash, no spaces, and one number when both ends are equal | 2–4 players, 2 players, 60–90 min |
 | Counts | The noun agrees with the number | 1 play, 2 plays |
 | Large numbers | A comma between thousands | 1,234 |
 | Averages | One decimal | 3.5 players |
 | Ratings | Out of 5, or a star where space is short | 4 out of 5, ★ 4.3 |
 | Places | Istanbul in English, districts in Turkish | Kadıköy, Beşiktaş |
 
-The date filters are `dt`, `dt_short`, `schedule`, `day` and `day_short` in `app/__init__.py`.
+The filters are `dt`, `dt_short`, `schedule`, `day`, `day_short` and `span` (for ranges) in `app/__init__.py`.
 
 Sentences end with a full stop. The interface uses no semicolons, no middle dots as separators and no
 colons in sentences (a colon belongs only to a clock time or to code). Headings name what follows,

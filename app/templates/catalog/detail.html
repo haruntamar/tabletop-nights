@@ -20,8 +20,8 @@
 </div>
 
 <dl class="row">
-  <dt class="col-sm-3">Players</dt><dd class="col-sm-9">{{ game.min_players }}–{{ game.max_players }}</dd>
-  <dt class="col-sm-3">Play time</dt><dd class="col-sm-9">{{ game.min_playtime }}–{{ game.max_playtime }} minutes</dd>
+  <dt class="col-sm-3">Players</dt><dd class="col-sm-9">{{ game.min_players|span(game.max_players) }}</dd>
+  <dt class="col-sm-3">Playing time</dt><dd class="col-sm-9">{{ game.min_playtime|span(game.max_playtime) }} minutes</dd>
   <dt class="col-sm-3">Minimum age</dt><dd class="col-sm-9">{{ game.min_age }}+</dd>
   <dt class="col-sm-3">Rating</dt>
   <dd class="col-sm-9">{% if rating.n %}{{ '%.1f'|format(rating.avg_rating) }} out of 5 from {{ rating.n }} review{{ '' if rating.n == 1 else 's' }}{% else %}No reviews yet{% endif %}</dd>
@@ -42,7 +42,7 @@
   <tbody>
   {% for o in owners %}
     <tr><td><a href="{{ url_for('collection.user_collection', user_id=o.user_id) }}">{{ o.display_name }}</a></td>
-        <td>{{ o.district or '–' }}</td><td>{{ o.condition }}</td></tr>
+        <td>{{ o.district or '–' }}</td><td>{{ o.condition|capitalize }}</td></tr>
   {% else %}
     <tr><td colspan="3" class="text-muted">Nobody owns this game yet.</td></tr>
   {% endfor %}

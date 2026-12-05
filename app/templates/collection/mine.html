@@ -13,7 +13,7 @@
   </div>
   <div class="col-6 col-md-2">
     <select name="condition" class="form-select{{ invalid(errors, 'condition') }}" aria-label="Condition">
-      {% for c in conditions %}<option {% if c == (typed.condition or 'good') %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      {% for c in conditions %}<option value="{{ c }}" {% if c == (typed.condition or 'good') %}selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}
     </select>
     {{ error(errors, 'condition') }}
   </div>
@@ -31,8 +31,8 @@
   {% for i in items %}
     <tr>
       <td><a href="{{ url_for('catalog.game_detail', game_id=i.game_id) }}">{{ i.name }}</a></td>
-      <td>{{ i.min_players }}–{{ i.max_players }}</td>
-      <td>{{ i.condition }}</td>
+      <td>{{ i.min_players|span(i.max_players) }}</td>
+      <td>{{ i.condition|capitalize }}</td>
       <td class="small">{{ i.note or '' }}</td>
       <td class="small">{{ i.added_at|dt }}</td>
       <td class="text-end d-flex gap-1 justify-content-end">

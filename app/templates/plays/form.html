@@ -10,12 +10,12 @@
       <option value="">Choose a game</option>
       <optgroup label="Brought to this game night">
       {% for g in games if g.planned %}
-        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players }}–{{ g.max_players }} players)</option>
+        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players|span(g.max_players) }} players)</option>
       {% endfor %}
       </optgroup>
       <optgroup label="Other games in the catalog">
       {% for g in games if not g.planned %}
-        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players }}–{{ g.max_players }} players)</option>
+        <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players|span(g.max_players) }} players)</option>
       {% endfor %}
       </optgroup>
     </select></div>

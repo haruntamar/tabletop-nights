@@ -8,7 +8,7 @@
   <tbody>
   {% for i in items %}
     <tr><td><a href="{{ url_for('catalog.game_detail', game_id=i.game_id) }}">{{ i.name }}</a></td>
-        <td>{{ i.min_players }}–{{ i.max_players }}</td><td>{{ i.condition }}</td></tr>
+        <td>{{ i.min_players|span(i.max_players) }}</td><td>{{ i.condition|capitalize }}</td></tr>
   {% endfor %}
   </tbody>
 </table>

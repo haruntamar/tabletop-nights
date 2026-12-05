@@ -58,6 +58,11 @@ def create_app():
         """12 December"""
         return f"{value.day} {value:%B}" if value else "–"
 
+    @app.template_filter("span")
+    def format_span(low, high):
+        """2–4, or just 2 when both ends are the same, for player counts and playing times."""
+        return str(low) if low == high else f"{low}–{high}"
+
     @app.template_filter("schedule")
     def format_schedule(start, end=None):
         """Sat 12 Dec, 18:00–22:00, for an upcoming game night, as event listings write it."""

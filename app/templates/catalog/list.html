@@ -37,11 +37,11 @@
     <tr>
       <td><a href="{{ url_for('catalog.game_detail', game_id=g.game_id) }}">{{ g.name }}</a></td>
       <td>{{ g.publication_year or '–' }}</td>
-      <td>{{ g.min_players }}–{{ g.max_players }}</td>
-      <td>{{ g.min_playtime }}{% if g.max_playtime != g.min_playtime %}–{{ g.max_playtime }}{% endif %}</td>
+      <td>{{ g.min_players|span(g.max_players) }}</td>
+      <td>{{ g.min_playtime|span(g.max_playtime) }}</td>
       <td>{{ g.min_age }}+</td>
       <td class="text-end">{{ g.owner_count }}</td>
-      <td class="text-end">{% if g.avg_rating %}{{ g.avg_rating }} ({{ g.review_count }}){% else %}–{% endif %}</td>
+      <td class="text-end">{% if g.avg_rating %}{{ '%.1f'|format(g.avg_rating) }} ({{ g.review_count }}){% else %}–{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
