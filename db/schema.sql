@@ -11,6 +11,9 @@ DROP FUNCTION IF EXISTS check_event_capacity() CASCADE;
 
 SET timezone = 'Europe/Istanbul';
 
+-- Trigram operators for the catalog search (ILIKE '%text%' cannot use a B-tree index).
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 -- ---------------------------------------------------------------------
 -- Accounts (Harun Yahya Tamar)
 -- ---------------------------------------------------------------------
@@ -188,7 +191,9 @@ CREATE TABLE game_reviews (
 -- ---------------------------------------------------------------------
 -- Secondary indexes (Milestone 2, Section 6)
 -- ---------------------------------------------------------------------
-CREATE INDEX idx_games_name             ON games (name);
+-- Catalog search uses name ILIKE '%text%'. A B-tree index only serves prefix matches ('text%'),
+-- so the name index is a trigram GIN index (pg_trgm) that also serves a match in the middle.
+CREATE INDEX idx_games_name_trgm        ON games USING gin (name gin_trgm_ops);
 CREATE INDEX idx_games_players          ON games (min_players, max_players);
 CREATE INDEX idx_events_start_time      ON events (start_time);
 CREATE INDEX idx_venues_district        ON venues (district);

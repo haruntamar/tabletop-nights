@@ -143,3 +143,14 @@ WHERE (prm.q IS NULL OR g.name ILIKE '%' || prm.q || '%')
          WHERE gc.game_id = g.game_id AND gc.category_id = prm.category))
 ORDER BY owners DESC, g.name
 LIMIT (SELECT page_size FROM params) OFFSET (SELECT page_offset FROM params);
+
+-- ---------------------------------------------------------------------
+-- NFR-03  Index for the name filter of Q-03
+--   name ILIKE '%text%' cannot use a B-tree index (a B-tree only serves 'text%').
+--   idx_games_name_trgm is a GIN index on trigrams (pg_trgm), so a match in the middle of a
+--   name is found through the index. With ~500 rows the planner may still prefer a sequential
+--   scan because it is cheap; switching it off shows that the index can serve the condition.
+-- ---------------------------------------------------------------------
+SET enable_seqscan = off;
+EXPLAIN SELECT game_id, name FROM games WHERE name ILIKE '%icket%';
+RESET enable_seqscan;
