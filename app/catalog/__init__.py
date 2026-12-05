@@ -110,3 +110,59 @@ def delete_game(game_id):
     flash("Game deleted.", "success")
     return redirect(url_for("catalog.list_games"))
 
+
+# ---------------------------------------------------------------------------
+# FR-06: category management (admin)
+# ---------------------------------------------------------------------------
+def _categories_page(errors=None, typed=None, status=200):
+    return render_template("catalog/categories.html", categories=queries.category_list(),
+                           errors=errors or {}, typed=typed or {}), status
+
+
+@bp.route("/categories", methods=["GET", "POST"])
+@admin_required
+def manage_categories():
+    if request.method == "POST":                       # add a category
+        name, description, errors = forms.category_form(request.form)
+        if not errors:
+            try:
+                queries.create_category(name, description)
+            except psycopg2.Error as e:              # UNIQUE (name)
+                errors = forms.constraint_error(e) or {"name": e.diag.message_primary}
+            else:
+                flash(f"Category {name} added.", "success")
+                return redirect(url_for("catalog.manage_categories"))
+        return _categories_page(errors, {"name": name, "description": description}, 400)
+    return _categories_page()
+
+
+@bp.route("/categories/<int:category_id>/edit", methods=["GET", "POST"])
+@admin_required
+def edit_category(category_id):
+    category = queries.get_category(category_id)
+    if category is None:
+        abort(404)
+    errors = {}
+    if request.method == "POST":
+        name, description, errors = forms.category_form(request.form)
+        if not errors:
+            try:
+                queries.update_category(category_id, name, description)
+            except psycopg2.Error as e:
+                errors = forms.constraint_error(e) or {"name": e.diag.message_primary}
+            else:
+                flash("Category saved.", "success")
+                return redirect(url_for("catalog.manage_categories"))
+        category = {"category_id": category_id, "name": name, "description": description}
+    return render_template("catalog/category_edit.html", category=category, errors=errors), 400 if errors else 200
+
+
+@bp.route("/categories/<int:category_id>/delete", methods=["POST"])
+@admin_required
+def delete_category(category_id):
+    # ON DELETE CASCADE on game_categories: the links go, the games stay.
+    if queries.delete_category(category_id):
+        flash("Category deleted. Its games stay in the catalog.", "success")
+    else:
+        flash("Category not found.", "warning")
+    return redirect(url_for("catalog.manage_categories"))
