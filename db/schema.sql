@@ -55,7 +55,8 @@ CREATE TABLE games (
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT games_players_range  CHECK (max_players >= min_players),
     CONSTRAINT games_playtime_range CHECK (max_playtime >= min_playtime),
-    CONSTRAINT games_name_year_uq   UNIQUE (name, publication_year)
+    -- NULLS NOT DISTINCT (PostgreSQL 15+): two games with the same name and no year are duplicates too.
+    CONSTRAINT games_name_year_uq   UNIQUE NULLS NOT DISTINCT (name, publication_year)
 );
 
 CREATE TABLE categories (

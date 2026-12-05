@@ -55,6 +55,16 @@ DELETE FROM games WHERE name = 'Catan';                           -- fails: fore
 \set ON_ERROR_STOP on
 ROLLBACK TO SAVEPOINT restrict_demo;
 
+-- UNIQUE NULLS NOT DISTINCT (name, publication_year): the same name with no year twice is a duplicate
+INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
+VALUES ('No Year Demo', 2, 4, 30, 45);
+SAVEPOINT dup_game;
+\set ON_ERROR_STOP off
+INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
+VALUES ('No Year Demo', 2, 4, 30, 45);                            -- fails: games_name_year_uq
+\set ON_ERROR_STOP on
+ROLLBACK TO SAVEPOINT dup_game;
+
 -- Categories: simple CRUD
 INSERT INTO categories (name, description) VALUES ('Legacy', 'The game changes permanently between plays.')
 RETURNING category_id \gset cat_
