@@ -8,6 +8,13 @@ collections, game nights with seat limits and waitlists, and a record of every g
 BBF 302E Database Systems term project (Fall 2026) of team ASLANLAR, built with Flask on PostgreSQL 16
 using hand-written SQL only.
 
+## The home page at a glance
+
+<img src="assets/showcase.svg" width="100%"
+     alt="An illustration of the home page: game nights as round tables with one dot per seat, the most played games as a board of nineteen hexagons, a calendar of plays, the SQL statement behind a section, and a die that draws a random game.">
+
+An illustration; the README shows screenshots of the running application.
+
 ## Find your page
 
 Start from what you want to know.
