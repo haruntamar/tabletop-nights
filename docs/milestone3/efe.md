@@ -25,7 +25,7 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 ## Screenshots
 
 The pictures show the application with the sample data (`python db/seed.py`). They were taken on
-4 December 2026 with `python scripts/screenshots.py`, which renders each page as the logged-in user named
+5 December 2026 with `python scripts/screenshots.py`, which renders each page as the logged-in user named
 in the table and photographs it with a headless browser. Running the script again replaces them.
 
 | # | Page | What it shows | Requirement |
@@ -135,11 +135,12 @@ From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
 
 | Week | Tool | Input tokens | Output tokens | Total |
 |---|---|---:|---:|---:|
-| 30 Nov – 6 Dec 2026 | Claude Code | 130,433,011 | 437,380 | 130,870,391 |
+| 30 Nov – 6 Dec 2026 | Claude Code | 246,048,343 | 626,986 | 246,675,329 |
 
-Of the input tokens, 127,271,451 are cache reads: the same conversation is read again at every step, so
+Of the input tokens, 241,864,606 are cache reads: the same conversation is read again at every step, so
 the number measures the length of the session, not the amount of new text. The numbers are from the local
-session log up to 4 December 2026, 17:23 UTC, counted once per message.
+session log up to 5 December 2026, 19:06 UTC, counted once per message. The session used Claude Fable 5.2
+until 5 December and Claude Opus 5.5 after that.
 
 What the tool produced in my area: the plays blueprint with its queries module and templates, the change
 of the seed size, the tests of the plays area, this report section, and the project documentation
