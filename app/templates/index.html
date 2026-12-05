@@ -1,12 +1,15 @@
 {% extends "base.html" %}
-{% block title %}TableTop Nights · board game nights, live from the database{% endblock %}
+{% block title %}Board game nights in Istanbul | TableTop Nights{% endblock %}
 
-{# The statement behind a section, shown on request. #}
-{% macro sql_panel(label, statement, source) %}
+{# The statement behind a section, shown on request after the content it produces. #}
+{% macro sql_panel(name, statement, file, query_id=none, runs="Runs every time the page is opened") %}
 <details class="sql">
-  <summary><span class="dot"></span> See the SQL · {{ label }}</summary>
+  <summary><span class="closed">Show the SQL</span><span class="opened">Hide the SQL</span></summary>
   <div class="sql-body">
-    <header><span>{{ source }}</span><span>runs on every page load</span></header>
+    <header>
+      <span>{% if query_id %}{{ query_id }}, {% endif %}<code>{{ name }}</code> in <code>{{ file }}</code></span>
+      <span>{{ runs }}</span>
+    </header>
     <pre class="sql-code">{{ statement.strip() }}</pre>
   </div>
 </details>
@@ -14,36 +17,35 @@
 
 {% block hero %}
 <header class="hero">
-  <span class="pip" style="width:14px;height:14px;left:1.5%;top:13%;background:var(--c-accounts)"></span>
-  <span class="pip" style="width:9px;height:9px;left:44%;top:12%;background:var(--c-catalog);animation-delay:-3s"></span>
-  <span class="pip" style="width:18px;height:18px;left:52%;top:78%;background:var(--c-events);animation-delay:-6s"></span>
-  <span class="pip" style="width:11px;height:11px;left:93%;top:64%;background:var(--c-regs);animation-delay:-9s"></span>
-  <span class="pip" style="width:8px;height:8px;left:28%;top:86%;background:var(--c-plays);animation-delay:-11s"></span>
   <div class="container hero-grid">
     <div>
-      <span class="live"><i></i> live · {{ statements }} SQL statements in {{ elapsed_ms }} ms</span>
-      <span class="eyebrow d-block mt-3">Board game nights · İstanbul</span>
-      <h1>Fill the table.<br><em>Remember who won.</em></h1>
+      <h1>Board game nights <em>in Istanbul</em></h1>
       <p class="lead">
-        A community keeps its games, its game nights and its scores here.
-        <strong>Every number, seat and tile on this page is a live SQL query</strong>, and each section shows you its own.
+        Members bring the games they own, hosts open a table for an evening, and every play is recorded with
+        its scores and its winner.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="{{ url_for('catalog.list_games') }}">Browse {{ stats[1][1] }} games</a>
-        <a class="btn btn-ghost btn-lg" href="{{ url_for('plays.most_played') }}">Most played</a>
+        <a class="btn btn-primary btn-lg" href="#nights">Upcoming game nights</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('catalog.list_games') }}">Browse {{ '{:,}'.format(stats[1][1]) }} games</a>
         {% if current_user %}
           <a class="btn btn-ghost btn-lg" href="{{ url_for('plays.dashboard') }}">My dashboard</a>
         {% endif %}
       </div>
     </div>
 
-    <div class="roll-card">
-      <span class="eyebrow">What should we play tonight?</span>
-      <h2>Roll for it.</h2>
-      <p class="hint">The die shows how many of you are at the table. The answer is a game that fits, and that somebody here owns.</p>
-      <div class="roll-stage">
+    <section class="tonight" aria-labelledby="tonight-title">
+      <h2 id="tonight-title">What to play tonight</h2>
+      <p class="hint">How many of you are at the table? Every suggestion is a game that one of the members owns, so someone can bring it.</p>
+      <div class="player-counts" role="group" aria-labelledby="player-counts-label">
+        <span id="player-counts-label">Players</span>
+        {% for n in player_counts %}
+          <button type="button" class="player-count" data-players="{{ n }}" aria-pressed="{{ 'true' if n == tonight.players else 'false' }}"
+                  aria-label="{{ n }} player{{ '' if n == 1 else 's' }}">{{ n }}</button>
+        {% endfor %}
+      </div>
+      <div class="tonight-stage">
         <div class="die-scene">
-          <div class="die" id="die" data-face="{{ first_roll.players }}" role="img" aria-label="A six-sided die">
+          <div class="die" id="die" data-face="{{ tonight.players }}" role="img" aria-label="A die showing {{ tonight.players }}">
             <div class="face f1"><i></i></div>
             <div class="face f2"><i></i><i></i></div>
             <div class="face f3"><i></i><i></i><i></i></div>
@@ -53,114 +55,101 @@
           </div>
           <div class="die-shadow"></div>
         </div>
-        <div class="roll-result show" id="roll-result" aria-live="polite">
-          {% set g = first_roll.game %}
-          <div class="for">For {{ first_roll.players }} players</div>
-          {% if g %}
-            <a class="name" href="{{ g.url }}">{{ g.name }}{% if g.year %} <small style="opacity:.55;font-weight:500">{{ g.year }}</small>{% endif %}</a>
-            <div class="facts">
-              <span class="fact">{{ g.players }} players</span>
-              <span class="fact">{{ g.minutes }} min</span>
-              <span class="fact">{{ g.age }}+</span>
-              {% if g.rating is not none %}<span class="fact">★ {{ '%.1f'|format(g.rating) }}</span>{% endif %}
-              <span class="fact">{{ g.owners }} owner{{ '' if g.owners == 1 else 's' }}</span>
-              <span class="fact">{% if g.times_played %}played {{ g.times_played }} time{{ '' if g.times_played == 1 else 's' }}{% else %}never played here yet{% endif %}</span>
-            </div>
-            <div class="drawn">Drawn from {{ g.candidates }} owned games that fit{% if g.categories %} · {{ g.categories }}{% endif %}</div>
-          {% else %}
-            <div class="idle">Nobody owns a game for that many players. Roll again.</div>
-          {% endif %}
+        <div class="tonight-pick">
+          <div class="tonight-result show" id="tonight-result" aria-live="polite">
+            {% set g = tonight.game %}
+            {% if g %}
+              <a class="name" href="{{ g.url }}">{{ g.name }}{% if g.year %} <small>{{ g.year }}</small>{% endif %}</a>
+              {% if g.categories %}<p class="kinds">{{ g.categories }}</p>{% endif %}
+              <div class="facts">{% for f in g.facts %}<span class="fact">{{ f }}</span>{% endfor %}</div>
+              <p class="notes">{{ g.notes|join('. ') }}.</p>
+              <p class="drawn">{{ g.drawn }}</p>
+            {% else %}
+              <p class="idle">No member owns a game for {{ tonight.who }}.</p>
+            {% endif %}
+          </div>
+          <button class="btn btn-primary" id="suggest" type="button" data-url="{{ url_for('main.suggest') }}">Suggest another</button>
         </div>
       </div>
-      <div class="roll-foot">
-        <button class="btn btn-primary" id="roll" type="button" data-url="{{ url_for('main.roll') }}">Roll the die</button>
-        <small class="d-none d-sm-inline"><code>ORDER BY random() LIMIT 1</code></small>
-      </div>
-    </div>
+      {{ sql_panel("RANDOM_GAME_SQL", sql.tonight, "app/main/queries.py", runs="Runs for every suggestion") }}
+    </section>
   </div>
 </header>
 {% endblock %}
 
 {% block content %}
-{# ------------------------------------------------------------------ numbers #}
+{# ------------------------------------------------------------------ the community in numbers #}
 <section class="stats panel reveal" aria-label="The community in numbers">
   {% for label, value in stats %}
     <div class="stat"><b data-count="{{ value }}">{{ '{:,}'.format(value) }}</b><span>{{ label }}</span></div>
   {% endfor %}
 </section>
 
-{# ------------------------------------------------------------------ next game nights #}
+{# ------------------------------------------------------------------ upcoming game nights #}
 <section class="section" id="nights">
   <div class="section-head reveal">
-    <div>
-      <span class="eyebrow" style="color:var(--c-events)">Next game nights</span>
-      <h2>Who has a seat, who is waiting</h2>
-      <p>One dot is one seat. A filled dot is a confirmed registration; free seats are computed, never stored.</p>
-    </div>
-    {{ sql_panel("seats per event", sql.nights, "app/main/queries.py · NEXT_EVENTS_SQL") }}
+    <h2>Upcoming game nights</h2>
+    <p>Each dot is a seat at the table. A filled seat belongs to a member whose registration is confirmed.</p>
   </div>
   <div class="nights">
-    {% for e in upcoming %}
-    <article class="night panel reveal {% if e.free_seats <= 0 %}full{% endif %}">
+    {% for n in upcoming %}
+    <article class="night panel reveal {% if n.free_seats <= 0 %}full{% endif %}">
       <svg class="table-map" viewBox="0 0 120 120" role="img"
-           aria-label="{{ e.confirmed }} of {{ e.max_players }} seats taken">
+           aria-label="{{ n.confirmed }} of {{ n.max_players }} seats taken">
         <circle class="felt" cx="60" cy="60" r="30"/>
-        {% for s in e.seats %}<circle class="seat {% if s.taken %}taken{% endif %}" style="--i: {{ loop.index0 }}" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}"/>{% endfor %}
-        <text class="count" x="60" y="62">{{ e.confirmed }}/{{ e.max_players }}</text>
-        <text class="of" x="60" y="74">SEATS</text>
+        {% for s in n.seats %}<circle class="seat {% if s.taken %}taken{% endif %}" style="--i: {{ loop.index0 }}" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}"/>{% endfor %}
+        <text class="count" x="60" y="62">{{ n.confirmed }}/{{ n.max_players }}</text>
+        <text class="of" x="60" y="74">seats</text>
       </svg>
       <div class="night-body">
-        <div class="night-when">{{ e.when }}</div>
-        <div class="night-title">{{ e.title }}</div>
-        <div class="night-meta">
-          {{ e.start_time|dt }}<br>
-          {{ e.venue }} · {{ e.district }}{% if e.host %}<br>hosted by {{ e.host }}{% endif %}
-        </div>
+        <p class="night-when">{{ n.when }}</p>
+        <h3 class="night-title">{{ n.title }}</h3>
+        <p class="night-meta">
+          {{ n.start_time|schedule(n.end_time) }}<br>
+          {{ n.venue }}, {{ n.district }}{% if n.host %}<br>Hosted by {{ n.host }}{% endif %}
+        </p>
         <div class="night-seats">
-          {% if e.free_seats > 0 %}
-            <span class="tag free">{{ e.free_seats }} free seat{{ '' if e.free_seats == 1 else 's' }}</span>
+          {% if n.free_seats > 0 %}
+            <span class="tag free">{{ n.free_seats }} free seat{{ '' if n.free_seats == 1 else 's' }}</span>
           {% else %}
-            <span class="tag full">full</span>
+            <span class="tag full">Full</span>
           {% endif %}
-          {% if e.waitlisted %}<span class="tag wait">{{ e.waitlisted }} waiting</span>{% endif %}
-          {% if e.experience_level != 'any' %}<span class="tag">{{ e.experience_level }}</span>{% endif %}
+          {% if n.waitlisted %}<span class="tag wait">{{ n.waitlisted }} on the waitlist</span>{% endif %}
+          {% if n.level %}<span class="tag">{{ n.level }}</span>{% endif %}
         </div>
       </div>
     </article>
     {% else %}
-      <p class="text-muted">No game night is scheduled.</p>
+      <p class="text-muted">No game night is planned yet.</p>
     {% endfor %}
   </div>
+  <div class="section-foot">{{ sql_panel("NEXT_EVENTS_SQL", sql.nights, "app/main/queries.py") }}</div>
 </section>
 
-{# ------------------------------------------------------------------ the board #}
+{# ------------------------------------------------------------------ most played games #}
 <section class="section" id="board">
   <div class="board-wrap">
-    <div class="reveal">
-      <span class="eyebrow" style="color:var(--c-plays)">The board</span>
-      <h2 style="font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:700;margin:.35rem 0 0">The most played games, laid out as a board</h2>
-      <p class="text-muted mt-2">
-        Each tile is a game. The number on its token is how many times it was played, and the colour runs
-        from cool to warm with it. Pick a tile to open the game's statistics.
+    <div class="section-head reveal">
+      <h2>Most played games</h2>
+      <p>
+        Each tile is a game, with the number of times it was played on its token. The colours run from the
+        fewest plays to the most. Open a tile to see who wins it most often.
       </p>
-      <ul class="board-facts">
-        <li><b>{{ stats[3][1] }}</b> plays recorded at game nights</li>
-        <li><b>{{ calendar.active_days }}</b> days with at least one play in the last 26 weeks</li>
-      </ul>
-      <div class="board-key">
-        fewer plays
+      <div class="key" aria-hidden="true">
+        Fewer plays
         <i style="background:#24506b"></i><i style="background:#1f8a86"></i><i style="background:#58b368"></i><i style="background:#e9b84a"></i><i style="background:#ff8a3d"></i>
-        more
+        More plays
       </div>
-      <div class="mt-3">{{ sql_panel("Q-08, four CTEs and RANK()", sql.board, "app/plays/queries.py · GAME_STATS_SQL") }}</div>
+      <p><a href="{{ url_for('plays.most_played') }}">All played games, ranked</a></p>
+      {{ sql_panel("GAME_STATS_SQL", sql.board, "app/plays/queries.py", query_id="Q-08") }}
     </div>
     <div class="board reveal" aria-label="The most played games">
       {% for row in board %}
         <div class="board-row">
           {% for t in row %}
             <a class="hex h{{ t.heat }}" style="--i: {{ t.rank }}" href="{{ url_for('plays.game_statistics', game_id=t.game_id) }}"
-               title="#{{ t.rank }} {{ t.name }}: played {{ t.times_played }} times, {{ t.avg_players }} players on average{% if t.top_winners %}. Top winners: {{ t.top_winners }}{% endif %}">
-              <span class="hex-rank">#{{ t.rank }}</span>
+               title="{{ t.name }}, played {{ t.times_played }} time{{ '' if t.times_played == 1 else 's' }} with {{ '%.1f'|format(t.avg_players) }} players on average{% if t.top_winners %}. Most wins by {{ t.top_winners }}{% endif %}">
+              <span class="hex-rank">{{ t.rank }}</span>
               <span class="token">{{ t.times_played }}</span>
               <span class="hex-name">{{ t.name }}</span>
             </a>
@@ -173,15 +162,11 @@
   </div>
 </section>
 
-{# ------------------------------------------------------------------ the season #}
+{# ------------------------------------------------------------------ the last 26 weeks #}
 <section class="section" id="season">
   <div class="section-head reveal">
-    <div>
-      <span class="eyebrow" style="color:var(--amber)">A season of play</span>
-      <h2>{{ '{:,}'.format(calendar.total) }} plays in 26 weeks</h2>
-      <p>One square is one day. The brighter it is, the more games were played that day.</p>
-    </div>
-    {{ sql_panel("plays per day", sql.season, "app/main/queries.py · ACTIVITY_SQL") }}
+    <h2>{{ '{:,}'.format(calendar.total) }} plays in the last 26 weeks</h2>
+    <p>Each square is a day. The brighter it is, the more plays were recorded that day.</p>
   </div>
   <div class="season panel reveal">
     <div class="season-cal">
@@ -193,63 +178,65 @@
             <div class="cal-week" style="--i: {{ loop.index0 }}">
               {% for c in week %}
                 <span class="cal-cell {% if c.future %}future{% else %}l{{ c.level }}{% endif %}"
-                      title="{{ c.day.strftime('%a %d %b %Y') }}{% if not c.future %}: {{ c.plays }} play{{ '' if c.plays == 1 else 's' }}{% if c.plays %} of {{ c.games }} game{{ '' if c.games == 1 else 's' }}{% endif %}{% endif %}"></span>
+                      title="{{ c.day|day }}{% if not c.future %}, {% if c.plays %}{{ c.plays }} play{{ '' if c.plays == 1 else 's' }} of {{ c.games }} game{{ '' if c.games == 1 else 's' }}{% else %}no plays{% endif %}{% endif %}"></span>
               {% endfor %}
             </div>
           {% endfor %}
         </div>
       </div>
-      <div class="scale">less
+      <div class="key">
+        Fewer plays
         <span class="cal-cell l0"></span><span class="cal-cell l1"></span><span class="cal-cell l2"></span><span class="cal-cell l3"></span><span class="cal-cell l4"></span>
-        more</div>
+        More plays
+      </div>
     </div>
     <div class="season-side">
       <div><b>{{ calendar.active_days }}</b><span>days with at least one play</span></div>
-      <div><b>{{ '%.1f'|format(calendar.total / calendar.active_days) if calendar.active_days else '0' }}</b><span>plays on an average game day</span></div>
+      <div><b>{{ calendar.per_day }}</b><span>plays on an average game day</span></div>
       {% if calendar.busiest %}
-      <div><b>{{ calendar.busiest.plays }}</b><span>plays on the busiest day, {{ calendar.busiest.day.strftime('%d %B') }}</span></div>
+      <div><b>{{ calendar.busiest.plays }}</b><span>plays on {{ calendar.busiest.day|day_short }}, the busiest day</span></div>
       {% endif %}
     </div>
   </div>
+  <div class="section-foot">{{ sql_panel("ACTIVITY_SQL", sql.season, "app/main/queries.py") }}</div>
 </section>
 
-{# ------------------------------------------------------------------ feed and fame #}
+{# ------------------------------------------------------------------ latest plays and most wins #}
 <section class="section" id="results">
   <div class="duo">
     <div class="feed panel reveal">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-        <div><span class="eyebrow" style="color:var(--c-catalog)">Fresh from the table</span><h3>The latest results</h3></div>
-        {{ sql_panel("latest plays", sql.feed, "app/main/queries.py · RECENT_PLAYS_SQL") }}
-      </div>
+      <h2>Latest plays</h2>
       <ol>
         {% for p in feed %}
           <li>
-            <span class="cup" aria-hidden="true">🏆</span>
+            <span class="initial" aria-hidden="true">{{ p.winner[:1] if p.winner else '' }}</span>
             <div class="line">
               <div>
-                <strong>{{ p.winner or 'Nobody' }}</strong> won
-                <a href="{{ url_for('plays.play_detail', session_id=p.session_id) }}">{{ p.game }}</a>{% if p.winner_score is not none %} with {{ p.winner_score }} points{% endif %}
+                {% if p.winner %}
+                  <strong>{{ p.winner }}</strong> won
+                  <a href="{{ url_for('plays.play_detail', session_id=p.session_id) }}">{{ p.game }}</a>{% if p.winner_score is not none %} with {{ p.winner_score }} points{% endif %}
+                {% else %}
+                  <a href="{{ url_for('plays.play_detail', session_id=p.session_id) }}">{{ p.game }}</a> was played
+                {% endif %}
               </div>
-              <div class="sub">{{ p.n_players }} players · {{ p.event_title }} · {{ p.district }}</div>
+              <div class="sub">{{ p.n_players }} player{{ '' if p.n_players == 1 else 's' }} at {{ p.event_title }} in {{ p.district }}</div>
             </div>
-            <time datetime="{{ p.started_at.isoformat() if p.started_at else '' }}">{{ p.started_at.strftime('%d %b · %H:%M') if p.started_at else '' }}</time>
+            <time datetime="{{ p.started_at.isoformat() if p.started_at else '' }}">{{ p.started_at|dt_short }}</time>
           </li>
         {% else %}
           <li class="text-muted">No plays have been recorded yet.</li>
         {% endfor %}
       </ol>
+      {{ sql_panel("RECENT_PLAYS_SQL", sql.feed, "app/main/queries.py") }}
     </div>
     <div class="fame panel reveal">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-        <div><span class="eyebrow" style="color:var(--c-regs)">Hall of fame</span><h3>Most wins</h3></div>
-        {{ sql_panel("wins per player", sql.fame, "app/main/queries.py · HALL_OF_FAME_SQL") }}
-      </div>
+      <h2>Most wins</h2>
       <ol>
         {% for p in fame %}
           <li>
             <span class="medal">{{ loop.index }}</span>
             <div>
-              <div class="who"><span>{{ p.display_name }}</span><small>{{ p.wins }} wins · {{ p.win_rate_pct }}%</small></div>
+              <div class="who"><span>{{ p.display_name }}</span><small>{{ p.wins }} win{{ '' if p.wins == 1 else 's' }} in {{ p.plays }} plays</small></div>
               <div class="bar"><i style="--w: {{ p.bar }}%"></i></div>
             </div>
           </li>
@@ -257,39 +244,30 @@
           <li class="text-muted">Nobody has won a game yet.</li>
         {% endfor %}
       </ol>
-      <p class="small text-muted mt-3 mb-0">Players with at least five recorded plays.
-        {% if current_user %}<a href="{{ url_for('plays.dashboard') }}">Your own numbers</a> are on the dashboard.{% endif %}</p>
+      <p class="note">Members with at least five plays.{% if current_user %} Your own numbers are on <a href="{{ url_for('plays.dashboard') }}">your dashboard</a>.{% endif %}</p>
+      {{ sql_panel("HALL_OF_FAME_SQL", sql.fame, "app/main/queries.py") }}
     </div>
   </div>
 </section>
 
-{# ------------------------------------------------------------------ under the hood #}
-<section class="section" id="hood">
-  <div class="section-head reveal">
-    <div>
-      <span class="eyebrow" style="color:var(--c-accounts)">Under the hood</span>
-      <h2>A database project, in the open</h2>
-      <p>Hand-written, parameterized SQL on PostgreSQL. No ORM, no query builder, and nothing on this page is cached.</p>
-    </div>
-    {{ sql_panel("the die", sql.roll, "app/main/queries.py · RANDOM_GAME_SQL") }}
+{# ------------------------------------------------------------------ about #}
+<section class="section" id="about">
+  <div class="about panel reveal">
+    <h2>About this project</h2>
+    <p>
+      TableTop Nights is the term project of team ASLANLAR for BBF 302E Database Systems at Istanbul Technical
+      University. Every number on this page is computed by hand-written SQL on PostgreSQL {{ info.version.split(' ')[1].split('.')[0] }}
+      when the page is opened. This time it took {{ statements }} queries and {{ elapsed_ms }} ms.
+    </p>
+    <details class="db-status">
+      <summary>Rows in each of the {{ counts|length }} tables <small>{{ '{:,}'.format(total_rows) }} in total</small></summary>
+      <div class="db-grid">
+        {% for c in counts %}
+          <div><code>{{ c.table_name }}</code><b>{{ '{:,}'.format(c.row_count) }}</b></div>
+        {% endfor %}
+      </div>
+    </details>
   </div>
-  <div class="hood">
-    <div class="cell panel reveal"><b style="color:var(--c-accounts)">13</b><span>tables with keys, CHECK and UNIQUE constraints and one trigger</span></div>
-    <div class="cell panel reveal"><b style="color:var(--c-catalog)">9</b><span>complex queries: CTEs, window functions, self-joins</span></div>
-    <div class="cell panel reveal"><b style="color:var(--c-events)" data-count="{{ total_rows }}">{{ '{:,}'.format(total_rows) }}</b><span>rows of consistent sample data from one seed script</span></div>
-    <div class="cell panel reveal"><b style="color:var(--c-plays)">0</b><span>ORMs. Every statement is written by hand</span></div>
-  </div>
-  <details class="db-status panel reveal">
-    <summary>
-      <span>Database status</span>
-      <small>connected to <code>{{ info.db }}</code> · {{ info.version.split(',')[0] }}</small>
-    </summary>
-    <div class="db-grid">
-      {% for c in counts %}
-        <div><code>{{ c.table_name }}</code><b>{{ '{:,}'.format(c.row_count) }}</b></div>
-      {% endfor %}
-    </div>
-  </details>
 </section>
 {% endblock %}
 

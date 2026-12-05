@@ -222,7 +222,7 @@ and `content` blocks; the home page also fills `hero` and `scripts`.
 
 The home page turns rows into shapes on the server: `app/main/__init__.py` computes the seats around each
 table, the rows of the board and the weeks of the calendar, so the page is complete without JavaScript.
-`app/static/js/home.js` only adds motion, the die and the colouring of the SQL panels.
+`app/static/js/home.js` only adds motion, What to play tonight and the colouring of the SQL panels.
 
 ## Where the SQL lives
 
@@ -279,7 +279,7 @@ tabletop-nights/
 │   ├── __main__.py           starts the development server: python -m app
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
-│   ├── main/                 home page drawn from live data, the die (/roll)
+│   ├── main/                 home page drawn from live data, What to play tonight (/suggest)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews

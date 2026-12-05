@@ -17,7 +17,7 @@ TABLE_COUNTS_SQL = " UNION ALL ".join(
 
 DATABASE_INFO_SQL = "SELECT version() AS version, current_database() AS db, now() AS now"
 
-# Upcoming scheduled events with their seats: confirmed, waitlisted and free (computed, never stored).
+# The next scheduled game nights with their seats: confirmed, on the waitlist and free (computed, never stored).
 NEXT_EVENTS_SQL = """
 SELECT e.event_id, e.title, e.start_time, e.end_time, e.experience_level, e.max_players,
        v.name AS venue, v.district, v.venue_type,
@@ -35,13 +35,15 @@ ORDER BY e.start_time, e.event_id
 LIMIT %s
 """
 
-# Plays per day (Istanbul time) for the activity calendar.
+# Plays per day (Istanbul time) for the calendar on the home page. The calendar starts on a Monday, so the
+# range starts on the Monday of the current week and goes back the given number of weeks minus one. That
+# way the total above the calendar is exactly the sum of its squares.
 ACTIVITY_SQL = """
 SELECT (ps.started_at AT TIME ZONE 'Europe/Istanbul')::date AS day,
        COUNT(*)                   AS plays,
        COUNT(DISTINCT ps.game_id) AS games
 FROM play_sessions ps
-WHERE ps.started_at >= now() - make_interval(weeks => %s)
+WHERE ps.started_at >= date_trunc('week', now(), 'Europe/Istanbul') - make_interval(weeks => %s - 1)
   AND ps.started_at <= now()
 GROUP BY 1
 ORDER BY 1
@@ -67,7 +69,7 @@ ORDER BY ps.started_at DESC NULLS LAST, ps.session_id DESC
 LIMIT %s
 """
 
-# Players with the most wins; only active accounts with a minimum number of plays.
+# The members with the most wins. Only active members with a minimum number of plays are ranked.
 HALL_OF_FAME_SQL = """
 SELECT p.user_id, p.display_name, p.district,
        COUNT(*)                                      AS plays,
@@ -84,9 +86,9 @@ ORDER BY wins DESC, win_rate_pct DESC, p.display_name
 LIMIT %s
 """
 
-# "What should we play tonight?": one random game for a given number of players, drawn only from the
-# games that at least one active member owns (a game nobody can bring cannot be played tonight), with
-# its owners, rating and times played. COUNT(*) OVER () says how many games were in the draw.
+# "What to play tonight". One random game for a given number of players, drawn only from the games that
+# at least one active member owns (a game nobody can bring cannot be played tonight), with its owners,
+# rating and number of plays. COUNT(*) OVER () says how many games were in the draw.
 RANDOM_GAME_SQL = """
 SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players,
        g.min_playtime, g.max_playtime, g.min_age,
@@ -125,7 +127,7 @@ def next_events(limit=6):
 
 
 def activity(weeks=26):
-    """One row per day that had plays, in the last `weeks` weeks."""
+    """One row per day with plays, in the current week and the `weeks - 1` weeks before it."""
     return query_all(ACTIVITY_SQL, (weeks,))
 
 

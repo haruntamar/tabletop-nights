@@ -1,7 +1,7 @@
-"""Home page (shared): the community at a glance, drawn from live data. The SQL is in queries.py.
+"""Home page (shared): what is happening in the community, drawn from the database. The SQL is in queries.py.
 
-The functions below only turn rows into shapes: seats around a table, a board of hexagons, a calendar
-of squares. They contain no SQL.
+The functions below only turn rows into shapes and words: the seats around a table, the rows of the board,
+the weeks of the calendar, "in 3 days". They contain no SQL. The words follow docs/Glossary.md.
 """
 
 import math
@@ -17,29 +17,34 @@ bp = Blueprint("main", __name__)
 
 BOARD_ROWS = [3, 4, 5, 4, 3]          # 19 hexagons, the shape of a classic game board
 ACTIVITY_WEEKS = 26
+PLAYER_COUNTS = range(1, 7)            # the choices of "What to play tonight", one face of a die each
+NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six"]
+# The level of a game night in words. "any" is the default and gets no tag, so a tag marks a restriction.
+LEVELS = {"beginner": "For beginners", "intermediate": "For intermediate players",
+          "experienced": "For experienced players"}
 
 
-def _seats(event):
-    """Seats around a round table for one event: confirmed seats are filled, the rest are free."""
-    n = event["max_players"]
+def _seats(night):
+    """The seats around the table of one game night. Confirmed registrations fill them in order."""
+    n = night["max_players"]
     radius = max(2.6, min(7.0, 2 * math.pi * 44 / n * 0.34))
     seats = []
     for i in range(n):
         angle = 2 * math.pi * i / n - math.pi / 2
         seats.append({"x": round(60 + 44 * math.cos(angle), 2), "y": round(60 + 44 * math.sin(angle), 2),
-                      "r": round(radius, 2), "taken": i < event["confirmed"]})
+                      "r": round(radius, 2), "taken": i < night["confirmed"]})
     return seats
 
 
 def _when(start, now):
-    """'in 3 days', 'tomorrow', 'in 5 hours': how far away an event is."""
+    """How far away a game night is, in words: "Within the hour", "In 5 hours", "Tomorrow", "In 3 days"."""
     hours = (start - now).total_seconds() / 3600
     if hours < 1:
-        return "starting now"
-    if hours < 24:
-        return f"in {int(hours)} hour{'s' if int(hours) != 1 else ''}"
+        return "Within the hour"
+    if hours < 24 and start.date() == now.date():
+        return f"In {int(hours)} hour{'s' if int(hours) != 1 else ''}"
     days = (start.date() - now.date()).days
-    return "tomorrow" if days == 1 else f"in {days} days"
+    return "Tomorrow" if days == 1 else f"In {days} days"
 
 
 def _heat(counts):
@@ -54,7 +59,7 @@ def _heat(counts):
 
 
 def _board(games):
-    """The most played games as rows of hexagons; `heat` 1-5 says how often a game was played."""
+    """The most played games as rows of hexagons. `heat` 1-5 says how often a game was played."""
     heat = _heat([g["times_played"] for g in games])
     tiles = [{"rank": i + 1, "game_id": g["game_id"], "name": g["name"], "times_played": g["times_played"],
               "avg_players": g["avg_players"], "top_winners": g["top_winners"],
@@ -86,26 +91,40 @@ def _calendar(days, today):
         month = week[0]["day"].strftime("%b")
         months.append(month if month != last_month else "")
         last_month = month
-    return {"weeks": weeks, "months": months, "total": sum(d["plays"] for d in days),
-            "active_days": len(days), "busiest": max(days, key=lambda d: d["plays"]) if days else None}
+    total = sum(d["plays"] for d in days)
+    return {"weeks": weeks, "months": months, "total": total, "active_days": len(days),
+            "per_day": round(total / len(days), 1) if days else 0,
+            "busiest": max(days, key=lambda d: d["plays"]) if days else None}
+
+
+def _plural(n, word, words=None):
+    return f"{n} {word if n == 1 else (words or word + 's')}"
 
 
 def _suggestion(game, players):
-    """A drawn game as plain values, for the page and for the JSON answer of /roll."""
+    """A suggested game as plain values, for the page and for the JSON answer of /suggest."""
+    who = f"{NUMBER_WORDS[players]} player{'s' if players != 1 else ''}"
     if game is None:
-        return {"players": players, "game": None}
+        return {"players": players, "who": who, "game": None}
 
     def span(low, high):
         return str(low) if low == high else f"{low}–{high}"
 
-    return {"players": players, "game": {
-        "name": game["name"], "year": game["publication_year"],
-        "players": span(game["min_players"], game["max_players"]),
-        "minutes": span(game["min_playtime"], game["max_playtime"]),
-        "age": game["min_age"], "categories": game["categories"],
-        "owners": game["owners"], "times_played": game["times_played"],
-        "rating": float(game["avg_rating"]) if game["avg_rating"] is not None else None,
+    owners, played = game["owners"], game["times_played"]
+    rating = float(game["avg_rating"]) if game["avg_rating"] is not None else None
+    facts = [f"{span(game['min_players'], game['max_players'])} players",
+             f"{span(game['min_playtime'], game['max_playtime'])} min", f"Ages {game['min_age']}+"]
+    if rating is not None:
+        facts.append(f"★ {rating:.1f}")
+    return {"players": players, "who": who, "game": {
+        "game_id": game["game_id"], "name": game["name"], "year": game["publication_year"],
+        "categories": game["categories"], "owners": owners, "times_played": played, "rating": rating,
         "candidates": game["candidates"],
+        # The same values in words, so that the page and home.js say them the same way.
+        "facts": facts,
+        "notes": [f"Owned by {_plural(owners, 'member')}",
+                  f"Played {_plural(played, 'time')} here" if played else "Not played here yet"],
+        "drawn": f"Drawn from {_plural(game['candidates'], 'game')} that members own and that suit {who}.",
         "url": url_for("catalog.game_detail", game_id=game["game_id"]),
     }}
 
@@ -118,10 +137,11 @@ def index():
     rows = {c["table_name"]: c["row_count"] for c in counts}
     now = info["now"]
 
-    events = queries.next_events()
-    for e in events:
-        e["seats"] = _seats(e)
-        e["when"] = _when(e["start_time"], now)
+    nights = queries.next_events()
+    for n in nights:
+        n["seats"] = _seats(n)
+        n["when"] = _when(n["start_time"], now)
+        n["level"] = LEVELS.get(n["experience_level"])
 
     fame = queries.hall_of_fame()
     top_wins = max((p["wins"] for p in fame), default=1) or 1
@@ -131,28 +151,28 @@ def index():
     board = _board(play_queries.most_played_games(1, sum(BOARD_ROWS)))          # Q-08
     calendar = _calendar(queries.activity(ACTIVITY_WEEKS), now.date())
     feed = queries.recent_plays()
-    first_roll = _suggestion(queries.random_game(4), 4)
-    # Eight statements were run for this page; say how long the database and the rendering of rows took.
+    tonight = _suggestion(queries.random_game(4), 4)
+    statements = 8                                  # the queries above, each run once for this page
     elapsed_ms = round((time.perf_counter() - started) * 1000)
 
     return render_template(
-        "index.html", counts=counts, info=info, upcoming=events, statements=8, elapsed_ms=elapsed_ms,
-        stats=[("players", rows["users"]), ("games in the catalog", rows["games"]),
-               ("game nights", rows["events"]), ("plays recorded", rows["play_sessions"]),
-               ("reviews", rows["game_reviews"])],
+        "index.html", counts=counts, info=info, upcoming=nights, statements=statements, elapsed_ms=elapsed_ms,
+        # One number for each area of the project, in the colour of that area (app.css).
+        stats=[("members", rows["users"]), ("games in the catalog", rows["games"]), ("game nights", rows["events"]),
+               ("registrations", rows["event_registrations"]), ("plays", rows["play_sessions"])],
         board=board, calendar=calendar, feed=feed, fame=fame, total_rows=sum(rows.values()),
-        first_roll=first_roll,
+        tonight=tonight, player_counts=PLAYER_COUNTS,
         # The statements behind the sections, shown on the page on request.
         sql={"nights": queries.NEXT_EVENTS_SQL, "board": play_queries.GAME_STATS_SQL,
              "season": queries.ACTIVITY_SQL, "feed": queries.RECENT_PLAYS_SQL,
-             "fame": queries.HALL_OF_FAME_SQL, "roll": queries.RANDOM_GAME_SQL},
+             "fame": queries.HALL_OF_FAME_SQL, "tonight": queries.RANDOM_GAME_SQL},
     )
 
 
-@bp.route("/roll")
-def roll():
-    """What should we play tonight? A random catalog game for the number of players on the die."""
+@bp.route("/suggest")
+def suggest():
+    """What to play tonight: a random game that a member owns and that suits the given number of players."""
     players = request.args.get("players", type=int)
-    if players is None or not 1 <= players <= 6:
+    if players is None or players not in PLAYER_COUNTS:
         return jsonify(error="players must be a number from 1 to 6"), 400
     return jsonify(_suggestion(queries.random_game(players), players))
