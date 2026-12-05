@@ -1,23 +1,30 @@
 {% extends "base.html" %}
+{% from "_form_macros.html" import invalid, error %}
 {% block title %}My collection · TableTop Nights{% endblock %}
 {% block content %}
 <h1 class="h4">My collection ({{ items|length }})</h1>
 
-<form method="post" action="{{ url_for('collection.add_item') }}" class="row g-2 mb-4">
-  <div class="col-md-4">
-    <select name="game_id" class="form-select" required>
-      {% for g in games %}<option value="{{ g.game_id }}">{{ g.name }}</option>{% endfor %}
+<form method="post" action="{{ url_for('collection.add_item') }}" class="row g-2 mb-4" novalidate>
+  <div class="col-12 col-md-4">
+    <select name="game_id" class="form-select{{ invalid(errors, 'game_id') }}" aria-label="Game" required>
+      {% for g in games %}<option value="{{ g.game_id }}" {% if typed.game_id == g.game_id %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
     </select>
+    {{ error(errors, 'game_id') }}
   </div>
-  <div class="col-md-2">
-    <select name="condition" class="form-select">
-      {% for c in conditions %}<option {% if c == 'good' %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  <div class="col-6 col-md-2">
+    <select name="condition" class="form-select{{ invalid(errors, 'condition') }}" aria-label="Condition">
+      {% for c in conditions %}<option {% if c == (typed.condition or 'good') %}selected{% endif %}>{{ c }}</option>{% endfor %}
     </select>
+    {{ error(errors, 'condition') }}
   </div>
-  <div class="col-md-4"><input name="note" class="form-control" maxlength="255" placeholder="Note (optional)"></div>
-  <div class="col-md-2"><button class="btn btn-success w-100">Add</button></div>
+  <div class="col-6 col-md-4">
+    <input name="note" class="form-control{{ invalid(errors, 'note') }}" maxlength="255" placeholder="Note (optional)" aria-label="Note" value="{{ typed.note or '' }}">
+    {{ error(errors, 'note') }}
+  </div>
+  <div class="col-12 col-md-2"><button class="btn btn-success w-100">Add</button></div>
 </form>
 
+<div class="table-responsive">
 <table class="table table-sm align-middle">
   <thead><tr><th>Game</th><th>Players</th><th>Condition</th><th>Note</th><th>Added</th><th></th></tr></thead>
   <tbody>
@@ -41,4 +48,5 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 {% endblock %}

@@ -9,22 +9,23 @@
 </div>
 
 <form class="row g-2 mb-3" method="get">
-  <div class="col-md-3"><input class="form-control" name="q" placeholder="Name" value="{{ args.get('q', '') }}"></div>
-  <div class="col-md-2"><input class="form-control" type="number" min="1" name="players" placeholder="Players" value="{{ args.get('players', '') }}"></div>
-  <div class="col-md-2"><input class="form-control" type="number" min="1" name="max_time" placeholder="Max minutes" value="{{ args.get('max_time', '') }}"></div>
-  <div class="col-md-1"><input class="form-control" type="number" min="0" name="age" placeholder="Age" value="{{ args.get('age', '') }}"></div>
-  <div class="col-md-2">
-    <select class="form-select" name="category">
+  <div class="col-12 col-md-3"><input class="form-control" name="q" aria-label="Name" placeholder="Name" value="{{ args.get('q', '') }}"></div>
+  <div class="col-6 col-md-2"><input class="form-control" type="number" min="1" name="players" aria-label="Players" placeholder="Players" value="{{ args.get('players', '') }}"></div>
+  <div class="col-6 col-md-2"><input class="form-control" type="number" min="1" name="max_time" aria-label="Max minutes" placeholder="Max minutes" value="{{ args.get('max_time', '') }}"></div>
+  <div class="col-6 col-md-1"><input class="form-control" type="number" min="0" name="age" aria-label="Age" placeholder="Age" value="{{ args.get('age', '') }}"></div>
+  <div class="col-6 col-md-2">
+    <select class="form-select" name="category" aria-label="Category">
       <option value="">Any category</option>
       {% for c in categories %}
         <option value="{{ c.category_id }}" {% if args.get('category') == c.category_id|string %}selected{% endif %}>{{ c.name }}</option>
       {% endfor %}
     </select>
   </div>
-  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+  <div class="col-12 col-md-2"><button class="btn btn-primary w-100">Search</button></div>
 </form>
 
 <p class="small text-muted">{{ total }} games found · page {{ page }} / {{ pages }}</p>
+<div class="table-responsive">
 <table class="table table-hover table-sm align-middle">
   <thead><tr><th>Name</th><th>Year</th><th>Players</th><th>Minutes</th><th>Age</th>
              <th class="text-end">Owners</th><th class="text-end">Rating</th></tr></thead>
@@ -42,6 +43,7 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 {% set query = args.to_dict() %}
 <nav class="d-flex gap-2">
