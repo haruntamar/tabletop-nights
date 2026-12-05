@@ -133,7 +133,7 @@ def recent_plays(limit=8):
     return query_all(RECENT_PLAYS_SQL, (limit,))
 
 
-def hall_of_fame(min_plays=5, limit=5):
+def hall_of_fame(min_plays=5, limit=8):
     return query_all(HALL_OF_FAME_SQL, (min_plays, limit))
 
 
