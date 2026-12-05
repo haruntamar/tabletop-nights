@@ -36,8 +36,35 @@ def create_app():
     app.register_blueprint(collection_bp)
     app.register_blueprint(plays_bp)
 
+    # One way to write dates everywhere (docs/Glossary.md). Day without a leading zero, month as a word,
+    # 24-hour time. Written without %-d, which Windows does not know.
     @app.template_filter("dt")
     def format_dt(value):
-        return value.strftime("%d.%m.%Y %H:%M") if value else "-"
+        """12 Dec 2026, 18:00"""
+        return f"{value.day} {value:%b %Y, %H:%M}" if value else "–"
+
+    @app.template_filter("dt_short")
+    def format_dt_short(value):
+        """12 Dec, 18:00, for recent moments where the year is obvious."""
+        return f"{value.day} {value:%b, %H:%M}" if value else "–"
+
+    @app.template_filter("day")
+    def format_day(value):
+        """Saturday 12 December 2026"""
+        return f"{value:%A} {value.day} {value:%B %Y}" if value else "–"
+
+    @app.template_filter("day_short")
+    def format_day_short(value):
+        """12 December"""
+        return f"{value.day} {value:%B}" if value else "–"
+
+    @app.template_filter("schedule")
+    def format_schedule(start, end=None):
+        """Sat 12 Dec, 18:00–22:00, for an upcoming game night, as event listings write it."""
+        if not start:
+            return "–"
+        text = f"{start:%a} {start.day} {start:%b}, {start:%H:%M}"
+        # Word joiners around the dash keep "18:00–22:00" on one line.
+        return f"{text}⁠–⁠{end:%H:%M}" if end else text
 
     return app
