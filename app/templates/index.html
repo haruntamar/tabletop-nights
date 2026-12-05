@@ -71,7 +71,7 @@
           <button class="btn btn-primary" id="suggest" type="button" data-url="{{ url_for('main.suggest') }}">Suggest another</button>
         </div>
       </div>
-      {{ sql_panel("RANDOM_GAME_SQL", sql.tonight, "app/main/queries.py", runs="Runs for every suggestion") }}
+      {{ sql_panel("RANDOM_GAME_SQL", sql.tonight, "app/main/queries.py", runs="Runs when the page is opened and for every suggestion") }}
     </section>
   </div>
 </header>
