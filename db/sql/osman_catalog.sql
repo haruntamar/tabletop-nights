@@ -129,8 +129,9 @@ SELECT g.game_id, g.name,
        COUNT(*) OVER ()                          AS total_matches
 FROM games g
 CROSS JOIN params prm
-LEFT JOIN (SELECT game_id, COUNT(*) AS owner_count
-           FROM collection_items GROUP BY game_id) o ON o.game_id = g.game_id
+LEFT JOIN (SELECT ci.game_id, COUNT(*) AS owner_count      -- active owners only (suspended users hidden)
+           FROM collection_items ci JOIN users u ON u.user_id = ci.user_id
+           WHERE u.is_active GROUP BY ci.game_id) o ON o.game_id = g.game_id
 LEFT JOIN (SELECT game_id, ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS review_count
            FROM game_reviews GROUP BY game_id) r ON r.game_id = g.game_id
 WHERE (prm.q IS NULL OR g.name ILIKE '%' || prm.q || '%')
