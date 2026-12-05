@@ -55,6 +55,16 @@ DELETE FROM games WHERE name = 'Catan';                           -- fails: fore
 \set ON_ERROR_STOP on
 ROLLBACK TO SAVEPOINT restrict_demo;
 
+-- UNIQUE NULLS NOT DISTINCT (name, publication_year): the same name with no year twice is a duplicate
+INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
+VALUES ('No Year Demo', 2, 4, 30, 45);
+SAVEPOINT dup_game;
+\set ON_ERROR_STOP off
+INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
+VALUES ('No Year Demo', 2, 4, 30, 45);                            -- fails: games_name_year_uq
+\set ON_ERROR_STOP on
+ROLLBACK TO SAVEPOINT dup_game;
+
 -- Categories: simple CRUD
 INSERT INTO categories (name, description) VALUES ('Legacy', 'The game changes permanently between plays.')
 RETURNING category_id \gset cat_
@@ -129,8 +139,9 @@ SELECT g.game_id, g.name,
        COUNT(*) OVER ()                          AS total_matches
 FROM games g
 CROSS JOIN params prm
-LEFT JOIN (SELECT game_id, COUNT(*) AS owner_count
-           FROM collection_items GROUP BY game_id) o ON o.game_id = g.game_id
+LEFT JOIN (SELECT ci.game_id, COUNT(*) AS owner_count      -- active owners only (suspended users hidden)
+           FROM collection_items ci JOIN users u ON u.user_id = ci.user_id
+           WHERE u.is_active GROUP BY ci.game_id) o ON o.game_id = g.game_id
 LEFT JOIN (SELECT game_id, ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS review_count
            FROM game_reviews GROUP BY game_id) r ON r.game_id = g.game_id
 WHERE (prm.q IS NULL OR g.name ILIKE '%' || prm.q || '%')
@@ -142,3 +153,14 @@ WHERE (prm.q IS NULL OR g.name ILIKE '%' || prm.q || '%')
          WHERE gc.game_id = g.game_id AND gc.category_id = prm.category))
 ORDER BY owners DESC, g.name
 LIMIT (SELECT page_size FROM params) OFFSET (SELECT page_offset FROM params);
+
+-- ---------------------------------------------------------------------
+-- NFR-03  Index for the name filter of Q-03
+--   name ILIKE '%text%' cannot use a B-tree index (a B-tree only serves 'text%').
+--   idx_games_name_trgm is a GIN index on trigrams (pg_trgm), so a match in the middle of a
+--   name is found through the index. With ~500 rows the planner may still prefer a sequential
+--   scan because it is cheap; switching it off shows that the index can serve the condition.
+-- ---------------------------------------------------------------------
+SET enable_seqscan = off;
+EXPLAIN SELECT game_id, name FROM games WHERE name ILIKE '%icket%';
+RESET enable_seqscan;

@@ -8,20 +8,27 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 
 from ..auth_helpers import login_required
 from . import queries
+from ..catalog.forms import constraint_error, item_form
 from .queries import CONDITIONS
 
 bp = Blueprint("collection", __name__, url_prefix="/collection")
 
 
+def _my_page(errors=None, typed=None, status=200):
+    user_id = session["user_id"]
+    return render_template("collection/mine.html", items=queries.collection_of(user_id),
+                           games=queries.games_not_owned(user_id), conditions=CONDITIONS,
+                           errors=errors or {}, typed=typed or {}), status
+
+
 @bp.route("/")
 @login_required
 def my_collection():
-    user_id = session["user_id"]
-    return render_template("collection/mine.html", items=queries.collection_of(user_id),
-                           games=queries.games_not_owned(user_id), conditions=CONDITIONS)
+    return _my_page()
 
 
 @bp.route("/user/<int:user_id>")
+@login_required          # M1 user roles: guests cannot see other users' collections
 def user_collection(user_id):
     owner = queries.get_owner(user_id)
     if owner is None:
@@ -32,16 +39,16 @@ def user_collection(user_id):
 @bp.route("/add", methods=["POST"])
 @login_required
 def add_item():
-    try:
-        queries.add_item(session["user_id"], int(request.form["game_id"]),
-                         request.form.get("condition", "good"),
-                         request.form.get("note", "").strip() or None)
-        flash("Game added to your collection.", "success")
-    except psycopg2.errors.UniqueViolation:
-        flash("This game is already in your collection.", "warning")
-    except psycopg2.Error as e:
-        flash(f"Could not add the game: {e.diag.message_primary}", "danger")
-    return redirect(url_for("collection.my_collection"))
+    values, errors = item_form(request.form, need_game=True)          # NFR-04: errors per field
+    if not errors:
+        try:
+            queries.add_item(session["user_id"], values["game_id"], values["condition"], values["note"])
+        except psycopg2.Error as e:                                    # UNIQUE (user_id, game_id), FK
+            errors = constraint_error(e) or {"game_id": f"Could not add the game: {e.diag.message_primary}"}
+        else:
+            flash("Game added to your collection.", "success")
+            return redirect(url_for("collection.my_collection"))
+    return _my_page(errors, values, 400)
 
 
 @bp.route("/<int:item_id>/edit", methods=["GET", "POST"])
@@ -50,16 +57,20 @@ def edit_item(item_id):
     item = queries.get_my_item(item_id, session["user_id"])
     if item is None:
         abort(404)
+    errors = {}
     if request.method == "POST":
-        try:
-            queries.update_item(item_id, session["user_id"], request.form["condition"],
-                                request.form.get("note", "").strip() or None)
-        except psycopg2.Error as e:
-            flash(f"Could not update: {e.diag.message_primary}", "danger")
-            return redirect(url_for("collection.edit_item", item_id=item_id))
-        flash("Collection item updated.", "success")
-        return redirect(url_for("collection.my_collection"))
-    return render_template("collection/edit.html", item=item, conditions=CONDITIONS)
+        values, errors = item_form(request.form)
+        if not errors:
+            try:
+                queries.update_item(item_id, session["user_id"], values["condition"], values["note"])
+            except psycopg2.Error as e:
+                errors = {"condition": f"Could not update: {e.diag.message_primary}"}
+            else:
+                flash("Collection item updated.", "success")
+                return redirect(url_for("collection.my_collection"))
+        item = dict(item, **values)
+    return render_template("collection/edit.html", item=item, conditions=CONDITIONS,
+                           errors=errors), 400 if errors else 200
 
 
 @bp.route("/<int:item_id>/delete", methods=["POST"])

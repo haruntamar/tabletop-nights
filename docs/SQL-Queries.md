@@ -34,7 +34,7 @@ whole team's schema to be right.
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | **Q-01** | ● | ● | | | | | | ● | ● | | | | |
 | **Q-02** | ● | | | | | | | ● | ● | | ● | | |
-| **Q-03** | | | ● | | ● | ● | | | | | | | ● |
+| **Q-03** | ● | | ● | | ● | ● | | | | | | | ● |
 | **Q-04** | | | | | | ● | ● | ● | ● | ● | | | |
 | **Q-05** | | | | | | | ● | ● | ● | | | | |
 | **Q-06** | | ● | | | | | | | ● | | | | |
@@ -141,7 +141,11 @@ WHERE (%(q)s::text IS NULL OR g.name ILIKE '%%' || %(q)s::text || '%%')
          WHERE gc.game_id = g.game_id AND gc.category_id = %(category)s::int))
 ```
 
-Owner count and average rating come from aggregated subqueries, and `COUNT(*) OVER ()` returns the total
+The name filter is served by the trigram index `idx_games_name_trgm` (pg_trgm, GIN): a B-tree index
+only helps `'text%'`, not a match in the middle of a name.
+
+Owner count and average rating come from aggregated subqueries. The owner count joins `users` and counts
+only active users, the same rule as the owners list on the game page. `COUNT(*) OVER ()` returns the total
 number of matches in the same round trip as the page of 20 rows. The full statement is
 `CATALOG_SEARCH_SQL` in `app/catalog/queries.py`.
 
