@@ -28,6 +28,7 @@ def my_collection():
 
 
 @bp.route("/user/<int:user_id>")
+@login_required          # M1 user roles: guests cannot see other users' collections
 def user_collection(user_id):
     owner = queries.get_owner(user_id)
     if owner is None:
