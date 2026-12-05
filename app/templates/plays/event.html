@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Plays at {{ event.title }} · TableTop Nights{% endblock %}
+{% block title %}Plays at {{ event.title }} | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start">
   <div>
     <h1 class="h4">{{ event.title }}</h1>
     <p class="text-muted">
-      {{ event.start_time|dt }} · {{ event.venue }}, {{ event.district }}
-      {% if event.host_name %}· hosted by {{ event.host_name }}{% endif %}
+      {{ event.start_time|dt }} at {{ event.venue }}, {{ event.district }}.
+      {% if event.host_name %}Hosted by {{ event.host_name }}.{% endif %}
       {% if event.status == 'cancelled' %}<span class="badge text-bg-danger">Cancelled</span>{% endif %}
     </p>
   </div>
@@ -15,7 +15,7 @@
   {% endif %}
 </div>
 
-<h2 class="h5">Games played ({{ sessions|length }})</h2>
+<h2 class="h5">Plays ({{ sessions|length }})</h2>
 <table class="table table-sm table-hover align-middle">
   <thead><tr><th>Started</th><th>Game</th><th class="text-end">Players</th><th class="text-end">Minutes</th><th>Winner</th><th></th></tr></thead>
   <tbody>
@@ -30,12 +30,12 @@
     </tr>
   {% else %}
     <tr><td colspan="6" class="text-muted">
-      {% if not event.has_started %}This event has not started yet.{% else %}No plays have been recorded for this event.{% endif %}
+      {% if not event.has_started %}This game night has not started yet.{% else %}No plays have been recorded for this game night.{% endif %}
     </td></tr>
   {% endfor %}
   </tbody>
 </table>
 {% if current_user and not can_record and event.has_started and event.status == 'scheduled' %}
-  <p class="small text-muted">Only the host and the participants of this event can record its plays.</p>
+  <p class="small text-muted">Only the host and the participants can record the plays of this game night.</p>
 {% endif %}
 {% endblock %}

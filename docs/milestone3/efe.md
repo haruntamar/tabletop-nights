@@ -11,7 +11,7 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 | Method | URL | Access | What it does | Requirement |
 |---|---|---|---|---|
 | GET | `/plays/` | logged in | Personal dashboard: totals, upcoming and past events, plays / wins / win rate per game, recent plays, own reviews | FR-18 · Q-09 |
-| GET | `/plays/events/<event_id>` | anyone | Games played at an event; **Record a play** for the host and participants | FR-17 |
+| GET | `/plays/events/<event_id>` | anyone | The plays of a game night, and **Record a play** for the host and the participants | FR-17 |
 | GET, POST | `/plays/events/<event_id>/new` | host or participant | Record a play: game, start, duration, notes, players with scores, winner | FR-17 |
 | GET | `/plays/<session_id>` | anyone | One play with its players, scores and winner | FR-17 |
 | GET, POST | `/plays/<session_id>/edit` | recorder or host | Edit the play and replace its results | FR-17 |
@@ -31,10 +31,10 @@ in the table and photographs it with a headless browser. Running the script agai
 | # | Page | What it shows | Requirement |
 |---|---|---|---|
 | 1 | `/plays/` as the most active player | Totals, upcoming and past events, plays / wins / win rate per game (Q-09), recent plays, own reviews | FR-18 |
-| 2 | `/plays/events/<event_id>` as the host | The games played at an event, with players, duration and winner, and **Record a play** | FR-17 |
+| 2 | `/plays/events/<event_id>` as the host | The plays of a game night, with players, duration and winner, and **Record a play** | FR-17 |
 | 3 | `/plays/events/<event_id>/new` after a tie without a chosen winner | The form with its message "Choose the winner."; what was typed is kept and nothing is saved | FR-17 |
 | 4 | `/plays/<session_id>` | One play with scores and the **Winner** badge; **Edit** and **Delete** for the host | FR-17 |
-| 5 | `/plays/games` | Most played games with average players and top winners (Q-08) | FR-19 |
+| 5 | `/plays/games` | Most played games with average players and most wins (Q-08) | FR-19 |
 | 6 | `/plays/games/<game_id>` as a player without a review | Statistics, recent plays and the review form | FR-19, FR-20 |
 | 7 | The same page as admin | **Remove** next to every review | FR-20 |
 

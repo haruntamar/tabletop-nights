@@ -84,7 +84,7 @@ def _read_play_form():
 
 
 def _player_rows(participants, players, winner_id):
-    """One row per participant for the form, with what was entered so far."""
+    """One row per participant of the game night for the form, with what was entered so far."""
     entered = dict(players)
     return [{"user_id": p["user_id"], "display_name": p["display_name"],
              "checked": p["user_id"] in entered, "score": entered.get(p["user_id"]),
@@ -118,8 +118,8 @@ def record_play(event_id):
     if event is None:
         abort(404)
     if not (event["user_took_part"] and event["has_started"] and event["status"] == "scheduled"):
-        flash("Plays can be recorded only by the host or a participant, after a scheduled event has started.",
-              "warning")
+        flash("Only the host and the participants can record plays, "
+              "and only once the game night has started.", "warning")
         return redirect(url_for("plays.event_plays", event_id=event_id))
 
     values = {"game_id": None, "started_at": None, "duration": None, "notes": None,
@@ -132,7 +132,7 @@ def record_play(event_id):
             except PlayError as e:
                 error = str(e)
             except psycopg2.Error as e:
-                error = f"Could not save the play: {e.diag.message_primary}"
+                error = f"The play was not saved because the database refused it ({e.diag.message_primary})."
             else:
                 flash("Play recorded.", "success")
                 return redirect(url_for("plays.play_detail", session_id=session_id))
@@ -167,7 +167,7 @@ def edit_play(session_id):
             except PlayError as e:
                 error = str(e)
             except psycopg2.Error as e:
-                error = f"Could not save the play: {e.diag.message_primary}"
+                error = f"The play was not saved because the database refused it ({e.diag.message_primary})."
             else:
                 flash("Play updated.", "success")
                 return redirect(url_for("plays.play_detail", session_id=session_id))
@@ -239,7 +239,7 @@ def save_review(game_id):
         try:
             saved = queries.save_review(session["user_id"], game_id, rating, comment)
         except psycopg2.Error as e:
-            flash(f"Could not save the review: {e.diag.message_primary}", "danger")
+            flash(f"The review was not saved because the database refused it ({e.diag.message_primary}).", "danger")
         else:
             if saved:
                 flash("Review saved.", "success")

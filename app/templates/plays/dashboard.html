@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}My dashboard · TableTop Nights{% endblock %}
+{% block title %}My dashboard | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">My dashboard</h1>
@@ -7,50 +7,50 @@
 </div>
 
 <div class="row g-3 mb-4 text-center">
-  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.plays }}</div><div class="small text-muted">Games played</div></div></div>
-  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.wins }}</div><div class="small text-muted">Wins</div></div></div>
-  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{% if win_rate is not none %}{{ win_rate }}%{% else %}–{% endif %}</div><div class="small text-muted">Win rate</div></div></div>
-  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.games }}</div><div class="small text-muted">Different games</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.plays }}</div><div class="small text-muted">{{ 'play' if totals.plays == 1 else 'plays' }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.wins }}</div><div class="small text-muted">{{ 'win' if totals.wins == 1 else 'wins' }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{% if win_rate is not none %}{{ win_rate }}%{% else %}–{% endif %}</div><div class="small text-muted">win rate</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3"><div class="h3 mb-0">{{ totals.games }}</div><div class="small text-muted">{{ 'different game' if totals.games == 1 else 'different games' }}</div></div></div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-6">
-    <h2 class="h5">Upcoming events ({{ upcoming|length }})</h2>
+    <h2 class="h5">My upcoming game nights ({{ upcoming|length }})</h2>
     <table class="table table-sm align-middle">
-      <thead><tr><th>Event</th><th>Starts</th><th>Place</th><th>Status</th></tr></thead>
+      <thead><tr><th>Game night</th><th>Starts</th><th>Venue</th><th>Registration</th></tr></thead>
       <tbody>
       {% for e in upcoming %}
         <tr>
           <td>{{ e.title }}{% if e.is_host %} <span class="badge text-bg-primary">Host</span>{% endif %}</td>
           <td class="small">{{ e.start_time|dt }}</td>
           <td class="small">{{ e.venue }}, {{ e.district }}</td>
-          <td><span class="badge {% if e.status == 'confirmed' %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ e.status }}</span></td>
+          <td><span class="badge {% if e.status == 'confirmed' %}text-bg-success{% else %}text-bg-warning{% endif %}">{{ 'Confirmed' if e.status == 'confirmed' else 'On the waitlist' }}</span></td>
         </tr>
       {% else %}
-        <tr><td colspan="4" class="text-muted">You have no upcoming events.</td></tr>
+        <tr><td colspan="4" class="text-muted">You are not registered for an upcoming game night.</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
 
   <div class="col-lg-6">
-    <h2 class="h5">Past events</h2>
+    <h2 class="h5">My past game nights</h2>
     <table class="table table-sm align-middle">
-      <thead><tr><th>Event</th><th>Date</th><th>Attendance</th><th class="text-end">Plays</th></tr></thead>
+      <thead><tr><th>Game night</th><th>Date</th><th>Attendance</th><th class="text-end text-nowrap">My plays</th></tr></thead>
       <tbody>
       {% for e in past %}
         <tr>
           <td><a href="{{ url_for('plays.event_plays', event_id=e.event_id) }}">{{ e.title }}</a>{% if e.is_host %} <span class="badge text-bg-primary">Host</span>{% endif %}</td>
           <td class="small">{{ e.start_time|dt }}</td>
-          <td class="small">{{ (e.attendance or 'not marked')|replace('_', ' ') }}</td>
-          <td class="text-end">{{ e.my_sessions }} / {{ e.sessions }}</td>
+          <td class="small">{{ {'attended': 'Attended', 'no_show': 'No-show'}.get(e.attendance, 'Not marked yet') }}</td>
+          <td class="text-end">{{ e.my_sessions }} of {{ e.sessions }}</td>
         </tr>
       {% else %}
-        <tr><td colspan="4" class="text-muted">You have not been to an event yet.</td></tr>
+        <tr><td colspan="4" class="text-muted">You have not been to a game night yet.</td></tr>
       {% endfor %}
       </tbody>
     </table>
-    <p class="small text-muted">Plays: the ones you played in / all plays recorded at the event. The last 10 events are shown.</p>
+    <p class="small text-muted">My plays counts the plays you took part in, out of all plays recorded that night. The last ten game nights are shown.</p>
   </div>
 </div>
 
@@ -71,16 +71,16 @@
       </td>
     </tr>
   {% else %}
-    <tr><td colspan="6" class="text-muted">No recorded plays yet. Open a past event to record the games you played.</td></tr>
+    <tr><td colspan="6" class="text-muted">No plays recorded yet. Open one of your past game nights to record what you played.</td></tr>
   {% endfor %}
   </tbody>
 </table>
 
 <div class="row g-4">
   <div class="col-lg-7">
-    <h2 class="h5">Recent plays</h2>
+    <h2 class="h5">My latest plays</h2>
     <table class="table table-sm align-middle">
-      <thead><tr><th>Date</th><th>Game</th><th>Event</th><th class="text-end">Score</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Game</th><th>Game night</th><th class="text-end">Score</th><th></th></tr></thead>
       <tbody>
       {% for p in recent %}
         <tr>
@@ -91,7 +91,7 @@
           <td>{% if p.is_winner %}<span class="badge text-bg-success">Won</span>{% endif %}</td>
         </tr>
       {% else %}
-        <tr><td colspan="5" class="text-muted">No recorded plays yet.</td></tr>
+        <tr><td colspan="5" class="text-muted">No plays recorded yet.</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -102,7 +102,7 @@
     {% for r in reviews %}
       <li class="list-group-item px-0">
         <a href="{{ url_for('plays.game_statistics', game_id=r.game_id) }}#review">{{ r.name }}</a>
-        <span class="badge text-bg-secondary">{{ r.rating }} / 5</span>
+        <span class="badge text-bg-secondary">{{ r.rating }} out of 5</span>
         {% if r.comment %}<div class="small text-muted">{{ r.comment }}</div>{% endif %}
       </li>
     {% else %}

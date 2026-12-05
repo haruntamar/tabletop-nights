@@ -180,8 +180,8 @@ def _check_table_size(cur, game_id, n_players):
         raise PlayError("This game is not in the catalog.")
     _, name, min_players, max_players = game
     if not min_players <= n_players <= max_players:
-        raise PlayError(f"{name} is played by {min_players} to {max_players} players; "
-                        f"{n_players} were chosen.")
+        raise PlayError(f"{name} is for {min_players} to {max_players} players, and "
+                        f"{n_players} {'was' if n_players == 1 else 'were'} chosen.")
 
 
 def _insert_results(cur, session_id, event_id, players, winner_id):
@@ -193,7 +193,7 @@ def _insert_results(cur, session_id, event_id, players, winner_id):
         "scores": [score for _, score in players],
     })
     if cur.rowcount != len(players):
-        raise PlayError("Every player must be a participant of this event.")
+        raise PlayError("Every player must be a participant of this game night.")
 
 
 def record_play(event_id, user_id, game_id, started_at, duration, notes, players, winner_id):
@@ -211,8 +211,8 @@ def record_play(event_id, user_id, game_id, started_at, duration, notes, players
                 "started_at": started_at, "duration": duration, "notes": notes})
             row = cur.fetchone()
             if row is None:
-                raise PlayError("Plays can be recorded only by the host or a participant, "
-                                "after a scheduled event has started.")
+                raise PlayError("Only the host and the participants can record plays, "
+                                "and only once the game night has started.")
             session_id = row[0]
             _insert_results(cur, session_id, event_id, players, winner_id)
         db.commit()
@@ -233,7 +233,7 @@ def update_play(session_id, user_id, game_id, started_at, duration, notes, playe
                 "started_at": started_at, "duration": duration, "notes": notes})
             row = cur.fetchone()
             if row is None:
-                raise PlayError("Only the user who recorded this play or the host can change it.")
+                raise PlayError("Only the member who recorded this play or the host can change it.")
             cur.execute(DELETE_RESULTS_SQL, (session_id,))
             _insert_results(cur, session_id, row[0], players, winner_id)
         db.commit()

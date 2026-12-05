@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}{% if play %}Edit play{% else %}Record a play{% endif %} · TableTop Nights{% endblock %}
+{% block title %}{% if play %}Edit play{% else %}Record a play{% endif %} | TableTop Nights{% endblock %}
 {% block content %}
 <h1 class="h4">{% if play %}Edit play{% else %}Record a play{% endif %}</h1>
-<p class="text-muted">{{ event.title }} · {{ event.start_time|dt }} · {{ event.venue }}, {{ event.district }}</p>
+<p class="text-muted">{{ event.title }}, {{ event.start_time|dt }} at {{ event.venue }}, {{ event.district }}</p>
 
 <form method="post" class="row g-3" style="max-width: 52rem">
   <div class="col-md-6"><label class="form-label" for="game_id">Game</label>
     <select class="form-select" id="game_id" name="game_id" required>
       <option value="">Choose a game</option>
-      <optgroup label="Planned for this event">
+      <optgroup label="Brought to this game night">
       {% for g in games if g.planned %}
         <option value="{{ g.game_id }}" {% if g.game_id == values.game_id %}selected{% endif %}>{{ g.name }} ({{ g.min_players }}–{{ g.max_players }} players)</option>
       {% endfor %}
@@ -37,11 +37,11 @@
           <td><input class="form-check-input" type="radio" name="winner" value="{{ r.user_id }}" {% if r.is_winner %}checked{% endif %} aria-label="{{ r.display_name }} won"></td>
         </tr>
       {% else %}
-        <tr><td colspan="4" class="text-muted">This event has no participants.</td></tr>
+        <tr><td colspan="4" class="text-muted">This game night has no participants.</td></tr>
       {% endfor %}
       </tbody>
     </table>
-    <div class="form-text">Only participants of the event are listed. Scores are optional. If no winner is chosen, the highest score wins.</div>
+    <div class="form-text">The participants are the members whose registration is confirmed and who were not marked as no-shows. Scores are optional. If no winner is chosen, the highest score wins.</div>
   </div>
 
   <div class="col-12"><label class="form-label" for="notes">Notes</label>

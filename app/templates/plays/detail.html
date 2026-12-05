@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ play.game }} at {{ play.event_title }} · TableTop Nights{% endblock %}
+{% block title %}{{ play.game }} at {{ play.event_title }} | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-start">
   <div>
@@ -10,7 +10,7 @@
   <div class="d-flex gap-2">
     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('plays.edit_play', session_id=play.session_id) }}">Edit</a>
     <form method="post" action="{{ url_for('plays.delete_play', session_id=play.session_id) }}"
-          onsubmit="return confirm('Delete this play and its results?')">
+          onsubmit="return confirm('Delete this play and its scores?')">
       <button class="btn btn-sm btn-outline-danger">Delete</button>
     </form>
   </div>
@@ -20,11 +20,11 @@
 <dl class="row">
   <dt class="col-sm-3">Started</dt><dd class="col-sm-9">{{ play.started_at|dt }}</dd>
   <dt class="col-sm-3">Duration</dt><dd class="col-sm-9">{% if play.duration_minutes %}{{ play.duration_minutes }} minutes{% else %}–{% endif %}</dd>
-  <dt class="col-sm-3">Recorded by</dt><dd class="col-sm-9">{{ play.recorded_by_name or 'a deleted account' }}</dd>
+  <dt class="col-sm-3">Recorded by</dt><dd class="col-sm-9">{{ play.recorded_by_name or 'A deleted account' }}</dd>
   <dt class="col-sm-3">Notes</dt><dd class="col-sm-9">{{ play.notes or '–' }}</dd>
 </dl>
 
-<h2 class="h5">Results ({{ results|length }} players)</h2>
+<h2 class="h5">Players ({{ results|length }})</h2>
 <table class="table table-sm align-middle" style="max-width: 36rem">
   <thead><tr><th>Player</th><th class="text-end">Score</th><th></th></tr></thead>
   <tbody>

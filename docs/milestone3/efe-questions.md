@@ -36,7 +36,7 @@ with `rating` and `comment`.
 | An event | Its plays and their results are deleted | `CASCADE` on `play_sessions.event_id`, then on `play_results.session_id` |
 | A game | Refused while a play of it exists; its reviews would be deleted | `RESTRICT` on `play_sessions.game_id`; `CASCADE` on `game_reviews.game_id` |
 
-The play detail page shows "a deleted account" when `recorded_by` is `NULL`.
+The play detail page shows "A deleted account" when `recorded_by` is `NULL`.
 
 </details>
 
