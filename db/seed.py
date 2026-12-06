@@ -6,7 +6,8 @@ Usage (from the project root):
 
 Follows Section 7 of the Milestone 2 report:
   * categories and games come from the team-prepared CSV files in db/data/
-  * every other table is generated with Faker (tr_TR) and a fixed random seed
+  * every other table is generated with a fixed random seed, members with popular first names and
+    common surnames, texts and addresses with Faker (tr_TR)
   * tables are filled in dependency order with parameterized INSERT statements
 """
 
@@ -42,7 +43,29 @@ ISTANBUL_DISTRICTS = [
     "Bakırköy", "Fatih", "Kartal", "Pendik", "Ümraniye", "Esenyurt", "Başakşehir", "Beylikdüzü",
     "Kağıthane", "Eyüpsultan", "Zeytinburnu", "Avcılar",
 ]
-CAFE_NAMES = ["Zar Atölyesi", "Kutu Kafe", "Piyon Cafe", "Meeple House", "Masa Başı", "Oyun Durağı",
+# Members are named like the people of an Istanbul board game club today. The first names were among the
+# most given in Turkey to children born from the 1990s to the 2000s, and the surnames are among the most
+# frequent ones. Faker's tr_TR lists are long and full of rare and old names, which made the sample
+# community look invented. The first names of the team are left out, so that no sample member looks like
+# one of us.
+FIRST_NAMES = [
+    "Zeynep", "Elif", "Defne", "Ecrin", "Nehir", "Ela", "Duru", "Eylül", "Azra", "Asya", "Ada", "Beren",
+    "Selin", "Ece", "İrem", "Melis", "Dilara", "Sude", "Buse", "Ceren", "Damla", "Cansu", "Gizem", "Merve",
+    "Büşra", "Esra", "Özge", "Yağmur", "Pelin", "Nazlı", "Begüm", "Aslı", "İpek", "Simge", "Nisa", "Lara",
+    "Yusuf", "Eymen", "Ömer", "Mustafa", "Emir", "Kerem", "Ali", "Can", "Arda", "Burak", "Emre", "Mert",
+    "Baran", "Ege", "Kaan", "Berk", "Onur", "Deniz", "Cem", "Barış", "Doruk", "Alp", "Batuhan", "Furkan",
+    "Enes", "Eren", "Berat", "Yiğit", "Kuzey", "Aras", "Tuna", "Selim", "Kağan", "Umut", "Oğuz", "Alperen",
+]
+SURNAMES = [
+    "Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir", "Arslan",
+    "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek", "Polat", "Özcan", "Korkmaz",
+    "Çakır", "Yavuz", "Acar", "Şen", "Aktaş", "Güler", "Yalçın", "Güneş", "Bozkurt", "Bulut", "Keskin", "Ünal",
+    "Gül", "Özer", "Işık", "Kaplan", "Avcı", "Sarı", "Tekin", "Taş", "Köse", "Yüksel", "Ateş", "Aksoy",
+]
+# Full names of well-known people that the lists above could produce. A sample member never gets one.
+FAMOUS_NAMES = {"Cem Yılmaz", "Burak Yılmaz", "Emre Aydın", "Ali Koç", "Arda Güler", "Barış Yılmaz", "Deniz Çakır",
+                "Burak Özdemir", "Kaan Yıldırım", "Umut Kurt"}
+CAFE_NAMES =["Zar Atölyesi", "Kutu Kafe", "Piyon Cafe", "Meeple House", "Masa Başı", "Oyun Durağı",
               "Hamle Kafe", "Kart & Kahve", "Taş Cafe", "Strateji Evi"]
 CLUB_NAMES = ["Üniversite Oyun Kulübü", "Gençlik Merkezi Oyun Odası", "Kültür Merkezi Salon B",
               "Kütüphane Etkinlik Odası", "Bilim Kulübü Odası"]
@@ -142,9 +165,14 @@ def seed_users(cur):
     # One shared hash for generated accounts keeps seeding fast; their password is "password123".
     shared_hash = generate_password_hash("password123")
     used = {u[0] for u in DEMO_ACCOUNTS}
+    names = set()
     n_admins = 1  # demo admin already counts; 3 admins in total
     while len(users) < N_USERS:
-        first, last = fake.first_name(), fake.last_name()
+        # Names come from Faker's own random generator, so rnd and everything drawn from it stay the same.
+        first, last = fake.random_element(FIRST_NAMES), fake.random_element(SURNAMES)
+        if f"{first} {last}" in names or f"{first} {last}" in FAMOUS_NAMES:
+            continue                       # no two members with one name, and no famous names
+        names.add(f"{first} {last}")
         username = (ascii_slug(first) + "_" + ascii_slug(last))[:24] + str(rnd.randint(1, 99))
         if username in used:
             continue
@@ -201,7 +229,7 @@ def seed_venues(cur, users):
         vtype = rnd.choices(["home", "cafe", "club", "other"], weights=[4, 4, 2, 1])[0]
         district = rnd.choice(ISTANBUL_DISTRICTS)
         if vtype == "home":
-            name, capacity = f"{fake.last_name()} Ailesinin Evi", rnd.randint(4, 8)
+            name, capacity = f"{fake.random_element(SURNAMES)} Ailesinin Evi", rnd.randint(4, 8)
         elif vtype == "cafe":
             name, capacity = f"{rnd.choice(CAFE_NAMES)} {district}", rnd.randint(12, 40)
         elif vtype == "club":

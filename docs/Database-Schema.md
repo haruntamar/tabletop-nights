@@ -587,7 +587,7 @@ flowchart LR
 
 | Table | Rows | Share of the largest table | Source |
 |---|---:|---|---|
-| `users`, `user_profiles` | 100 | `█` | Faker (`tr_TR`) and the `admin` and `demo` test accounts |
+| `users`, `user_profiles` | 100 | `█` | popular Turkish first names and common surnames (lists in `db/seed.py`), and the `admin` and `demo` test accounts |
 | `categories` | 20 | `▏` | [`db/data/categories.csv`](../db/data/categories.csv) |
 | `games` | 519 | `██████` | [`db/data/games.csv`](../db/data/games.csv), real board games |
 | `game_categories` | 958 | `████████████` | from the CSV |
