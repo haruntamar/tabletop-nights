@@ -25,8 +25,9 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 ## Screenshots
 
 The pictures show the application with the sample data (`python db/seed.py`). They were taken on
-5 December 2026 with `python scripts/screenshots.py`, which renders each page as the logged-in user named
-in the table and photographs it with a headless browser. Running the script again replaces them.
+6 December 2026 by the Screenshots workflow with `python scripts/screenshots.py`, which renders each page as
+the logged-in member named in the table and photographs it with headless Chrome. Running the script again
+replaces them.
 
 | # | Page | What it shows | Requirement |
 |---|---|---|---|
@@ -131,26 +132,37 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 ## AI usage
 
-From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
+From [`docs/ai-usage/efe.md`](../ai-usage/efe.md), where the numbers are also split by day and explained in
+detail.
 
-| Week | Tool | Input tokens | Output tokens | Total |
+| Week | Tool and models | Input tokens | Output tokens | Total |
 |---|---|---:|---:|---:|
-| 30 Nov – 6 Dec 2026 | Claude Code | 246,048,343 | 626,986 | 246,675,329 |
+| 16 – 22 Nov 2026 | none recorded | – | – | – |
+| 23 – 29 Nov 2026 | none recorded | – | – | – |
+| 30 Nov – 6 Dec 2026 | Claude Code, Claude Fable 5.2 and Claude Opus 5.5 | 428,555,681 | 1,116,103 | 429,671,784 |
 
-Of the input tokens, 241,864,606 are cache reads: the same conversation is read again at every step, so
-the number measures the length of the session, not the amount of new text. The numbers are from the local
-session log up to 5 December 2026, 19:06 UTC, counted once per message. The session used Claude Fable 5.2
-until 5 December and Claude Opus 5.5 after that.
+| Model | Used (Istanbul time) | Messages | Total tokens | Share | Share of the output |
+|---|---|---:|---:|---:|---:|
+| Claude Fable 5.2 | 3 Dec 18:52 – 4 Dec 21:19 | 412 | 206,310,604 | 48.0 % | 52.7 % |
+| Claude Opus 5.5 | 5 Dec 21:39 – 6 Dec 09:39 | 390 | 223,361,180 | 52.0 % | 47.3 % |
 
-What the tool produced in my area: the plays blueprint with its queries module and templates, the change
-of the seed size, the tests of the plays area, this report section, and the project documentation
-(README, the pages in `docs/`, the figures). In shared and other members' areas, always through pull
-requests for their review: the SQL convention and its application to the other blueprints, the test
-scenario file with drafts for the other requirements, the citation file, and the layout of the repository.
+Of the input tokens, 422,864,065 are cache reads. The same conversation is read again at every step, so the
+number measures the length of the session, not the amount of new text. The output tokens, the text the models
+wrote, are the better measure of the work. The numbers are from the local session logs up to 6 December 2026,
+09:39 Istanbul time, each message counted once. The local logs hold no session for this project before
+3 December.
+
+What the tool produced in my area: the plays blueprint with its queries module and templates, the sample
+data (its size, game nights whose titles and hours fit them, members with popular names, the same data on
+every day), the tests of the plays area, this report section, and the project documentation (README, the
+pages in `docs/`, the glossary, the figures). In shared and other members' areas, always through pull
+requests: the SQL convention and its application to the other blueprints, the test scenario file with drafts
+for the other requirements, the citation file, the layout of the repository, the theme of the application
+with its home page, and the screenshot workflow.
 
 ### My own part in this work
 
-The tool wrote the code and the text; the direction, the order and the acceptance were mine:
+The tool wrote the code and the text. The direction, the order and the acceptance were mine.
 
 - I had the work plan read first and the eight issues of my area done in one pass, each pushed as a pull
   request that the team reviewed, instead of committing to `main`.
@@ -162,12 +174,19 @@ The tool wrote the code and the text; the direction, the order and the acceptanc
   FR-01 – FR-16) I chose to have drafts with marked placeholders prepared for them, so that their owners
   review and complete them instead of starting from nothing.
 - The screenshots of my pages are taken from the seeded database, not drawn or mocked.
+- I asked for a home page that shows the database at work instead of a plain landing page, and for the
+  README to show the running application in real screenshots, taken by a workflow from the seeded database.
+- After seeing those screenshots I asked for one name for each thing on every page, sentences without
+  ornamental punctuation, squircle corners instead of circular ones, and sample data that reads like a real
+  community (game nights whose titles fit their day and hour, members with popular names).
+- When a test failed on #74, I had its cause found and fixed in the seed.
+- I asked for this usage report per week, per day and per model, with an explanation of the numbers.
 
-Decisions inside the plays area that the tool proposed and I accepted by merging them:
+Decisions inside the plays area that the tool proposed and I accepted by merging them.
 
 | Decision | Why | Still to confirm |
 |---|---|---|
-| A participant is a user with a confirmed registration who is not marked as a no-show | Requiring `attended` would block recording until the attendance page exists | With Ahmet, when FR-16 is built (asked in issue #29) |
+| A participant is a member whose registration is confirmed and who is not marked as a no-show | Requiring `attended` would block recording until the attendance page exists | With Ahmet, when FR-16 is built (asked in issue #29) |
 | Any catalog game can be recorded; the games approved for the event are listed first | A group may play a game nobody offered beforehand | |
 | Without a chosen winner, the single highest score wins; a tie asks for a choice | Fewer clicks in the usual case, no silent guess in a tie | |
 | Only the recorder or the host can edit or delete a play, not an admin | As written in issue #31 | |
