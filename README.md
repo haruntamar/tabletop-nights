@@ -299,7 +299,7 @@ The full ER diagram with every column, the constraints, the delete rules and the
 the rules of registrations and the waitlist in [Registrations and waitlist](docs/Registrations-and-Waitlist.md),
 and the names the screens use for each table in the [Glossary](docs/Glossary.md).
 
-The sample data of `python db/seed.py`, about 8,700 rows in total.
+The sample data of `python db/seed.py`, 8,580 rows in total.
 
 | What | Rows | Table |
 |---|---:|---|
@@ -308,14 +308,14 @@ The sample data of `python db/seed.py`, about 8,700 rows in total.
 | Copies in the members' collections | 1,142 | `collection_items` |
 | Venues | 50 | `venues` |
 | Game nights | 200 | `events` |
-| Registrations | about 2,100 | `event_registrations` |
-| Games brought to game nights | about 650 | `event_games` |
-| Plays | about 550 | `play_sessions` |
-| Players of those plays, with their scores | about 1,900 | `play_results` |
-| Reviews | about 420 | `game_reviews` |
+| Registrations | 1,965 | `event_registrations` |
+| Games brought to game nights | 626 | `event_games` |
+| Plays | 539 | `play_sessions` |
+| Players of those plays, with their scores | 1,945 | `play_results` |
+| Reviews | 416 | `game_reviews` |
 
-The counts marked *about* move a little with the day the seed runs, because only game nights that are
-already over have plays.
+The seed draws from a fixed random seed, so these counts are the same on every day it runs. Only the
+dates move with the day, so that there are always game nights to come and plays of the last months.
 
 ## Repository layout
 

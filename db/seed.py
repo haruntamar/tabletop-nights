@@ -221,6 +221,16 @@ def seed_venues(cur, users):
     return venues
 
 
+def pick(options):
+    """One of the options, with exactly one draw from rnd however many options there are.
+
+    rnd.choice uses more or fewer random bits depending on the length of the list. Where the list depends
+    on the date (a weekday or a weekend day), everything generated after it would change from one day to
+    the next, and with it the number of plays. One rnd.random() keeps the sample data the same on every
+    day the seed runs."""
+    return options[int(rnd.random() * len(options))]
+
+
 def event_title(start, hours, level, district):
     """A title that fits the game night: its day, its hour, its length and its level.
 
@@ -243,7 +253,7 @@ def event_title(start, hours, level, district):
         titles.append("Yeni Başlayanlar için Oyun Gecesi" if evening else "Yeni Başlayanlar için Oyun Buluşması")
     elif level == "experienced":
         titles.append("Deneyimli Oyuncular Buluşması")
-    return rnd.choice(titles)
+    return pick(titles)
 
 
 def seed_events(cur, users, venues):
@@ -261,7 +271,7 @@ def seed_events(cur, users, venues):
         # Hours are UTC, and Istanbul is UTC+3. Game nights start at 18:00 or 19:00 local time on
         # weekdays, and at 13:00, 15:00 or 18:00 at the weekend.
         local_hours = [18, 19] if start.weekday() < 5 else [13, 15, 18]
-        start = start.replace(hour=rnd.choice(local_hours) - 3)
+        start = start.replace(hour=pick(local_hours) - 3)
         end = start + timedelta(hours=rnd.choice([3, 4, 5, 6]))
         max_players = rnd.randint(2, min(30, venue["capacity"]))
         if max_players < 4 and venue["capacity"] >= 4:
@@ -390,7 +400,8 @@ def seed_plays(cur, events, games, attended, planned):
             continue
         t = ev["start"] + timedelta(minutes=rnd.randint(5, 30))
         # 5 to 8 games per night, but no game starts after the night has ended. Together with the
-        # table-size rule this gives at least 500 sessions and about 1,900 results (NFR-10, M2 section 7).
+        # table-size rule this gives 539 sessions and 1,945 results on every day the seed runs (NFR-10 and
+        # M2 section 7 ask for at least 500 sessions and about 2,000 results, tests/test_plays.py checks it).
         for _ in range(rnd.randint(5, 8)):
             g = rnd.choice(candidates)
             # People prefer a full table: take the larger of two draws within the game's player range.

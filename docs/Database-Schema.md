@@ -590,15 +590,15 @@ flowchart LR
 | `users`, `user_profiles` | 100 | `█` | Faker (`tr_TR`) and the `admin` and `demo` test accounts |
 | `categories` | 20 | `▏` | [`db/data/categories.csv`](../db/data/categories.csv) |
 | `games` | 519 | `██████` | [`db/data/games.csv`](../db/data/games.csv), real board games |
-| `game_categories` | ~960 | `███████████` | from the CSV |
-| `collection_items` | ~1,150 | `█████████████` | generated |
+| `game_categories` | 958 | `████████████` | from the CSV |
+| `collection_items` | 1,142 | `██████████████` | generated |
 | `venues` | 50 | `▌` | generated, in Istanbul districts |
 | `events` | 200 | `██` | generated, about 65 % past and 35 % upcoming, with titles that fit their day, hour, length and level |
-| `event_registrations` | ~2,100 | `████████████████████████` | generated |
-| `event_games` | ~650 | `████████` | generated |
-| `play_sessions` | ~550 | `██████` | generated, none starting after its game night ended |
-| `play_results` | ~1,900 | `██████████████████████` | generated |
-| `game_reviews` | ~420 | `█████` | generated |
+| `event_registrations` | 1,965 | `████████████████████████` | generated |
+| `event_games` | 626 | `████████` | generated |
+| `play_sessions` | 539 | `███████` | generated, none starting after its game night ended |
+| `play_results` | 1,945 | `████████████████████████` | generated |
+| `game_reviews` | 416 | `█████` | generated |
 
 > [!NOTE]
 > The generated data obeys the application's rules, and this was checked with SQL: no event is over its
