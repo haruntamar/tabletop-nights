@@ -122,6 +122,23 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 > [!NOTE]
 > Everything that changes data is a `POST`. A `GET` never writes, so reloading or sharing a link is safe.
 
+## Registrations and event games: `registrations`
+
+![Ahmet](https://img.shields.io/badge/Registrations_and_event_games-Ahmet-9C36B5?style=flat-square)
+
+| Method | URL | Access | What it does | Requirement |
+|---|---|:---:|---|---|
+| ![GET][get] | `/events/<event_id>/participants` | 🌐 | Seats taken and free, the confirmed participants, the waitlist with positions (Q-06) and the games offered for the game night. The host also sees the past attendance of every participant (Q-07) and the buttons to remove and to mark attendance | FR-13 – FR-16 · Q-06, Q-07 |
+| ![POST][post] | `/events/<event_id>/register` | 🔑 | Register. Confirmed while a seat is free, otherwise waitlisted. One transaction with a row lock on the event | FR-14 |
+| ![POST][post] | `/events/<event_id>/cancel` | 🔑 | Cancel my registration; the first waitlisted member is confirmed in the same transaction. Not for the host | FR-15 |
+| ![POST][post] | `/events/<event_id>/participants/<user_id>/remove` | 🎲 | The host deletes a registration before the game night; a freed seat goes to the first in the queue | FR-16 |
+| ![POST][post] | `/events/<event_id>/participants/<user_id>/attendance` | 🎲 | The host marks a confirmed participant as attended or no-show, after the game night has started | FR-16 |
+| ![POST][post] | `/events/<event_id>/games/offer` | 🔑 | Offer one of my copies. The host's copies are approved at once, an attendee's copy is pending | FR-13 |
+| ![POST][post] | `/events/<event_id>/games/<item_id>/approve` | 🎲 | The host approves an offered copy | FR-13 |
+| ![POST][post] | `/events/<event_id>/games/<item_id>/reject` | 🎲 | The host rejects an offered copy | FR-13 |
+| ![POST][post] | `/events/<event_id>/games/<item_id>/delete` | 🎲 | The host or the owner takes an offer back | FR-13 |
+
+
 ## What a refused request looks like
 
 | Situation | Answer |
@@ -151,7 +168,7 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 | `auth` | Register, log in, log out, profile view and edit, change password, delete account | FR-01 – FR-03 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #9 – #12 |
 | `admin` | User list, suspend and role change, monthly report | FR-04 · Q-01, Q-02 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #13, #14 |
 | `events` | Venue list, create, edit and delete; create, edit and cancel an event; upcoming events with filters; venue popularity | FR-09 – FR-12 · Q-04, Q-05 | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | #22 – #26 |
-| `registrations` | Register and cancel with waitlist promotion; waitlist positions; participant list with reliability; attendance; offering and approving games | FR-13 – FR-16 · Q-06, Q-07 | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | #27 – #30 |
+
 
 This page is updated in the same pull request that adds a route.
 

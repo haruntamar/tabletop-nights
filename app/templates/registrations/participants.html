@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}: seats and games · TableTop Nights{% endblock %}
+
+{% block content %}
+{% set free_seats = [event.max_players - event.confirmed, 0]|max %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">{{ event.title }}</h1>
+    <p class="text-secondary mb-0">
+      {{ event.start_time|schedule(event.end_time) }}, {{ event.venue|place(event.district) }}.
+      Host: {{ event.host_name or "unknown" }}.
+    </p>
+  </div>
+  <div class="text-md-end">
+    <div class="fs-4">{{ event.confirmed }} of {{ event.max_players }} seats taken</div>
+    <div class="text-secondary">{{ free_seats }} free, {{ event.waitlisted }} on the waitlist</div>
+  </div>
+</div>
+
+{# ---- Register / cancel (FR-14, FR-15) ---- #}
+<section class="mb-4">
+  {% if event.status == 'cancelled' %}
+    <div class="alert alert-secondary mb-0">This game night is cancelled.</div>
+  {% elif event.has_started %}
+    <p class="text-secondary mb-0">This game night has started, so registration is closed.</p>
+  {% elif not current_user %}
+    <a class="btn btn-primary" href="{{ url_for('dev.login_as') }}">Log in to register</a>
+  {% elif my_reg and my_reg.status in ('confirmed', 'waitlisted') %}
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      {% if my_reg.status == 'confirmed' %}
+        <span class="badge text-bg-success">Confirmed</span>
+        <span>You have a seat.</span>
+      {% else %}
+        <span class="badge text-bg-warning">On the waitlist</span>
+        {% for w in waitlist if w.user_id == current_user.user_id %}
+          <span>You are number {{ w.waitlist_position }} in the queue.</span>
+        {% endfor %}
+      {% endif %}
+      {% if not is_host %}
+        <form method="post" action="{{ url_for('registrations.cancel', event_id=event.event_id) }}"
+              onsubmit="return confirm('Cancel your registration?')">
+          <button class="btn btn-outline-danger btn-sm" type="submit">Cancel registration</button>
+        </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <form method="post" action="{{ url_for('registrations.register', event_id=event.event_id) }}">
+      <button class="btn btn-primary" type="submit">
+        {% if free_seats > 0 %}Register{% else %}Join the waitlist{% endif %}
+      </button>
+    </form>
+  {% endif %}
+</section>
+
+{# ---- Participants ---- #}
+<section class="mb-5">
+  <h2 class="h5">Participants ({{ confirmed|length }})</h2>
+  {% if confirmed %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>Name</th>
+          {% if is_host %}
+            <th class="text-end">Attended before</th>
+            <th class="text-end">No-shows before</th>
+            <th class="text-end">No-show rate</th>
+          {% endif %}
+          <th>Attendance</th>
+          {% if is_host %}<th></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+      {% for p in confirmed %}
+        <tr>
+          <td>{{ p.display_name }}{% if p.user_id == event.host_id %} <span class="badge text-bg-secondary">Host</span>{% endif %}</td>
+          {% if is_host %}
+            <td class="text-end">{{ p.attended_before }}</td>
+            <td class="text-end">{{ p.no_shows_before }}</td>
+            <td class="text-end">{% if p.no_show_rate_pct is none %}–{% else %}{{ p.no_show_rate_pct }} %{% endif %}</td>
+          {% endif %}
+          <td>
+            {% if p.attendance == 'attended' %}Attended
+            {% elif p.attendance == 'no_show' %}No-show
+            {% else %}<span class="text-secondary">Not marked</span>{% endif %}
+          </td>
+          {% if is_host %}
+          <td class="text-end">
+            {% if event.status == 'scheduled' and event.has_started %}
+              <form method="post" class="d-inline-flex gap-1"
+                    action="{{ url_for('registrations.attendance', event_id=event.event_id, user_id=p.user_id) }}">
+                <select name="attendance" class="form-select form-select-sm" aria-label="Attendance of {{ p.display_name }}">
+                  <option value="attended" {{ 'selected' if p.attendance == 'attended' }}>Attended</option>
+                  <option value="no_show" {{ 'selected' if p.attendance == 'no_show' }}>No-show</option>
+                </select>
+                <button class="btn btn-sm btn-outline-primary" type="submit">Save attendance</button>
+              </form>
+            {% elif open_for_changes and p.user_id != event.host_id %}
+              <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ p.display_name }} from this game night?')"
+                    action="{{ url_for('registrations.remove_participant', event_id=event.event_id, user_id=p.user_id) }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+              </form>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary">Nobody is confirmed yet.</p>
+  {% endif %}
+  {% if is_host %}
+    <p class="text-secondary small">Attendance history counts the other game nights each participant registered for.
+      An empty rate means no attendance has been marked for them yet.</p>
+  {% endif %}
+</section>
+
+{# ---- Waitlist (Q-06) ---- #}
+<section class="mb-5">
+  <h2 class="h5">Waitlist ({{ waitlist|length }})</h2>
+  {% if waitlist %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Position</th><th>Name</th><th>Registered</th>{% if is_host %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for w in waitlist %}
+        <tr>
+          <td>{{ w.waitlist_position }}</td>
+          <td>{{ w.display_name }}</td>
+          <td>{{ w.registered_at|dt_short }}</td>
+          {% if is_host %}
+          <td class="text-end">
+            {% if open_for_changes %}
+              <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ w.display_name }} from the waitlist?')"
+                    action="{{ url_for('registrations.remove_participant', event_id=event.event_id, user_id=w.user_id) }}">
+                <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+              </form>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary">Nobody is waiting.</p>
+  {% endif %}
+</section>
+
+{# ---- Games for the night (FR-13) ---- #}
+<section class="mb-5">
+  <h2 class="h5">Games for this night ({{ games|length }})</h2>
+  {% if games %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Game</th><th>Brought by</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for g in games %}
+        <tr>
+          <td>{{ g.game }}</td>
+          <td>{{ g.owner_name }}</td>
+          <td>
+            {% if g.status == 'approved' %}<span class="badge text-bg-success">Approved</span>
+            {% elif g.status == 'pending' %}<span class="badge text-bg-warning">Waiting for the host</span>
+            {% else %}<span class="badge text-bg-secondary">Rejected</span>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if open_for_changes and current_user %}
+              {% if is_host and g.status != 'approved' %}
+                <form method="post" class="d-inline"
+                      action="{{ url_for('registrations.approve_game', event_id=event.event_id, item_id=g.item_id) }}">
+                  <button class="btn btn-sm btn-outline-success" type="submit">Approve</button>
+                </form>
+              {% endif %}
+              {% if is_host and g.status != 'rejected' %}
+                <form method="post" class="d-inline"
+                      action="{{ url_for('registrations.reject_game', event_id=event.event_id, item_id=g.item_id) }}">
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Reject</button>
+                </form>
+              {% endif %}
+              {% if is_host or g.owner_id == current_user.user_id %}
+                <form method="post" class="d-inline" onsubmit="return confirm('Take {{ g.game }} off the list?')"
+                      action="{{ url_for('registrations.remove_game', event_id=event.event_id, item_id=g.item_id) }}">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary">No game has been offered yet.</p>
+  {% endif %}
+
+  {% if can_offer %}
+    <form method="post" class="d-flex flex-wrap gap-2 mt-3"
+          action="{{ url_for('registrations.offer_game', event_id=event.event_id) }}">
+      <select name="item_id" class="form-select w-auto" aria-label="Game to offer" required>
+        {% for c in copies %}<option value="{{ c.item_id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Offer this game</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
