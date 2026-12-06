@@ -25,8 +25,9 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 ## Screenshots
 
 The pictures show the application with the sample data (`python db/seed.py`). They were taken on
-5 December 2026 with `python scripts/screenshots.py`, which renders each page as the logged-in user named
-in the table and photographs it with a headless browser. Running the script again replaces them.
+6 December 2026 by the Screenshots workflow with `python scripts/screenshots.py`, which renders each page as
+the logged-in member named in the table and photographs it with headless Chrome. Running the script again
+replaces them.
 
 | # | Page | What it shows | Requirement |
 |---|---|---|---|
@@ -133,20 +134,27 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 From [`docs/ai-usage/efe.md`](../ai-usage/efe.md).
 
-| Week | Tool | Input tokens | Output tokens | Total |
-|---|---|---:|---:|---:|
-| 30 Nov – 6 Dec 2026 | Claude Code | 246,048,343 | 626,986 | 246,675,329 |
+The week of 30 November – 6 December 2026, with Claude Code and two models.
 
-Of the input tokens, 241,864,606 are cache reads: the same conversation is read again at every step, so
-the number measures the length of the session, not the amount of new text. The numbers are from the local
-session log up to 5 December 2026, 19:06 UTC, counted once per message. The session used Claude Fable 5.2
-until 5 December and Claude Opus 5.5 after that.
+| Model | Used (UTC) | Input tokens | Output tokens | Total | Share |
+|---|---|---:|---:|---:|---:|
+| Claude Fable 5.2 | 3 Dec 15:52 – 4 Dec 18:19 | 205,722,315 | 588,289 | 206,310,604 | 49.8 % |
+| Claude Opus 5.5 | 5 Dec 18:39 – 6 Dec 06:30 | 207,306,704 | 491,034 | 207,797,738 | 50.2 % |
+| The week | | 413,029,019 | 1,079,323 | 414,108,342 | 100 % |
 
-What the tool produced in my area: the plays blueprint with its queries module and templates, the change
-of the seed size, the tests of the plays area, this report section, and the project documentation
-(README, the pages in `docs/`, the figures). In shared and other members' areas, always through pull
-requests for their review: the SQL convention and its application to the other blueprints, the test
-scenario file with drafts for the other requirements, the citation file, and the layout of the repository.
+Of the input tokens, 407,393,762 are cache reads. The same conversation is read again at every step, so
+the number measures the length of the session, not the amount of new text. Counted by output tokens alone,
+the text the models wrote, Claude Fable 5.2 has 54.5 % and Claude Opus 5.5 has 45.5 %. The numbers are from
+the local session logs up to 6 December 2026, 06:30 UTC, each message counted once, and include a short
+first session on 3 December that only opened the repository.
+
+What the tool produced in my area: the plays blueprint with its queries module and templates, the sample
+data (its size, game nights whose titles and hours fit them, members with popular names, the same data on
+every day), the tests of the plays area, this report section, and the project documentation (README, the
+pages in `docs/`, the glossary, the figures). In shared and other members' areas, always through pull
+requests: the SQL convention and its application to the other blueprints, the test scenario file with drafts
+for the other requirements, the citation file, the layout of the repository, the theme of the application
+with its home page, and the screenshot workflow.
 
 ### My own part in this work
 
