@@ -29,13 +29,15 @@ def create_app():
     from .catalog import bp as catalog_bp
     from .collection import bp as collection_bp
     from .plays import bp as plays_bp
+    from .registrations import bp as registrations_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(dev_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(collection_bp)
     app.register_blueprint(plays_bp)
-
+    app.register_blueprint(registrations_bp)
+    
     # One way to write dates everywhere (docs/Glossary.md). Day without a leading zero, month as a word,
     # 24-hour time. Written without %-d, which Windows does not know.
     @app.template_filter("dt")
