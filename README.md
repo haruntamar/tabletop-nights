@@ -33,6 +33,11 @@ simultaneous registrations correct, and nine complex queries answer the question
 
 ## See it
 
+Twenty screenshots of the running application with the sample data. The home page comes first, then the pages
+of two areas, plays and reviews, and the catalog with the collections.
+
+### The home page
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-home-dark.png">
   <img src="docs/assets/app-home-light.png" width="100%"
@@ -65,6 +70,97 @@ simultaneous registrations correct, and nine complex queries answer the question
 <sub>Screenshots of the running application with the sample data, taken by <code>python scripts/screenshots.py</code>.
 Every dot, tile and square is a row from the database, and every section has a <b>Show the SQL</b> button
 for the statement behind it.</sub>
+
+### Plays and reviews
+
+Seven pages of FR-17 – FR-20, as the most active member, the host of a game night, a member who has played a
+game without reviewing it, and an admin see them. The Screenshots workflow took them from the seeded database
+on 6 December.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/01-dashboard.png" width="100%"
+        alt="The dashboard of the most active member, with plays, wins, win rate and different games, the upcoming and past game nights, and the plays and wins per game."></td>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/05-most-played.png" width="100%"
+        alt="The most played games ranked by plays, with the average number of players, the members with most wins and the last play of each game."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>My dashboard.</b> Plays, wins and win rate, my game nights, and my plays per game (Q-09).</td>
+    <td align="center"><b>Most played games, the full list.</b> Ranked by plays, with the members who win them most (Q-08).</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/02-event-plays.png" width="100%"
+        alt="The eight plays of one game night, with start time, game, players, minutes and winner, and the Record a play button for its host."></td>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/04-play-detail.png" width="100%"
+        alt="One play of Sushi Go! with the score of each of its five players, the Winner badge, and Edit and Delete."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>The plays of a game night.</b> What was played, by how many, and who won. The host records a play here.</td>
+    <td align="center"><b>One play.</b> Every player's score and the winner, with Edit and Delete for the host and the recorder.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/03-record-play-validation.png" width="100%"
+        alt="The form to record a play after a tie without a chosen winner. The message Choose the winner stands above the form, and the scores that were typed are kept."></td>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/06-game-statistics-review-form.png" width="100%"
+        alt="The plays and reviews of Exploding Kittens for a member who has played it, with its statistics, its latest plays and the review form."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Recording a play.</b> After a tie the form asks who won, keeps what was typed and saves nothing.</td>
+    <td align="center"><b>A game's plays and reviews.</b> Statistics, the latest plays, and the review form for a member who has played it.</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/milestone3/screenshots/07-game-statistics-admin.png" width="60%"
+        alt="The same page for an admin, with Remove next to every review."></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>The same page for an admin.</b> Remove next to every review.</td>
+  </tr>
+</table>
+
+### The catalog and the collections
+
+Seven pages of FR-05 – FR-08, taken by Osman on 5 December. They show the pages before the wording pass of
+6 December (#74), so some labels and the sample names differ from the application today.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/osman-01-catalog-search.png" width="100%"
+        alt="The game catalog searched for 4 players, at most 60 minutes and the Family category, with year, players, minutes, age, owners and rating of each game."></td>
+    <td width="50%" valign="top" align="center"><img src="docs/milestone3/screenshots/osman-07-catalog-360px.png" width="240"
+        alt="The game catalog on a phone, 360 pixels wide, with the search fields stacked above the list."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Searching the catalog.</b> For 4 players, at most 60 minutes, in Family (Q-03).</td>
+    <td align="center"><b>On a phone.</b> The catalog at 360 px width (NFR-04).</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/osman-02-game-guest.png" width="100%"
+        alt="The catalog page of Catan for a guest, with its details, its play statistics and the number of owners but no list of them."></td>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/osman-03-game-admin.png" width="100%"
+        alt="The catalog page of Catan for an admin, with Edit and Delete, and its fifteen owners with their district and the condition of their copy."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>A game for a guest.</b> How many members own it, but not who.</td>
+    <td align="center"><b>The same game for an admin.</b> Edit, Delete, and every owner with district and condition.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/osman-04-game-form-errors.png" width="100%"
+        alt="The form to add a game, with the message Max players cannot be less than min players under the Max players field."></td>
+    <td width="50%" valign="top"><img src="docs/milestone3/screenshots/osman-05-categories-duplicate.png" width="100%"
+        alt="The categories page for an admin, refusing a new category named Strategy because it exists already."></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Adding a game.</b> The error stands under the field that caused it (NFR-04).</td>
+    <td align="center"><b>Categories.</b> A name that exists already is refused (UNIQUE).</td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/milestone3/screenshots/osman-06-my-collection.png" width="60%"
+        alt="The collection of the demo member, seventeen copies with their condition, a note and the date they were added."></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>My collection.</b> The copies a member owns, with condition and note.</td>
+  </tr>
+</table>
 
 ## Run it
 
