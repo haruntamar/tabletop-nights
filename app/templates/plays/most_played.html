@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Most played games · TableTop Nights{% endblock %}
+{% block title %}Most played games | TableTop Nights{% endblock %}
 {% block content %}
 <h1 class="h4">Most played games</h1>
-<p class="small text-muted">{{ total }} games have been played · page {{ page }} / {{ pages }}</p>
+<p class="small text-muted">{{ total }} games have been played so far. Page {{ page }} of {{ pages }}.</p>
 
 <table class="table table-sm table-hover align-middle">
-  <thead><tr><th class="text-end">#</th><th>Game</th><th class="text-end">Times played</th><th class="text-end">Average players</th><th>Top winners (wins)</th><th>Last played</th></tr></thead>
+  <thead><tr><th class="text-end">Rank</th><th>Game</th><th class="text-end">Plays</th><th class="text-end">Average players</th><th>Most wins</th><th>Last played</th></tr></thead>
   <tbody>
   {% for g in games %}
     <tr>
       <td class="text-end text-muted">{{ first_rank + loop.index0 }}</td>
       <td><a href="{{ url_for('plays.game_statistics', game_id=g.game_id) }}">{{ g.name }}</a></td>
       <td class="text-end">{{ g.times_played }}</td>
-      <td class="text-end">{{ g.avg_players }}</td>
+      <td class="text-end">{{ '%.1f'|format(g.avg_players) }}</td>
       <td class="small">{{ g.top_winners or '–' }}</td>
       <td class="small">{{ g.last_played|dt }}</td>
     </tr>

@@ -66,7 +66,7 @@ def edit_item(item_id):
             except psycopg2.Error as e:
                 errors = {"condition": f"Could not update: {e.diag.message_primary}"}
             else:
-                flash("Collection item updated.", "success")
+                flash("Your copy was updated.", "success")
                 return redirect(url_for("collection.my_collection"))
         item = dict(item, **values)
     return render_template("collection/edit.html", item=item, conditions=CONDITIONS,
@@ -77,5 +77,6 @@ def edit_item(item_id):
 @login_required
 def delete_item(item_id):
     deleted = queries.delete_item(item_id, session["user_id"])
-    flash("Removed from your collection." if deleted else "Item not found.", "success" if deleted else "warning")
+    flash("Removed from your collection." if deleted else "This copy is not in your collection.",
+          "success" if deleted else "warning")
     return redirect(url_for("collection.my_collection"))

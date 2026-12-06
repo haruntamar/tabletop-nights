@@ -1,8 +1,8 @@
 <div align="center">
 
-<a href="#-see-it">
+<a href="#see-it">
   <img src="docs/assets/hero.svg" width="100%"
-       alt="TableTop Nights. Fill the table. Remember who won. A board game community on PostgreSQL 16 with 13 tables and 9 complex queries in hand-written SQL. Four steps: own games, host a night, fill the table, record who won.">
+       alt="TableTop Nights, board game nights in Istanbul. Members bring their games, hosts open a table, and every play is recorded with its winner.">
 </a>
 
 [![CI](https://github.com/haruntamar/tabletop-nights/actions/workflows/ci.yml/badge.svg)](https://github.com/haruntamar/tabletop-nights/actions/workflows/ci.yml)
@@ -13,163 +13,88 @@
 [![Last commit](https://img.shields.io/github/last-commit/haruntamar/tabletop-nights?color=7c9bff)](https://github.com/haruntamar/tabletop-nights/commits/main)
 [![Pull requests](https://img.shields.io/github/issues-pr-closed/haruntamar/tabletop-nights?label=pull%20requests&color=c77dff)](https://github.com/haruntamar/tabletop-nights/pulls?q=is%3Apr+is%3Aclosed)
 
-**[See it](#-see-it)** ·
-**[Run it](#-run-it-in-a-minute)** ·
-[What is worth a look](#-what-is-worth-a-look) ·
-[Features](#-features) ·
-[Architecture](#-architecture) ·
-[Data model](#-data-model) ·
-[Team](#-team) ·
-[Documentation](#-documentation)
+**[See it](#see-it)**&emsp;**[Run it](#run-it)**&emsp;[What is worth a look](#what-is-worth-a-look)&emsp;[Features](#features)&emsp;[Architecture](#architecture)&emsp;[Data model](#data-model)&emsp;[Team](#team)&emsp;[Documentation](#documentation)
 
 </div>
 
-TableTop Nights is where a board game community keeps its games, its game nights and its scores. Users
-list the games they own, hosts open a game night with a player limit, participants register and wait in a
-queue when the table is full, and afterwards the group records what was played and who won.
+TableTop Nights is where a board game community keeps its games, its game nights and its scores. Members
+list the games they own, hosts open a game night with a number of seats, members register for a seat and
+wait on the waitlist when the table is full, and afterwards the participants record what was played and
+who won.
 
-It is the term project of team ASLANLAR for BBF 302E Database Systems, so the database does the work:
-13 normalized tables, constraints and a trigger that enforce the rules, transactions with row locking, and
-nine complex queries.
+It is the term project of team ASLANLAR for BBF 302E Database Systems, so the database does the work.
+Thirteen normalized tables, constraints and a trigger enforce the rules, transactions with row locks keep
+simultaneous registrations correct, and nine complex queries answer the questions the pages ask.
 
 > [!IMPORTANT]
 > Every statement in this repository is **hand-written, parameterized SQL** run through psycopg2. There is
 > no ORM and no query builder. CI loads the schema and the sample data into a fresh PostgreSQL 16 and runs
 > every SQL file and every test on each pull request.
 
-## 👀 See it
+## See it
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/app-home-dark.png">
   <img src="docs/assets/app-home-light.png" width="100%"
-       alt="The home page of the application: the headline Fill the table, remember who won, a die that draws a game for the number of players, and the community in numbers.">
+       alt="The home page of the application, with the heading Board game nights in Istanbul, What to play tonight with a die that shows the chosen number of players and a suggested game, and one number for each area of the project.">
 </picture>
 
 <table>
   <tr>
     <td width="50%"><img src="docs/assets/app-nights.png" width="100%"
-        alt="The next game nights as round tables with one dot per seat: filled dots are confirmed registrations, with the free seats and the waitlist beside each table."></td>
+        alt="Upcoming game nights as round tables with one dot per seat. Filled dots are confirmed registrations, and each table shows its free seats and its waitlist."></td>
     <td width="50%"><img src="docs/assets/app-board.png" width="100%"
-        alt="The nineteen most played games laid out as a board of hexagons, coloured from cool to warm by how often they were played."></td>
+        alt="The nineteen most played games as a board of hexagons, coloured from cool to warm by the number of plays."></td>
   </tr>
   <tr>
-    <td align="center"><b>Who has a seat, who is waiting.</b> One dot is one seat; free seats are computed, never stored.</td>
-    <td align="center"><b>The board.</b> The most played games, from Q-08 with four CTEs and <code>RANK()</code>.</td>
+    <td align="center"><b>Upcoming game nights.</b> Each dot is a seat. Free seats are computed, never stored.</td>
+    <td align="center"><b>Most played games.</b> Q-08, with four CTEs and <code>RANK()</code>.</td>
   </tr>
   <tr>
     <td><img src="docs/assets/app-season.png" width="100%"
-        alt="A calendar of the plays of the last 26 weeks, one square per day, brighter for more plays."></td>
+        alt="A calendar of the plays of the last 26 weeks, one square a day, brighter for more plays."></td>
     <td><img src="docs/assets/app-results.png" width="100%"
-        alt="The latest results with their winners, and the five players with the most wins."></td>
+        alt="The latest plays with their winners, and the eight members with the most wins."></td>
   </tr>
   <tr>
-    <td align="center"><b>A season of play.</b> One square is one day of the last 26 weeks.</td>
-    <td align="center"><b>Fresh from the table.</b> The latest results and the players with the most wins.</td>
+    <td align="center"><b>Plays in the last 26 weeks.</b> One square is one day.</td>
+    <td align="center"><b>Latest plays and most wins.</b> Each game links to the play and its scores.</td>
   </tr>
 </table>
 
-<sub>Screenshots of the running application with the sample data (<code>python scripts/screenshots.py</code>).
-Every dot, tile and square is a row from the database, and each section has a <b>See the SQL</b> button
-that shows the statement that drew it.</sub>
+<sub>Screenshots of the running application with the sample data, taken by <code>python scripts/screenshots.py</code>.
+Every dot, tile and square is a row from the database, and every section has a <b>Show the SQL</b> button
+for the statement behind it.</sub>
 
-## ⚡ Run it in a minute
+## Run it
 
-With Python 3.11+ and Docker running:
+You need Python 3.11 or newer and a running Docker.
 
 ```bash
 git clone https://github.com/haruntamar/tabletop-nights.git && cd tabletop-nights
 pip install -r app/requirements.txt
-./scripts/dev.sh start        # Windows: scripts\dev start
+./scripts/dev.sh start        # on Windows scripts\dev start
 ```
 
-That starts PostgreSQL 16, creates the 13 tables, loads over 8,000 rows of consistent sample data and
-opens the application on <http://127.0.0.1:5000>. Log in as `demo` (a player) or `admin`.
-The step-by-step version is under [Quick start](#-quick-start).
+That starts PostgreSQL 16, creates the 13 tables, loads over 8,000 rows of sample data and serves the
+application at <http://127.0.0.1:5000>. Log in as `demo`, an ordinary member, or as `admin`.
 
-## 🔍 What is worth a look
+### Step by step
 
-| | What | Where |
-|---|---|---|
-| 🎲 | **A home page drawn from live data.** Seat maps, a board of the most played games, a calendar of plays, and a die that asks the catalog for a game. Every section shows its own SQL, and the page says how many statements it ran and how long they took | `app/main/` |
-| 🔒 | **An event can never be overbooked.** Two people asking for the last seat at the same moment: one row lock decides, and the other joins the waitlist | [Registrations and waitlist](docs/Registrations-and-Waitlist.md) |
-| 🧱 | **The rules live in the database.** CHECK and UNIQUE constraints, delete rules that keep shared history, and a trigger for the one rule that spans two tables | [Database schema](docs/Database-Schema.md) |
-| 🧮 | **Nine complex queries, explained.** CTEs, window functions, a self-join, each with what it answers and why it is written that way | [SQL queries](docs/SQL-Queries.md) |
-| 🧪 | **Everything is tested on a real PostgreSQL.** The seed, every SQL file, the pages, and even the SQL inside the test scenarios run in CI | [`tests/`](tests) |
-| 🤝 | **Built like a team project.** One owner per area, issues for every task, reviewed pull requests, and AI usage reported instead of hidden | [Team and workflow](docs/Team-and-Workflow.md) |
+You need Python 3.11 or newer and Docker Desktop, or a PostgreSQL 16 of your own.
 
-## 🎲 How a game night works
-
-One evening, from an account to a score sheet. The colours are the five feature areas, and each area has
-one owner. Every diagram in this repository uses the same colours.
-
-```mermaid
-flowchart LR
-    A(["👤 Create an account"]):::accounts --> B["🎲 List the games<br/>you own"]:::catalog
-    B --> C["📍 Host an event<br/>at a venue"]:::events
-    C --> D{"🎫 Is a seat<br/>free?"}:::regs
-    D -- yes --> E["Confirmed"]:::regs
-    D -- no --> F["Waitlisted"]:::regs
-    F -. "someone cancels" .-> E
-    E --> G["Offer games<br/>for the night"]:::regs
-    G --> H["🏆 Record plays<br/>and scores"]:::plays
-    H --> I["📊 Statistics, dashboard,<br/>reviews"]:::plays
-    classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
-    classDef catalog fill:#C3FAE8,stroke:#0CA678,color:#1A1B1E,stroke-width:1.5px
-    classDef events fill:#FFE8CC,stroke:#F08C00,color:#1A1B1E,stroke-width:1.5px
-    classDef regs fill:#F3D9FA,stroke:#9C36B5,color:#1A1B1E,stroke-width:1.5px
-    classDef plays fill:#FFE3E3,stroke:#E03131,color:#1A1B1E,stroke-width:1.5px
-    classDef shared fill:#E9ECEF,stroke:#868E96,color:#1A1B1E,stroke-width:1.5px
-    classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
-```
-
-![Accounts](https://img.shields.io/badge/Accounts-Harun-4263EB?style=flat-square)
-![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-Osman-0CA678?style=flat-square)
-![Venues and events](https://img.shields.io/badge/Venues_and_events-Muhammet-F08C00?style=flat-square)
-![Registrations](https://img.shields.io/badge/Registrations-Ahmet-9C36B5?style=flat-square)
-![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-Efe-E03131?style=flat-square)
-
-## ✨ Features
-
-| Area | What a user can do | Requirements | SQL | Pages |
-|---|---|---|:---:|:---:|
-| 🏠 **Home** | See the next game nights seat by seat, the most played games, the plays of the season and the latest results; roll a die for a game that fits the number of players | Q-08 and five more statements | ![done][done] | ![live][live] |
-| 🎲 **Game catalog** | Browse and search 519 real games by name, player count, play time, age and category; admins manage games and categories | FR-05, FR-06, FR-08 · Q-03 | ![done][done] | ![live][live] |
-| 📚 **Collections** | Keep a personal list of owned games with condition and notes; see who owns a game | FR-07, FR-08 | ![done][done] | ![live][live] |
-| 🏆 **Plays and reviews** | Record a played game with players and scores, see game statistics and a personal dashboard, review games you have played | FR-17 – FR-20 · Q-08, Q-09 | ![done][done] | ![live][live] |
-| 👤 **Accounts and admin** | Register, log in, edit profile, change password, delete account; admins suspend users and read activity reports | FR-01 – FR-04 · Q-01, Q-02 | ![done][done] | ![in progress][building] |
-| 📍 **Venues and events** | Create venues and game nights, edit or cancel them, find upcoming events with free seats | FR-09 – FR-12 · Q-04, Q-05 | ![done][done] | ![in progress][building] |
-| 🎫 **Registrations** | Join an event, land on the waitlist when it is full, get promoted automatically when a seat frees up; hosts track attendance and approve offered games | FR-13 – FR-16 · Q-06, Q-07 | ![done][done] | ![in progress][building] |
-
-| Progress on `main` | | |
-|---|---|---|
-| Functional requirements with SQL | `████████████████████` | 20 / 20 |
-| Functional requirements with pages | `████████░░░░░░░░░░░░` | 8 / 20 |
-| Complex queries in SQL | `█████████` | 9 / 9 |
-| Complex queries behind a page | `███░░░░░░` | 3 / 9 |
-
-Open tasks, each with an owner and a target date: [PLAN.md](docs/PLAN.md) and the
-[project board](https://github.com/users/haruntamar/projects/1).
-
-[done]: https://img.shields.io/badge/done-2F9E44?style=flat-square
-[live]: https://img.shields.io/badge/live-2F9E44?style=flat-square
-[building]: https://img.shields.io/badge/in_progress-F08C00?style=flat-square
-
-## 🚀 Quick start
-
-Requirements: Python 3.11+, Docker Desktop (or a local PostgreSQL 16).
-
-**Windows (PowerShell)**
+**Windows, in PowerShell**
 
 ```powershell
 pip install -r app/requirements.txt
 copy app\.env.example .env
-docker compose -f db/docker-compose.yml up -d          # PostgreSQL 16 on localhost:5432 (user/password/db: tabletop)
-python db/seed.py             # creates all 13 tables (db/schema.sql) and fills them with sample data
+docker compose -f db/docker-compose.yml up -d   # PostgreSQL 16 on localhost:5432, user, password and database "tabletop"
+python db/seed.py             # creates the 13 tables (db/schema.sql) and loads the sample data
 python -m app                 # http://127.0.0.1:5000
-python -m pytest              # tests (need the seeded database)
+python -m pytest              # the tests, which need the seeded database
 ```
 
-**macOS / Linux**
+**macOS and Linux**
 
 ```bash
 pip install -r app/requirements.txt
@@ -181,19 +106,19 @@ python -m pytest
 ```
 
 > [!TIP]
-> After the first `pip install`, one command does the rest: `scripts\dev start` on Windows or
-> `./scripts/dev.sh start` on macOS / Linux starts the database, loads the sample data if the tables are
-> missing, and runs Flask.
+> After the first `pip install`, one command does the rest. `scripts\dev start` on Windows, or
+> `./scripts/dev.sh start` on macOS and Linux, starts the database, loads the sample data when the tables
+> are missing, and runs Flask.
 
 | Username | Password | Role |
 |---|---|---|
-| `admin` | `admin123` | admin |
-| `demo` | `demo123` | user |
-| any generated user | `password123` | user |
+| `admin` | `admin123` | `admin` |
+| `demo` | `demo123` | `user` |
+| any other sample member | `password123` | `user` |
 
 > [!WARNING]
 > Until the login page is merged, **Log in** in the navigation bar opens a temporary development login
-> (`/dev/login-as`) that lets you pick any user without a password. It is for local development only.
+> (`/dev/login-as`), where you pick any member without a password. It is for local development only.
 
 <details>
 <summary><b>All shortcut commands</b></summary>
@@ -207,20 +132,21 @@ scripts\dev test                      # tests
 scripts\dev stop                      # stop the database (data is kept)
 ```
 
-On macOS / Linux the same commands are `./scripts/dev.sh start`, `./scripts/dev.sh db` and so on.
+On macOS and Linux the same commands are `./scripts/dev.sh start`, `./scripts/dev.sh db` and so on.
 
 </details>
 
 <details>
-<summary><b>Without the shortcut</b>: SQL shell, running a member's SQL file, resetting the data</summary>
+<summary><b>Without the shortcut</b>, the SQL shell, a member's SQL file and fresh data</summary>
 
-Open a SQL shell on the database:
+Open a SQL shell on the database.
 
 ```powershell
 docker exec -it tabletop_db psql -U tabletop -d tabletop
 ```
 
-Run a member's SQL file. Write operations are wrapped in `BEGIN ... ROLLBACK`, so the data does not change:
+Run a member's SQL file. Its write operations are wrapped in `BEGIN ... ROLLBACK`, so the data does not
+change.
 
 ```powershell
 cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < db\sql\osman_catalog.sql"
@@ -230,20 +156,83 @@ cmd /c "docker exec -i tabletop_db psql -U tabletop -d tabletop < db\sql\osman_c
 docker exec -i tabletop_db psql -U tabletop -d tabletop < db/sql/osman_catalog.sql
 ```
 
-`python db/seed.py` can be run again at any time. It drops and recreates every table and produces the same
-data set (fixed random seed). It runs in one transaction, so it either inserts everything or nothing.
+`python db/seed.py` can be run again at any time. It drops and recreates every table and, with its fixed
+random seed, produces the same data each time, with dates around the day it runs. It works in one
+transaction, so it inserts everything or nothing.
 
 </details>
 
-Setup problems and their fixes: [docs/Getting-Started.md](docs/Getting-Started.md).
+Setup problems and their fixes are in [Getting started](docs/Getting-Started.md).
 
-## 🧱 Architecture
+## What is worth a look
+
+| What | Where |
+|---|---|
+| **A home page drawn from live data.** Seat maps of the upcoming game nights, the most played games as a board, a calendar of plays, and What to play tonight, which suggests a game that a member owns. Every section can show the SQL behind it, and the page says how many queries it ran and how long they took. | [`app/main/`](app/main) |
+| **A game night is never overbooked.** When two members ask for the last seat at the same moment, one row lock decides, and the other member joins the waitlist. | [Registrations and waitlist](docs/Registrations-and-Waitlist.md) |
+| **The rules live in the database.** CHECK and UNIQUE constraints, delete rules that keep shared history, and a trigger for the one rule that spans two tables. | [Database schema](docs/Database-Schema.md) |
+| **Nine complex queries, explained.** CTEs, window functions and a self-join, each with the question it answers and the reason it is written that way. | [SQL queries](docs/SQL-Queries.md) |
+| **Tested on a real PostgreSQL.** The seed, every SQL file, the pages, and even the SQL inside the test scenarios run in CI. | [`tests/`](tests) |
+| **Built as a team.** One owner per area, an issue for every task, reviewed pull requests, and AI use reported instead of hidden. | [Team and workflow](docs/Team-and-Workflow.md) |
+
+## How a game night works
+
+One evening, from an account to a score sheet. The colours are the five areas of the project, and each
+area has one owner. Every diagram in this repository uses the same colours.
 
 ```mermaid
 flowchart LR
-    U(["🌐 Browser"]):::shared -- HTTP --> R
+    A(["Create an account"]):::accounts --> B["Add the games<br/>you own"]:::catalog
+    B --> C["Host a game night<br/>at a venue"]:::events
+    C --> D{"Is a seat<br/>free?"}:::regs
+    D -- yes --> E["Confirmed"]:::regs
+    D -- no --> F["On the waitlist"]:::regs
+    F -. "someone cancels" .-> E
+    E --> G["Bring games<br/>to the night"]:::regs
+    G --> H["Record the plays<br/>and their scores"]:::plays
+    H --> I["Statistics, dashboard<br/>and reviews"]:::plays
+    classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
+    classDef catalog fill:#C3FAE8,stroke:#0CA678,color:#1A1B1E,stroke-width:1.5px
+    classDef events fill:#FFE8CC,stroke:#F08C00,color:#1A1B1E,stroke-width:1.5px
+    classDef regs fill:#F3D9FA,stroke:#9C36B5,color:#1A1B1E,stroke-width:1.5px
+    classDef plays fill:#FFE3E3,stroke:#E03131,color:#1A1B1E,stroke-width:1.5px
+    classDef shared fill:#E9ECEF,stroke:#868E96,color:#1A1B1E,stroke-width:1.5px
+    classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
+```
 
-    subgraph APP["Flask application · app/"]
+![Accounts and admin](https://img.shields.io/badge/Accounts_and_admin-Harun-4263EB?style=flat-square)
+![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-Osman-0CA678?style=flat-square)
+![Venues and events](https://img.shields.io/badge/Venues_and_events-Muhammet-F08C00?style=flat-square)
+![Registrations and event games](https://img.shields.io/badge/Registrations_and_event_games-Ahmet-9C36B5?style=flat-square)
+![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-Efe-E03131?style=flat-square)
+
+## Features
+
+| Area | What a member can do | Requirements | Queries | SQL | Pages |
+|---|---|---|---|:---:|:---:|
+| **Home** | See the upcoming game nights seat by seat, the most played games, the plays of the last 26 weeks, the latest plays and the members with the most wins, and get a suggestion of what to play tonight. | | Q-08 and seven other queries | ![done][done] | ![live][live] |
+| **Game catalog** | Browse and search 519 real games by name, player count, playing time, age and category. Admins manage the games and the categories. | FR-05, FR-06, FR-08 | Q-03 | ![done][done] | ![live][live] |
+| **Collections** | Keep the copies you own with their condition and a note, and see who owns a game. | FR-07, FR-08 | | ![done][done] | ![live][live] |
+| **Plays and reviews** | Record a play with its players, scores and winner, see the statistics of a game and a personal dashboard, and review the games you have played. | FR-17 – FR-20 | Q-08, Q-09 | ![done][done] | ![live][live] |
+| **Accounts and admin** | Register, log in, edit the profile, change the password and delete the account. Admins suspend members and read activity reports. | FR-01 – FR-04 | Q-01, Q-02 | ![done][done] | ![in progress][building] |
+| **Venues and events** | Create venues and game nights, edit or cancel them, and find upcoming game nights with free seats. | FR-09 – FR-12 | Q-04, Q-05 | ![done][done] | ![in progress][building] |
+| **Registrations and event games** | Register for a game night, wait on the waitlist when it is full and move up when a seat frees up. Hosts mark attendance and approve the games members bring. | FR-13 – FR-16 | Q-06, Q-07 | ![done][done] | ![in progress][building] |
+
+On `main`, all 20 functional requirements have their SQL and 8 have their pages. All nine complex queries
+are written, and three of them are behind a page. The open tasks, each with an owner and a target date,
+are in the [work plan](docs/PLAN.md) and on the [project board](https://github.com/users/haruntamar/projects/1).
+
+[done]: https://img.shields.io/badge/done-2F9E44?style=flat-square
+[live]: https://img.shields.io/badge/live-2F9E44?style=flat-square
+[building]: https://img.shields.io/badge/in_progress-F08C00?style=flat-square
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U(["Browser"]):::shared -- HTTP --> R
+
+    subgraph APP["The Flask application in app/"]
         direction TB
         R["Routes<br/>one blueprint per area"]:::shared
         R --> T["Jinja2 templates<br/>Bootstrap 5"]:::shared
@@ -251,9 +240,9 @@ flowchart LR
         Q --> H["db.py<br/>one connection per request"]:::shared
     end
 
-    H -- "psycopg2 · parameterized SQL" --> DB[("🐘 PostgreSQL 16<br/>13 tables · constraints · trigger")]:::db
-    S["db/seed.py<br/>schema + sample data"]:::shared --> DB
-    F["db/sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "same statements,<br/>runnable in psql" .-> DB
+    H -- "psycopg2, parameterized SQL" --> DB[("PostgreSQL 16<br/>13 tables, constraints, a trigger")]:::db
+    S["db/seed.py<br/>schema and sample data"]:::shared --> DB
+    F["db/sql/*.sql<br/>CRUD and Q-01 – Q-09"]:::shared -. "the same statements,<br/>runnable in psql" .-> DB
 
     style APP fill:none,stroke:#868E96,stroke-dasharray:5 4
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
@@ -267,12 +256,13 @@ flowchart LR
 
 Each request opens one database connection, runs its SQL and closes the connection. Writes that belong
 together run in one transaction. The request sequence, the transaction pattern and the blueprint map are in
-[docs/Architecture.md](docs/Architecture.md).
+[Architecture](docs/Architecture.md).
 
-## 💾 Data model
+## Data model
 
-13 tables in five areas. An arrow points from a foreign key to the table it references. A dotted arrow is
-a nullable reference that is set to `NULL` when the user is deleted, so shared history survives.
+The 13 tables belong to five areas. An arrow points from a foreign key to the table it references. A
+dotted arrow is a nullable reference that is set to `NULL` when the member is deleted, so shared history
+survives.
 
 ```mermaid
 flowchart LR
@@ -305,18 +295,32 @@ flowchart LR
 ```
 
 The full ER diagram with every column, the constraints, the delete rules and the capacity trigger are in
-[docs/Database-Schema.md](docs/Database-Schema.md). The nine complex queries are in
-[docs/SQL-Queries.md](docs/SQL-Queries.md), and the registration and waitlist rules in
-[docs/Registrations-and-Waitlist.md](docs/Registrations-and-Waitlist.md).
+[Database schema](docs/Database-Schema.md). The nine complex queries are in [SQL queries](docs/SQL-Queries.md),
+the rules of registrations and the waitlist in [Registrations and waitlist](docs/Registrations-and-Waitlist.md),
+and the names the screens use for each table in the [Glossary](docs/Glossary.md).
 
-**Sample data** (`python db/seed.py`): 100 users · 519 real games in 20 categories · ~1,150 collection
-items · 50 venues · 200 events · ~1,650 registrations · ~650 event games · ~550 play sessions · ~1,900
-results · ~380 reviews.
+The sample data of `python db/seed.py`, 8,580 rows in total.
 
-## 📁 Repository layout
+| What | Rows | Table |
+|---|---:|---|
+| Members | 100 | `users`, `user_profiles` |
+| Games, in 20 categories | 519 | `games`, `categories`, `game_categories` |
+| Copies in the members' collections | 1,142 | `collection_items` |
+| Venues | 50 | `venues` |
+| Game nights | 200 | `events` |
+| Registrations | 1,965 | `event_registrations` |
+| Games brought to game nights | 626 | `event_games` |
+| Plays | 539 | `play_sessions` |
+| Players of those plays, with their scores | 1,945 | `play_results` |
+| Reviews | 416 | `game_reviews` |
 
-Six folders: `app/` (the Flask application), `db/` (schema, seed, SQL files), `tests/`, `docs/`,
-`scripts/` and `.github/`.
+The seed draws from a fixed random seed, so these counts are the same on every day it runs. Only the
+dates move with the day, so that there are always game nights to come and plays of the last months.
+
+## Repository layout
+
+Six folders. `app/` holds the Flask application, `db/` the schema, the sample data and the SQL files,
+then `tests/`, `docs/`, `scripts/` and `.github/`.
 
 <details>
 <summary><b>The whole tree</b></summary>
@@ -324,60 +328,109 @@ Six folders: `app/` (the Flask application), `db/` (schema, seed, SQL files), `t
 ```
 tabletop-nights/
 ├── app/                      the Flask application
-│   ├── __init__.py           application factory, blueprint registration
-│   ├── __main__.py           starts the development server: python -m app
-│   ├── db.py                 one connection per request + query helpers (raw SQL)
-│   ├── auth_helpers.py       current user, login_required, admin_required
-│   ├── main/                 home page drawn from live data, the die (/roll)
+│   ├── __init__.py           application factory, blueprints, date filters
+│   ├── __main__.py           starts the development server (python -m app)
+│   ├── db.py                 one connection per request and the query helpers (raw SQL)
+│   ├── auth_helpers.py       current member, login_required, admin_required
+│   ├── main/                 home page drawn from live data, What to play tonight (/suggest)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
 │   ├── dev/                  temporary development login
-│   ├── static/               the theme (css/app.css) and the scripts of the home page
-│   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
+│   ├── static/               the theme (css/app.css) and the scripts of the pages
+│   ├── templates/            Jinja2 templates (base.html and one folder per blueprint)
 │   ├── requirements.txt      Python dependencies
 │   └── .env.example          settings template, copied to .env in the root
 ├── db/                       everything about the database
-│   ├── schema.sql            13 tables, keys, CHECK / UNIQUE constraints, capacity trigger, indexes
-│   ├── seed.py               sample data (Faker tr_TR + real game list), fixed seed
+│   ├── schema.sql            13 tables, keys, CHECK and UNIQUE constraints, capacity trigger, indexes
+│   ├── seed.py               sample data (Faker tr_TR and a real game list), fixed seed
 │   ├── data/                 categories.csv and games.csv (the real board game catalog)
 │   ├── sql/                  each member's CRUD operations and complex queries (runnable with psql)
 │   └── docker-compose.yml    PostgreSQL 16
-├── tests/                    pytest: smoke, plays and scenario SQL tests (need the seeded database)
+├── tests/                    pytest tests of the pages, the home page, the plays, the catalog and the scenario SQL
 ├── docs/                     everything to read
 │   ├── *.md                  documentation pages (also the source of the GitHub wiki)
+│   ├── Glossary.md           the names, dates, numbers, shapes and colours of the interface
 │   ├── PLAN.md               progress and work plan
 │   ├── test-scenarios.md     one manual scenario per functional requirement
-│   ├── assets/               banner and figures (SVG, light and dark)
+│   ├── assets/               banner, figures and screenshots
 │   ├── milestones/           Milestone 1 proposal and Milestone 2 report
 │   ├── milestone3/           report sections of the members
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
-├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, report screenshots
-├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, screenshots
+├── .github/                  CI and screenshot workflows, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
 ├── README.md
 ├── CITATION.cff              how to cite the project
-└── AGENTS.md · CLAUDE.md     rules for AI coding agents
+├── AGENTS.md                 rules for AI coding agents
+└── CLAUDE.md                 points Claude Code to AGENTS.md
 ```
 
 </details>
 
-## 👥 Team
+## Team
 
-| Member | Area | Tables | FRs | Queries | SQL file |
-|---|---|---|---|---|---|
-| **Harun Yahya Tamar** (leader) · [@haruntamar](https://github.com/haruntamar) | ![Accounts and admin](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | FR-01 – FR-04 | Q-01, Q-02 | [`harun_accounts.sql`](db/sql/harun_accounts.sql) |
-| **Osman Nurullah Okutan** · [@OsmanNurullahOkutan](https://github.com/OsmanNurullahOkutan) | ![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | FR-05 – FR-08 | Q-03 | [`osman_catalog.sql`](db/sql/osman_catalog.sql) |
-| **Muhammet Böler** · [@muhammetboler7](https://github.com/muhammetboler7) | ![Venues and events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | FR-09 – FR-12 | Q-04, Q-05 | [`muhammet_events.sql`](db/sql/muhammet_events.sql) |
-| **Ahmet Arif Akçay** · [@chillingXD](https://github.com/chillingXD) | ![Registrations and event games](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | FR-13 – FR-16 | Q-06, Q-07 | [`ahmet_registrations.sql`](db/sql/ahmet_registrations.sql) |
-| **Efe Bekteş** · [@itu-itis25-bektes23](https://github.com/itu-itis25-bektes23) | ![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | FR-17 – FR-20 | Q-08, Q-09 | [`efe_plays.sql`](db/sql/efe_plays.sql) |
+| Member | Contact | Area | Tables | Requirements | Queries | SQL file |
+|---|---|---|---|---|---|---|
+| **Harun Yahya Tamar**, team leader | [@haruntamar](https://github.com/haruntamar)<br>tamar24@itu.edu.tr | ![Accounts and admin](https://img.shields.io/badge/Accounts_and_admin-4263EB?style=flat-square) | users, user_profiles | FR-01 – FR-04 | Q-01, Q-02 | [`harun_accounts.sql`](db/sql/harun_accounts.sql) |
+| **Osman Nurullah Okutan** | [@OsmanNurullahOkutan](https://github.com/OsmanNurullahOkutan)<br>okutano24@itu.edu.tr | ![Catalog and collections](https://img.shields.io/badge/Catalog_and_collections-0CA678?style=flat-square) | games, categories, game_categories, collection_items | FR-05 – FR-08 | Q-03 | [`osman_catalog.sql`](db/sql/osman_catalog.sql) |
+| **Muhammet Böler** | [@muhammetboler7](https://github.com/muhammetboler7)<br>boler24@itu.edu.tr | ![Venues and events](https://img.shields.io/badge/Venues_and_events-F08C00?style=flat-square) | venues, events | FR-09 – FR-12 | Q-04, Q-05 | [`muhammet_events.sql`](db/sql/muhammet_events.sql) |
+| **Ahmet Arif Akçay** | [@chillingXD](https://github.com/chillingXD)<br>akcaya24@itu.edu.tr | ![Registrations and event games](https://img.shields.io/badge/Registrations_and_event_games-9C36B5?style=flat-square) | event_registrations, event_games | FR-13 – FR-16 | Q-06, Q-07 | [`ahmet_registrations.sql`](db/sql/ahmet_registrations.sql) |
+| **Efe Bekteş** | [@itu-itis25-bektes23](https://github.com/itu-itis25-bektes23)<br>bektes23@itu.edu.tr | ![Plays and reviews](https://img.shields.io/badge/Plays_and_reviews-E03131?style=flat-square) | play_sessions, play_results, game_reviews | FR-17 – FR-20 | Q-08, Q-09 | [`efe_plays.sql`](db/sql/efe_plays.sql) |
 
-Contact: tamar24@itu.edu.tr · okutano24@itu.edu.tr · boler24@itu.edu.tr · akcaya24@itu.edu.tr · bektes23@itu.edu.tr
-
-What each member has delivered, by merged pull request:
+What each member has delivered, pull request by pull request, is in
 [Contributions](docs/Team-and-Workflow.md#contributions).
 
-## 🎓 How to cite
+## Roadmap
+
+```mermaid
+flowchart LR
+    M1(["Milestone 1, proposal<br/>done"]):::shared --> M2(["Milestone 2, database design<br/>done"]):::shared
+    M2 --> P["Plays, statistics, reviews<br/>done 4 Dec"]:::plays
+    P --> C["Catalog and collections<br/>done 5 Dec"]:::catalog
+    C --> A["Login, profile, admin<br/>6–7 Dec"]:::accounts
+    A --> E["Venues and game nights<br/>8–9 Dec"]:::events
+    E --> R["Registrations and waitlist<br/>9 Dec"]:::regs
+    R --> M3(["Milestone 3, working application<br/>11 Dec, 23:59"]):::shared
+    M3 --> M4(["Milestone 4, demo<br/>22 Dec"]):::shared
+    classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
+    classDef catalog fill:#C3FAE8,stroke:#0CA678,color:#1A1B1E,stroke-width:1.5px
+    classDef events fill:#FFE8CC,stroke:#F08C00,color:#1A1B1E,stroke-width:1.5px
+    classDef regs fill:#F3D9FA,stroke:#9C36B5,color:#1A1B1E,stroke-width:1.5px
+    classDef plays fill:#FFE3E3,stroke:#E03131,color:#1A1B1E,stroke-width:1.5px
+    classDef shared fill:#E9ECEF,stroke:#868E96,color:#1A1B1E,stroke-width:1.5px
+    classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
+```
+
+| Milestone | Deliverable | Date | Status |
+|---|---|---|---|
+| 1 | [Project proposal](docs/milestones/milestone1.pdf) | Oct 2026 | ![submitted][submitted] |
+| 2 | [Database design report](docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf) with the ER diagram, the relational schema and the CRUD and query plan | Nov 2026 | ![submitted][submitted] |
+| 3 | Working application, with every area connected to Flask pages | 11 Dec 2026 | ![in progress][building] |
+| 4 | Demo and documentation | 22 Dec 2026 | ![planned][planned] |
+
+[submitted]: https://img.shields.io/badge/submitted-2F9E44?style=flat-square
+[planned]: https://img.shields.io/badge/planned-868E96?style=flat-square
+
+## Documentation
+
+| Page | The question it answers |
+|---|---|
+| [Getting started](docs/Getting-Started.md) | How do I install and run it, and what do I do when setup fails? |
+| [Architecture](docs/Architecture.md) | How does a request travel from the browser to PostgreSQL and back? |
+| [Database schema](docs/Database-Schema.md) | Which tables, constraints and delete rules exist, and why? |
+| [Registrations and waitlist](docs/Registrations-and-Waitlist.md) | How is a game night never overbooked, and who gets a freed seat? |
+| [SQL queries](docs/SQL-Queries.md) | What do Q-01 – Q-09 compute, and with which SQL techniques? |
+| [Routes](docs/Routes.md) | Which URLs exist, and who may open them? |
+| [Glossary](docs/Glossary.md) | Which word means what, and how are dates, numbers and corners drawn? |
+| [Team and workflow](docs/Team-and-Workflow.md) | Who owns what, and how does a change reach `main`? |
+| [Test scenarios](docs/test-scenarios.md) | How is each functional requirement checked by hand? |
+| [Work plan](docs/PLAN.md) | What is done, what is open, and who does it by when? |
+
+The rules for contributors and AI tools are in [CONTRIBUTING.md](.github/CONTRIBUTING.md),
+[AGENTS.md](AGENTS.md) and [AI usage reporting](docs/ai-usage/README.md).
+
+## How to cite
 
 Use **Cite this repository** in the sidebar of the GitHub page, or the metadata in
 [`CITATION.cff`](CITATION.cff).
@@ -399,59 +452,11 @@ Use **Cite this repository** in the sidebar of the GitHub page, or the metadata 
 
 </details>
 
-## 📅 Roadmap
-
-```mermaid
-flowchart LR
-    M1(["✅ Milestone 1<br/>proposal"]):::shared --> M2(["✅ Milestone 2<br/>database design"]):::shared
-    M2 --> P["✅ 4 Dec<br/>plays, statistics, reviews"]:::plays
-    P --> D6["6 – 7 Dec<br/>login, profile, admin"]:::accounts
-    D6 --> D8a["8 Dec<br/>venues and events"]:::events
-    D8a --> D8b["8 Dec<br/>categories, 500 games"]:::catalog
-    D8b --> D9["9 Dec<br/>registrations, waitlist"]:::regs
-    D9 --> M3(["11 Dec, 23:59<br/>Milestone 3: working app"]):::shared
-    M3 --> M4(["22 Dec<br/>Milestone 4: demo"]):::shared
-    classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
-    classDef catalog fill:#C3FAE8,stroke:#0CA678,color:#1A1B1E,stroke-width:1.5px
-    classDef events fill:#FFE8CC,stroke:#F08C00,color:#1A1B1E,stroke-width:1.5px
-    classDef regs fill:#F3D9FA,stroke:#9C36B5,color:#1A1B1E,stroke-width:1.5px
-    classDef plays fill:#FFE3E3,stroke:#E03131,color:#1A1B1E,stroke-width:1.5px
-    classDef shared fill:#E9ECEF,stroke:#868E96,color:#1A1B1E,stroke-width:1.5px
-    classDef db fill:#D0EBFF,stroke:#1971C2,color:#1A1B1E,stroke-width:1.5px
-```
-
-| Milestone | Deliverable | Date | Status |
-|---|---|---|---|
-| 1 | [Project proposal](docs/milestones/milestone1.pdf) | Oct 2026 | ![submitted][submitted] |
-| 2 | [Database design report](docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf): ER diagram, relational schema, CRUD and query plan | Nov 2026 | ![submitted][submitted] |
-| 3 | Working application: every feature area connected to Flask pages | 11 Dec 2026 | ![in progress][building] |
-| 4 | Demo and documentation | 22 Dec 2026 | ![planned][planned] |
-
-[submitted]: https://img.shields.io/badge/submitted-2F9E44?style=flat-square
-[planned]: https://img.shields.io/badge/planned-868E96?style=flat-square
-
-## 📚 Documentation
-
-| Page | The question it answers |
-|---|---|
-| 🚀 [Getting started](docs/Getting-Started.md) | How do I install and run it, and what do I do when setup fails? |
-| 🧱 [Architecture](docs/Architecture.md) | How does a request travel from the browser to PostgreSQL and back? |
-| 💾 [Database schema](docs/Database-Schema.md) | Which tables, constraints and delete rules exist, and why? |
-| 🎫 [Registrations and waitlist](docs/Registrations-and-Waitlist.md) | How can an event never be overbooked, and who gets a freed seat? |
-| 🔎 [SQL queries](docs/SQL-Queries.md) | What do Q-01 – Q-09 compute, and with which SQL techniques? |
-| 🧭 [Routes](docs/Routes.md) | Which URLs exist, and who may open them? |
-| 👥 [Team and workflow](docs/Team-and-Workflow.md) | Who owns what, and how does a change reach `main`? |
-| ✅ [Test scenarios](docs/test-scenarios.md) | How is each functional requirement checked by hand? |
-| 📝 [Work plan](docs/PLAN.md) | What is done, what is open, and who does it by when? |
-
-Rules for contributors and AI tools: [CONTRIBUTING.md](.github/CONTRIBUTING.md) · [AGENTS.md](AGENTS.md) ·
-[AI usage reporting](docs/ai-usage/README.md).
-
 ---
 
 <div align="center">
 <sub>
-Made by team ASLANLAR at Istanbul Technical University · BBF 302E Database Systems · Fall 2026<br>
-<a href="#-see-it">Back to top</a>
+Made by team ASLANLAR for BBF 302E Database Systems at Istanbul Technical University, Fall 2026<br>
+<a href="#see-it">Back to the screenshots</a>
 </sub>
 </div>

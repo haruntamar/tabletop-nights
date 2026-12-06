@@ -91,11 +91,11 @@ def test_statistics_pages_answer(client, app):
                           "(SELECT 1 FROM play_sessions ps WHERE ps.game_id = g.game_id) LIMIT 1")
     page = client.get(f"/plays/games/{top['game_id']}")
     assert page.status_code == 200
-    assert b"Times played" in page.data
+    assert b">Plays</dt>" in page.data
     # The catalog's game page shows the same statistics and links to the plays page.
     catalog_page = client.get(f"/games/{top['game_id']}")
     assert catalog_page.status_code == 200
-    assert b"Times played" in catalog_page.data and b"Plays and reviews of this game" in catalog_page.data
+    assert b">Plays</dt>" in catalog_page.data and b"Plays and reviews of this game" in catalog_page.data
     if never:
         assert b"has not been played" in client.get(f"/plays/games/{never['game_id']}").data
         assert b"has not been played" in client.get(f"/games/{never['game_id']}").data
@@ -190,7 +190,7 @@ def test_play_rules(client, app, played_event):
     # A player who is not a participant of the event: the whole transaction is rolled back.
     page = client.post(url, data={"game_id": ev["game_id"], "notes": NOTE,
                                   "players": [a, ev["outsider"]], "winner": a})
-    assert page.status_code == 200 and b"participant of this event" in page.data
+    assert page.status_code == 200 and b"participant of this game night" in page.data
     # More players than the game allows.
     with app.app_context():
         small = query_one("SELECT game_id FROM games WHERE max_players = 2 ORDER BY game_id LIMIT 1")
@@ -277,7 +277,7 @@ def test_report_screenshot_pages_render(app):
     pages = dict(screenshots.render_pages(app))
     assert len(pages) == 7
     assert "My dashboard" in pages["01-dashboard.html"]
-    assert "Games played" in pages["02-event-plays.html"]
+    assert "Plays (" in pages["02-event-plays.html"]
     assert "Choose the winner" in pages["03-record-play-validation.html"]
     assert "Winner" in pages["04-play-detail.html"]
     assert "Most played games" in pages["05-most-played.html"]

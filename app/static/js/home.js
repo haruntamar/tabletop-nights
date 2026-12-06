@@ -1,6 +1,6 @@
-/* TableTop Nights - the home page: numbers that count up, sections that arrive, the die, and the
-   SQL behind every section. Nothing here is needed to read the page: without JavaScript every
-   number, seat and tile is already in the HTML. */
+/* TableTop Nights, the home page. Numbers that count up, sections that arrive, What to play tonight,
+   and the colours of the SQL behind every section. Nothing here is needed to read the page. Without
+   JavaScript every number, seat and tile is already in the HTML. */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -44,88 +44,88 @@
     counters.forEach(function (el) { counted.observe(el); });
   }
 
-  /* ---- the die: roll for the number of players, get a game from the catalog ---- */
+  /* ---- What to play tonight ----
+     The members choose how many they are, and the die turns to show that number. Only the game is
+     drawn at random, by the server, from the games that members own and that suit that many players.
+     Every choice starts a new request, and only the answer to the latest one is shown. */
   var die = document.getElementById("die");
-  var rollButton = document.getElementById("roll");
-  var result = document.getElementById("roll-result");
+  var again = document.getElementById("suggest");
+  var result = document.getElementById("tonight-result");
+  var countButtons = document.querySelectorAll(".player-counts .player-count");
   /* how to turn the cube so that face n looks at the reader */
   var FACE = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-  var spinX = 0, spinY = 0, rolling = false;
+  var players = die ? parseInt(die.dataset.face, 10) || 4 : 4;
+  var spin = 0, latest = 0;
 
-  function show(face) {
+  function turn(face) {
     var f = FACE[face];
-    die.style.transform = "rotateX(" + (f[0] + spinX - 14) + "deg) rotateY(" + (f[1] + spinY + 18) + "deg)";
+    die.style.transform = "rotateX(" + (f[0] - 14) + "deg) rotateY(" + (f[1] + spin + 18) + "deg)";
+    die.setAttribute("aria-label", "A die showing " + face);
   }
   function esc(text) {
     return String(text).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function fact(text) { return '<span class="fact">' + esc(text) + "</span>"; }
   function render(data) {
-    var n = data.players, g = data.game;
-    var who = n === 1 ? "one player" : n + " players";
+    var g = data.game;
     if (!g) {
-      result.innerHTML = '<div class="for">For ' + who + '</div><div class="idle">Nobody owns a game for that many players. Roll again.</div>';
+      result.innerHTML = '<p class="idle">No member owns a game for ' + esc(data.who) + ".</p>";
     } else {
-      var facts = [g.players + " players", g.minutes + " min", g.age + "+"];
-      if (g.rating !== null) { facts.push("★ " + g.rating.toFixed(1)); }
-      facts.push(g.owners + (g.owners === 1 ? " owner" : " owners"));
-      facts.push(g.times_played ? "played " + g.times_played + (g.times_played === 1 ? " time" : " times") : "never played here yet");
       result.innerHTML =
-        '<div class="for">For ' + who + "</div>" +
-        '<a class="name" href="' + esc(g.url) + '">' + esc(g.name) + (g.year ? ' <small style="opacity:.55;font-weight:500">' + esc(g.year) + "</small>" : "") + "</a>" +
-        '<div class="facts">' + facts.map(fact).join("") + "</div>" +
-        '<div class="drawn">Drawn from ' + g.candidates + " owned games that fit" + (g.categories ? " · " + esc(g.categories) : "") + "</div>";
+        '<a class="name" href="' + esc(g.url) + '">' + esc(g.name) + (g.year ? " <small>" + esc(g.year) + "</small>" : "") + "</a>" +
+        (g.categories ? '<p class="kinds">' + esc(g.categories) + "</p>" : "") +
+        '<div class="facts">' + g.facts.map(function (f) { return '<span class="fact">' + esc(f) + "</span>"; }).join("") + "</div>" +
+        '<p class="notes">' + esc(g.notes.join(". ")) + ".</p>" +
+        '<p class="drawn">' + esc(g.drawn) + "</p>";
     }
     result.classList.remove("show");
     void result.offsetWidth;               /* restart the entrance animation */
     result.classList.add("show");
   }
-  function roll() {
-    if (rolling) { return; }
-    rolling = true;
-    rollButton.disabled = true;
-    var face = 1 + Math.floor(Math.random() * 6);
-    spinX += 360 * (1 + Math.floor(Math.random() * 2));
-    spinY += 360 * (1 + Math.floor(Math.random() * 2));
-    show(face);
-    var landed = new Promise(function (resolve) { setTimeout(resolve, still ? 0 : 1250); });
-    var drawn = fetch(rollButton.dataset.url + "?players=" + face, { headers: { Accept: "application/json" } })
-      .then(function (response) { return response.json(); });
-    Promise.all([drawn, landed]).then(function (values) { render(values[0]); })
-      .catch(function () { result.innerHTML = '<div class="idle">The catalog did not answer. Try again.</div>'; })
-      .then(function () { rolling = false; rollButton.disabled = false; });
+  function suggest(spinTurns) {
+    var request = ++latest;
+    spin += 360 * spinTurns;
+    turn(players);
+    var settled = new Promise(function (resolve) { setTimeout(resolve, still || !spinTurns ? 0 : 900); });
+    var drawn = fetch(again.dataset.url + "?players=" + players, { headers: { Accept: "application/json" } })
+      .then(function (response) {
+        if (!response.ok) { throw new Error(response.status); }
+        return response.json();
+      });
+    Promise.all([drawn, settled])
+      .then(function (values) { if (request === latest) { render(values[0]); } })
+      .catch(function () {
+        if (request === latest) { result.innerHTML = '<p class="idle">The suggestion did not arrive. Please try again.</p>'; }
+      });
   }
-  if (die && rollButton && result) {
-    show(parseInt(die.dataset.face, 10) || 4);
-    rollButton.addEventListener("click", roll);
-    die.addEventListener("click", roll);
+  if (die && again && result) {
+    turn(players);
+    countButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        players = parseInt(button.dataset.players, 10);
+        countButtons.forEach(function (b) { b.setAttribute("aria-pressed", b === button ? "true" : "false"); });
+        suggest(0);
+      });
+    });
+    again.addEventListener("click", function () { suggest(1); });
+    die.addEventListener("click", function () { suggest(1); });
   }
 
-  /* ---- the light in the hero follows the pointer, and the card leans towards it ---- */
+  /* ---- the light over the hero follows the pointer, like a lamp over a table ---- */
   var hero = document.querySelector(".hero");
-  var card = document.querySelector(".roll-card");
   if (hero && !still && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
     hero.addEventListener("pointermove", function (event) {
       var box = hero.getBoundingClientRect();
-      var x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height;
-      hero.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
-      hero.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-      if (card) {
-        card.style.setProperty("--ty", ((x - 0.5) * 7).toFixed(2) + "deg");
-        card.style.setProperty("--tx", ((0.5 - y) * 6).toFixed(2) + "deg");
-      }
-    });
-    hero.addEventListener("pointerleave", function () {
-      if (card) { card.style.setProperty("--ty", "0deg"); card.style.setProperty("--tx", "0deg"); }
+      hero.style.setProperty("--mx", ((event.clientX - box.left) / box.width * 100).toFixed(1) + "%");
+      hero.style.setProperty("--my", ((event.clientY - box.top) / box.height * 100).toFixed(1) + "%");
     });
   }
 
   /* ---- the calendar opens at the most recent weeks when it has to scroll ---- */
   document.querySelectorAll(".season-cal").forEach(function (el) { el.scrollLeft = el.scrollWidth; });
 
-  /* ---- colour the SQL of the "see the SQL" panels ---- */
+  /* ---- colour the SQL of the "Show the SQL" panels ---- */
   var KEYWORDS = "SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|FULL|OUTER|INNER|ON|AND|OR|NOT|AS|GROUP BY|ORDER BY|HAVING|LIMIT|OFFSET|" +
     "WITH|CASE|WHEN|THEN|ELSE|END|IS|NULL|IN|EXISTS|BETWEEN|DESC|ASC|OVER|PARTITION BY|FILTER|DISTINCT|UNION ALL|" +
     "NULLS LAST|AT TIME ZONE|INSERT INTO|VALUES|RETURNING|UPDATE|SET|DELETE";

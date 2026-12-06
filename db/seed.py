@@ -6,7 +6,8 @@ Usage (from the project root):
 
 Follows Section 7 of the Milestone 2 report:
   * categories and games come from the team-prepared CSV files in db/data/
-  * every other table is generated with Faker (tr_TR) and a fixed random seed
+  * every other table is generated with a fixed random seed, members with popular first names and
+    common surnames, texts and addresses with Faker (tr_TR)
   * tables are filled in dependency order with parameterized INSERT statements
 """
 
@@ -42,13 +43,29 @@ ISTANBUL_DISTRICTS = [
     "Bakırköy", "Fatih", "Kartal", "Pendik", "Ümraniye", "Esenyurt", "Başakşehir", "Beylikdüzü",
     "Kağıthane", "Eyüpsultan", "Zeytinburnu", "Avcılar",
 ]
-EVENT_TITLES = [
-    "{d} Strateji Gecesi", "{d} Kutu Oyunu Akşamı", "Hafta Sonu Oyun Buluşması",
-    "Yeni Başlayanlar için Oyun Gecesi", "{d} Euro Game Kulübü", "Parti Oyunları Gecesi",
-    "Kooperatif Oyun Akşamı", "Uzun Oyun Maratonu", "{d} Masa Oyunu Buluşması",
-    "Cuma Akşamı Oyun Gecesi", "Pazar Öğleden Sonra Oyunları", "İki Kişilik Oyunlar Turnuvası",
+# Members are named like the people of an Istanbul board game club today. The first names were among the
+# most given in Turkey to children born from the 1990s to the 2000s, and the surnames are among the most
+# frequent ones. Faker's tr_TR lists are long and full of rare and old names, which made the sample
+# community look invented. The first names of the team are left out, so that no sample member looks like
+# one of us.
+FIRST_NAMES = [
+    "Zeynep", "Elif", "Defne", "Ecrin", "Nehir", "Ela", "Duru", "Eylül", "Azra", "Asya", "Ada", "Beren",
+    "Selin", "Ece", "İrem", "Melis", "Dilara", "Sude", "Buse", "Ceren", "Damla", "Cansu", "Gizem", "Merve",
+    "Büşra", "Esra", "Özge", "Yağmur", "Pelin", "Nazlı", "Begüm", "Aslı", "İpek", "Simge", "Nisa", "Lara",
+    "Yusuf", "Eymen", "Ömer", "Mustafa", "Emir", "Kerem", "Ali", "Can", "Arda", "Burak", "Emre", "Mert",
+    "Baran", "Ege", "Kaan", "Berk", "Onur", "Deniz", "Cem", "Barış", "Doruk", "Alp", "Batuhan", "Furkan",
+    "Enes", "Eren", "Berat", "Yiğit", "Kuzey", "Aras", "Tuna", "Selim", "Kağan", "Umut", "Oğuz", "Alperen",
 ]
-CAFE_NAMES = ["Zar Atölyesi", "Kutu Kafe", "Piyon Cafe", "Meeple House", "Masa Başı", "Oyun Durağı",
+SURNAMES = [
+    "Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir", "Arslan",
+    "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek", "Polat", "Özcan", "Korkmaz",
+    "Çakır", "Yavuz", "Acar", "Şen", "Aktaş", "Güler", "Yalçın", "Güneş", "Bozkurt", "Bulut", "Keskin", "Ünal",
+    "Gül", "Özer", "Işık", "Kaplan", "Avcı", "Sarı", "Tekin", "Taş", "Köse", "Yüksel", "Ateş", "Aksoy",
+]
+# Full names of well-known people that the lists above could produce. A sample member never gets one.
+FAMOUS_NAMES = {"Cem Yılmaz", "Burak Yılmaz", "Emre Aydın", "Ali Koç", "Arda Güler", "Barış Yılmaz", "Deniz Çakır",
+                "Burak Özdemir", "Kaan Yıldırım", "Umut Kurt"}
+CAFE_NAMES =["Zar Atölyesi", "Kutu Kafe", "Piyon Cafe", "Meeple House", "Masa Başı", "Oyun Durağı",
               "Hamle Kafe", "Kart & Kahve", "Taş Cafe", "Strateji Evi"]
 CLUB_NAMES = ["Üniversite Oyun Kulübü", "Gençlik Merkezi Oyun Odası", "Kültür Merkezi Salon B",
               "Kütüphane Etkinlik Odası", "Bilim Kulübü Odası"]
@@ -148,9 +165,14 @@ def seed_users(cur):
     # One shared hash for generated accounts keeps seeding fast; their password is "password123".
     shared_hash = generate_password_hash("password123")
     used = {u[0] for u in DEMO_ACCOUNTS}
+    names = set()
     n_admins = 1  # demo admin already counts; 3 admins in total
     while len(users) < N_USERS:
-        first, last = fake.first_name(), fake.last_name()
+        # Names come from Faker's own random generator, so rnd and everything drawn from it stay the same.
+        first, last = fake.random_element(FIRST_NAMES), fake.random_element(SURNAMES)
+        if f"{first} {last}" in names or f"{first} {last}" in FAMOUS_NAMES:
+            continue                       # no two members with one name, and no famous names
+        names.add(f"{first} {last}")
         username = (ascii_slug(first) + "_" + ascii_slug(last))[:24] + str(rnd.randint(1, 99))
         if username in used:
             continue
@@ -207,7 +229,7 @@ def seed_venues(cur, users):
         vtype = rnd.choices(["home", "cafe", "club", "other"], weights=[4, 4, 2, 1])[0]
         district = rnd.choice(ISTANBUL_DISTRICTS)
         if vtype == "home":
-            name, capacity = f"{fake.last_name()} Ailesinin Evi", rnd.randint(4, 8)
+            name, capacity = f"{fake.random_element(SURNAMES)} Ailesinin Evi", rnd.randint(4, 8)
         elif vtype == "cafe":
             name, capacity = f"{rnd.choice(CAFE_NAMES)} {district}", rnd.randint(12, 40)
         elif vtype == "club":
@@ -227,6 +249,41 @@ def seed_venues(cur, users):
     return venues
 
 
+def pick(options):
+    """One of the options, with exactly one draw from rnd however many options there are.
+
+    rnd.choice uses more or fewer random bits depending on the length of the list. Where the list depends
+    on the date (a weekday or a weekend day), everything generated after it would change from one day to
+    the next, and with it the number of plays. One rnd.random() keeps the sample data the same on every
+    day the seed runs."""
+    return options[int(rnd.random() * len(options))]
+
+
+def event_title(start, hours, level, district):
+    """A title that fits the game night: its day, its hour, its length and its level.
+
+    No title promises a kind of game (strategy, party, two players), because the games of a night are the
+    copies that its participants bring, whatever they are."""
+    local = start + timedelta(hours=3)                    # Istanbul time
+    evening = local.hour >= 17
+    titles = [f"{district} Masa Oyunu Buluşması"]
+    if evening:
+        titles += [f"{district} Oyun Gecesi", f"{district} Kutu Oyunu Akşamı"]
+        if local.weekday() == 4:
+            titles.append("Cuma Akşamı Oyun Gecesi")
+    if local.weekday() >= 5:
+        titles.append("Hafta Sonu Oyun Buluşması")
+        if local.weekday() == 6 and not evening:
+            titles.append("Pazar Öğleden Sonra Oyunları")
+    if hours >= 6:
+        titles.append("Uzun Oyun Maratonu")
+    if level == "beginner":
+        titles.append("Yeni Başlayanlar için Oyun Gecesi" if evening else "Yeni Başlayanlar için Oyun Buluşması")
+    elif level == "experienced":
+        titles.append("Deneyimli Oyuncular Buluşması")
+    return pick(titles)
+
+
 def seed_events(cur, users, venues):
     events = []
     active_users = [u for u in users]
@@ -234,14 +291,16 @@ def seed_events(cur, users, venues):
         venue = rnd.choice(venues)
         # A home venue is used by its owner; other venues by anyone.
         host = venue["creator"] if venue["type"] == "home" else rnd.choice(active_users)["user_id"]
-        upcoming = rnd.random() < 0.4
+        upcoming = rnd.random() < 0.35
         if upcoming:
             start = NOW + timedelta(days=rnd.randint(1, 60))
         else:
             start = NOW - timedelta(days=rnd.randint(1, 180))
-        # Hours are UTC. Istanbul is UTC+3, so events start between 10:00 and 19:00 local time.
-        start = start.replace(hour=rnd.choice([7, 9, 11, 13, 15, 16]))
-        end = start + timedelta(hours=rnd.choice([2, 3, 4, 5, 6]))
+        # Hours are UTC, and Istanbul is UTC+3. Game nights start at 18:00 or 19:00 local time on
+        # weekdays, and at 13:00, 15:00 or 18:00 at the weekend.
+        local_hours = [18, 19] if start.weekday() < 5 else [13, 15, 18]
+        start = start.replace(hour=pick(local_hours) - 3)
+        end = start + timedelta(hours=rnd.choice([3, 4, 5, 6]))
         max_players = rnd.randint(2, min(30, venue["capacity"]))
         if max_players < 4 and venue["capacity"] >= 4:
             max_players = rnd.randint(4, min(30, venue["capacity"]))
@@ -252,10 +311,10 @@ def seed_events(cur, users, venues):
             """INSERT INTO events (host_id, venue_id, title, description, start_time, end_time,
                                    max_players, experience_level, status, created_at, updated_at)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING event_id""",
-            (host, venue["venue_id"], rnd.choice(EVENT_TITLES).format(d=venue["district"]),
+            (host, venue["venue_id"], event_title(start, (end - start).total_seconds() / 3600, level, venue["district"]),
              fake.paragraph(nb_sentences=2), start, end, max_players, level, status, created, created),
         )
-        events.append({"event_id": cur.fetchone()[0], "host": host, "start": start, "created": created,
+        events.append({"event_id": cur.fetchone()[0], "host": host, "start": start, "end": end, "created": created,
                        "max_players": max_players, "status": status, "past": start < NOW})
     log(f"  events: {len(events)}")
     return events
@@ -368,8 +427,9 @@ def seed_plays(cur, events, games, attended, planned):
         if not candidates:
             continue
         t = ev["start"] + timedelta(minutes=rnd.randint(5, 30))
-        # 5 to 8 games per night; the 6-hour limit below ends long nights earlier. Together with the
-        # table-size rule this gives at least 500 sessions and about 2,000 results (NFR-10, M2 section 7).
+        # 5 to 8 games per night, but no game starts after the night has ended. Together with the
+        # table-size rule this gives 539 sessions and 1,945 results on every day the seed runs (NFR-10 and
+        # M2 section 7 ask for at least 500 sessions and about 2,000 results, tests/test_plays.py checks it).
         for _ in range(rnd.randint(5, 8)):
             g = rnd.choice(candidates)
             # People prefer a full table: take the larger of two draws within the game's player range.
@@ -403,7 +463,7 @@ def seed_plays(cur, events, games, attended, planned):
             for p in players:
                 played_pairs.add((p, g["game_id"], t))
             t += timedelta(minutes=duration + rnd.randint(5, 20))
-            if t > ev["start"] + timedelta(hours=6):
+            if t >= ev["end"]:              # no new game starts after the night is over
                 break
     log(f"  play_sessions: {session_count}, play_results: {result_count}")
     return played_pairs

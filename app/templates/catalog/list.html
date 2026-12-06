@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Games · TableTop Nights{% endblock %}
+{% block title %}Game catalog | TableTop Nights{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center">
   <h1 class="h4">Game catalog</h1>
@@ -27,7 +27,7 @@
   <div class="col-12 col-md-2"><button class="btn btn-primary w-100">Search</button></div>
 </form>
 
-<p class="small text-muted">{{ total }} games found · page {{ page }} / {{ pages }}</p>
+<p class="small text-muted">{{ total }} game{{ '' if total == 1 else 's' }} found. Page {{ page }} of {{ pages }}.</p>
 <div class="table-responsive">
 <table class="table table-hover table-sm align-middle">
   <thead><tr><th>Name</th><th>Year</th><th>Players</th><th>Minutes</th><th>Age</th>
@@ -37,11 +37,11 @@
     <tr>
       <td><a href="{{ url_for('catalog.game_detail', game_id=g.game_id) }}">{{ g.name }}</a></td>
       <td>{{ g.publication_year or '–' }}</td>
-      <td>{{ g.min_players }}–{{ g.max_players }}</td>
-      <td>{{ g.min_playtime }}{% if g.max_playtime != g.min_playtime %}–{{ g.max_playtime }}{% endif %}</td>
+      <td>{{ g.min_players|span(g.max_players) }}</td>
+      <td>{{ g.min_playtime|span(g.max_playtime) }}</td>
       <td>{{ g.min_age }}+</td>
       <td class="text-end">{{ g.owner_count }}</td>
-      <td class="text-end">{% if g.avg_rating %}{{ g.avg_rating }} ({{ g.review_count }}){% else %}–{% endif %}</td>
+      <td class="text-end">{% if g.avg_rating %}{{ '%.1f'|format(g.avg_rating) }} ({{ g.review_count }}){% else %}–{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>
