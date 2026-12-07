@@ -12,7 +12,8 @@ scenarios, because they change data.
 
 > [!IMPORTANT]
 > **How to read the drafts.** FR-05 – FR-08 and FR-17 – FR-20 are finished and checked by their owners.
-> FR-01 – FR-04 and FR-09 – FR-16 are drafts for pages that do
+> FR-13 – FR-16 are written from Ahmet's merged pages (#73) and wait for his confirmation.
+> FR-01 – FR-04 and FR-09 – FR-12 are drafts for pages that do
 > not exist yet: the starting data, the SQL checks and the database rules are real, but
 >
 > - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
@@ -38,10 +39,10 @@ scenarios, because they change data.
 | FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-12 | Upcoming events with filters | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
-| FR-13 | Games for an event | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
-| FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
-| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
-| FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
+| FR-13 | Games for an event | Ahmet Arif Akçay | [written](#fr-13-games-for-an-event) from the merged page, Ahmet to confirm |
+| FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | [written](#fr-14-register-for-an-event-with-waitlist) from the merged page, Ahmet to confirm |
+| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | [written](#fr-15-cancel-a-registration-promote-the-waitlist) from the merged page, Ahmet to confirm |
+| FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | [written](#fr-16-participant-list-removal-attendance) from the merged page, Ahmet to confirm |
 | FR-17 | Record, edit and delete a played game | Efe Bekteş | [written](#fr-17-record-edit-and-delete-a-played-game) |
 | FR-18 | Personal dashboard | Efe Bekteş | [written](#fr-18-personal-dashboard) |
 | FR-19 | Game statistics and most played games | Efe Bekteş | [written](#fr-19-game-statistics-and-most-played-games) |
@@ -514,9 +515,10 @@ the code path that rolls back).
 
 ### FR-13 Games for an event
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(ahmet)`: when the page exists (issue #30), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+> [!NOTE]
+> Written by Efe from the merged page of #73 (`app/registrations/` and
+> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
+> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
 
 **Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered
 for the event yet:
@@ -536,9 +538,12 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the participant, open the event `/events/<event_id>` ⟦?⟧ and offer ⟦?⟧ the game.
-   Expected: the game is in the event's game list as "pending", with the participant as its owner.
-2. Log in as the host and approve ⟦?⟧ it. Expected: the status is "approved".
+1. Log in as the participant and open `/events/<event_id>/participants`. Under **Games for this night**,
+   choose the game among your copies and click **Offer this game**.
+   Expected: "Game offered. The host has to approve it." The game is listed with the participant under
+   **Brought by** and the status **Waiting for the host**.
+2. Log in as the host, open the same page and click **Approve** next to the game.
+   Expected: "Game approved." and the status **Approved**.
    ```sql
    SELECT g.name, eg.status FROM event_games eg
    JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
@@ -546,26 +551,28 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
    ```
 3. The game now appears in the "Brought to this game night" group when a play is recorded (FR-17), and the
    event is found by the game filter of FR-12.
-4. As the host, remove ⟦?⟧ the game from the event. Expected: it is gone from the list.
+4. As the host, offer one of your own copies. Expected: "Game added to the list." and the status
+   **Approved** at once, because the host's copies need no approval.
+5. As the host, click **Remove** next to a game and confirm. Expected: "Game removed from the list." and the
+   game is gone from the list.
 
 **Rules to try**
 
 | Input | Refused by | Expected |
 |---|---|---|
-| Offering the same copy twice | `PRIMARY KEY (event_id, item_id)` | Refused ⟦?⟧ |
-| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert | Refused, nothing is inserted |
-| Offering as a user who is waitlisted or not registered | Participant check in the insert | No offer form ⟦?⟧; an edited request is refused |
-| Approving as a participant who is not the host | Host check | 403 ⟦?⟧ |
+| Offering the same copy twice (edited request) | `PRIMARY KEY (event_id, item_id)` | "This copy is already offered for the game night." |
+| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert | "You can offer only your own copies, as the host or a confirmed participant, before the game night starts." Nothing is inserted |
+| Offering as a member who is on the waitlist or not registered | Participant check in the insert | No **Offer this game** form. An edited request gets the message above |
+| Approving as a participant who is not the host (edited request) | Host check in the update | "Only the host can approve or reject games, before the game night starts." |
+| Removing another member's copy as a participant (edited request) | Host or owner check in the delete | "Only the host or the owner of the copy can take it off the list, before the game night starts." |
 | Removing the copy from the owner's collection (FR-07) | `ON DELETE CASCADE` | The offer disappears from the event |
-
-`TODO(ahmet)`: decide whether the host's own copies are approved at once or also start as "pending", and
-document it here.
 
 ### FR-14 Register for an event with waitlist
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(ahmet)`: when the page exists (issue #27), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+> [!NOTE]
+> Written by Efe from the merged page of #73 (`app/registrations/` and
+> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
+> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
 
 **Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
 
@@ -586,10 +593,12 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the first user, open the event `/events/<event_id>` ⟦?⟧ and click **Register** ⟦?⟧.
-   Expected: "You are registered." ⟦?⟧ and the event shows 0 free seats.
-2. Log in as the second user and register for the same event.
-   Expected: "The event is full. You are number 1 on the waitlist." ⟦?⟧
+1. Log in as the first user and open `/events/<event_id>/participants`. The page shows how many seats are
+   taken, "1 free", and the button **Register**. Click it.
+   Expected: "You are registered.", the badge **Confirmed** with "You have a seat.", and 0 free seats.
+2. Log in as the second user and open the same page. The button now reads **Join the waitlist**. Click it.
+   Expected: "The event is full. You are number 1 on the waitlist." and the badge **On the waitlist** with
+   "You are number 1 in the queue."
 3. Check that the limit holds:
    ```sql
    SELECT e.max_players,
@@ -598,7 +607,7 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
    FROM events e JOIN event_registrations r ON r.event_id = e.event_id
    WHERE e.event_id = <event_id> GROUP BY e.event_id;   -- confirmed = max_players
    ```
-4. The waitlist of the event shows the second user at position 1 (Q-06).
+4. The **Waitlist** table of the page shows the second user at position 1 (Q-06).
 
 **Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for
 an event with one free seat. Run the first three lines in session A, then the same in session B: B waits
@@ -611,30 +620,32 @@ SELECT event_id FROM events WHERE event_id = <event_id> FOR UPDATE;
 COMMIT;
 ```
 
-Expected: one confirmed and one waitlisted, never two confirmed.
+Expected: one confirmed and one waitlisted, never two confirmed. The page does the same in one
+transaction (`LOCK_EVENT_SQL` in `app/registrations/queries.py`).
 
 **Rules to try**
 
 | Input | Refused by | Expected |
 |---|---|---|
-| Registering twice | `PRIMARY KEY (event_id, user_id)` | "You are already registered." ⟦?⟧, still one row |
-| Registering for a cancelled or past event | `WHERE` clause of the insert | No **Register** button ⟦?⟧; an edited request inserts nothing |
-| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE` | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at` |
-| Registering while logged out | Login needed | Redirect to the login page |
+| Registering twice (edited request) | Check before the insert, and `PRIMARY KEY (event_id, user_id)` | "You are already registered for this game night." Still one row |
+| Registering for a cancelled event or one that has started | `WHERE` clause of the insert | No **Register** button but "This game night is cancelled." or "This game night has started, so registration is closed." An edited request gets "This game night is cancelled or has already started." |
+| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE` | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at`, at the end of the queue |
+| Registering while logged out | Login needed | **Log in to register** instead of the button. An edited request is sent to the login page |
 
 ### FR-15 Cancel a registration, promote the waitlist
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(ahmet)`: when the page exists (issue #28), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+> [!NOTE]
+> Written by Efe from the merged page of #73 (`app/registrations/` and
+> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
+> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
 
 **Start:** the event of FR-14, which is full and has the second user on the waitlist. Logged in as the
 first user (confirmed).
 
 **Steps and expected results**
 
-1. Open the event and click **Cancel registration** ⟦?⟧, confirm.
-   Expected: "Your registration is cancelled." ⟦?⟧
+1. Open `/events/<event_id>/participants`, click **Cancel registration** and confirm "Cancel your
+   registration?". Expected: "Your registration is cancelled."
 2. Check that the seat was given away in the same step:
    ```sql
    SELECT u.username, r.status
@@ -643,8 +654,8 @@ first user (confirmed).
    -- first user: cancelled, second user: confirmed
    ```
    The number of confirmed registrations is the same as before, and the cancelled row still exists.
-3. Log in as the second user. Expected: the event shows him as confirmed, and his dashboard lists the
-   event under upcoming events with the status "confirmed".
+3. Log in as the second user. Expected: the page shows him as **Confirmed** ("You have a seat."), and his
+   dashboard lists the event under **My upcoming game nights** with the registration **Confirmed**.
 4. With a longer waitlist: after the cancellation, the user who was at position 2 is at position 1 (Q-06).
 
 **Rules to try**
@@ -653,35 +664,61 @@ first user (confirmed).
 |---|---|
 | A waitlisted user cancels | His row becomes cancelled, nobody is promoted, the others move up one position |
 | A confirmed user cancels and nobody is waitlisted | One more free seat, nobody is promoted |
-| The host cancels his own registration | `TODO(ahmet)`: decide whether this is allowed or refused, and document the message ⟦?⟧ |
-| Cancelling after the event has started | `TODO(ahmet)`: decide and document ⟦?⟧ |
-| Cancelling someone else's registration (edited request) | Refused, nothing changes |
+| The host cancels his own registration | No **Cancel registration** button for the host. An edited request gets "The host cannot cancel the registration. Cancel the game night instead." |
+| Cancelling after the event has started | No button. An edited request gets "The game night has already started, so the registration cannot be cancelled." |
+| Cancelling without an active registration (edited request) | "You have no active registration for this game night." |
+| Cancelling someone else's registration | Not possible: the route cancels only the registration of the logged-in user |
 
 ### FR-16 Participant list, removal, attendance
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(ahmet)`: when the page exists (issue #29), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
+> [!NOTE]
+> Written by Efe from the merged page of #73 (`app/registrations/` and
+> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
+> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
 
-**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event without
-marked attendance. `TODO(ahmet)`: add the two queries that find these events and their hosts.
+**Start:** logged in as the host of an upcoming event with a waitlist, and later as the host of a past event:
+
+```sql
+-- An upcoming event with a confirmed participant besides the host and a waitlist, and its host.
+SELECT e.event_id, hu.username AS host
+FROM events e
+JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+WHERE e.status = 'scheduled' AND e.start_time > now()
+  AND EXISTS (SELECT 1 FROM event_registrations r
+              WHERE r.event_id = e.event_id AND r.status = 'waitlisted')
+  AND EXISTS (SELECT 1 FROM event_registrations r
+              WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id)
+ORDER BY e.start_time LIMIT 1;
+
+-- A past event with at least two confirmed participants besides the host, and its host.
+SELECT e.event_id, hu.username AS host
+FROM events e
+JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+WHERE e.status = 'scheduled' AND e.start_time < now()
+  AND (SELECT COUNT(*) FROM event_registrations r
+       WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id) >= 2
+ORDER BY e.start_time DESC LIMIT 1;   -- passwords: password123
+```
 
 **Steps and expected results**
 
-1. Open the participant list of the upcoming event `/events/<event_id>/participants` ⟦?⟧.
-   Expected: the confirmed participants with their past attendance and no-shows at other events and their
-   no-show rate (Q-07), and below them the waitlist with positions (Q-06). A participant without history
-   has an empty rate, not 0 %.
+1. Open `/events/<event_id>/participants` of the upcoming event.
+   Expected: under **Participants** the confirmed members with **Attended before**, **No-shows before** and
+   **No-show rate** (Q-07), and under **Waitlist** the waiting members with their **Position** (Q-06). A
+   participant without history has the rate "–", not 0 %. Members who are not the host see the same page
+   without these three columns and without the host's buttons.
 2. Compare one participant with Q-07 in `db/sql/ahmet_registrations.sql`: the numbers are the same.
-3. Remove ⟦?⟧ a confirmed participant. Expected: his registration is deleted, and the first user on the
+3. Click **Remove** next to a confirmed participant and confirm. Expected: "Participant removed. The first
+   member on the waitlist now has the seat." His registration is deleted, and the first user on the
    waitlist is confirmed in the same step.
    ```sql
    SELECT COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, e.max_players
    FROM event_registrations r JOIN events e ON e.event_id = r.event_id
    WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
    ```
-4. Open the past event and mark ⟦?⟧ one participant as attended and one as a no-show.
-   Expected: both values are saved and shown.
+4. Open `/events/<past event_id>/participants` of the past event. Each participant has **Attended** or
+   **No-show** to choose and **Save attendance**. Mark one participant as **No-show** and save.
+   Expected: "Attendance saved." and **No-show** in the participant's **Attendance** column.
    ```sql
    SELECT u.username, r.attendance FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <past event_id> AND r.attendance IS NOT NULL;
@@ -692,11 +729,13 @@ marked attendance. `TODO(ahmet)`: add the two queries that find these events and
 
 | Input | Refused by | Expected |
 |---|---|---|
-| Marking attendance for a waitlisted or cancelled registration | `CHECK event_registrations_attendance_confirmed` | Refused; only confirmed rows are offered ⟦?⟧ |
-| An attendance value outside attended / no_show (edited request) | `CHECK (attendance IN (...))` | Refused |
-| Marking attendance before the event has started | `TODO(ahmet)`: not a database rule. Decide and document | ⟦?⟧ |
-| Opening the participant list as a user who is not the host | Host only | 403 ⟦?⟧ |
-| The host removes himself | `TODO(ahmet)`: decide and document | ⟦?⟧ |
+| Marking attendance for a waitlisted or cancelled registration (edited request) | The update's `r.status = 'confirmed'` and `CHECK event_registrations_attendance_confirmed` | "The host can mark attendance only for confirmed participants, and only after the game night has started." |
+| An attendance value outside attended / no_show (edited request) | The route, then `CHECK (attendance IN (...))` | "Choose attended or no-show." |
+| Marking attendance before the event has started | The update's `e.start_time <= now()` | No attendance choice before the start. An edited request gets the message of the first row |
+| Opening the participant list as a user who is not the host | Q-07 is for the host only | The page opens, without the attendance history and without the host's buttons |
+| The host removes himself (edited request) | Check in the removal | "The host cannot be removed from his own game night." |
+| Removing a participant after the event has started | Check in the removal | No **Remove** button. An edited request gets "The game night has already started, so participants cannot be removed." |
+| Removing as a user who is not the host (edited request) | Check in the removal | "Only the host can remove participants." |
 
 ## Plays and reviews (Efe Bekteş)
 
