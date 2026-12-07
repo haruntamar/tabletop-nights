@@ -1,14 +1,23 @@
-# Takes the screenshots of the application from the seeded database.
+# Takes the screenshots of the application, and writes the database and Flask evidence of the Milestone 3
+# report (docs/milestone3/evidence), from a freshly seeded database.
 # It never runs by itself: a member starts it from the Actions tab (Run workflow) and chooses the branch.
-# The images are always offered as a download. With "commit" ticked they are also committed to that
+# The results are always offered as a download. With "commit" ticked they are also committed to that
 # branch, which must not be main.
 name: Screenshots
 
 on:
   workflow_dispatch:
     inputs:
+      screenshots:
+        description: "Take the screenshots"
+        type: boolean
+        default: true
+      evidence:
+        description: "Write the report evidence (psql transcripts and Flask logs)"
+        type: boolean
+        default: true
       commit:
-        description: "Commit the images to the chosen branch (not main)"
+        description: "Commit the results to the chosen branch (not main)"
         type: boolean
         default: false
 
@@ -43,22 +52,30 @@ jobs:
       - name: Create the tables and load the sample data
         run: python db/seed.py
       - name: Take the screenshots
+        if: inputs.screenshots
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.shots-tmp"
           TMPDIR="$GITHUB_WORKSPACE/.shots-tmp" python scripts/screenshots.py
           rm -rf "$GITHUB_WORKSPACE/.shots-tmp"
-      - name: Offer the images as a download
+      # After the screenshots, because the Flask part of the evidence writes to the database on purpose.
+      # A part that fails writes its error into its own file; the step is marked failed, the rest goes on.
+      - name: Write the report evidence
+        if: inputs.evidence
+        continue-on-error: true
+        run: python scripts/report_evidence.py
+      - name: Offer the results as a download
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: |
             docs/assets/app-*.png
             docs/milestone3/screenshots/*.png
-      - name: Commit the images to the chosen branch
+            docs/milestone3/evidence/*.txt
+      - name: Commit the results to the chosen branch
         if: inputs.commit && github.ref_name != 'main'
         run: |
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
-          git add docs/assets docs/milestone3/screenshots
-          git commit -m "Screenshots of the application from the seeded database" || echo "nothing to commit"
+          git add docs/assets docs/milestone3/screenshots docs/milestone3/evidence
+          git commit -m "Screenshots and report evidence from the seeded database" || echo "nothing to commit"
           git push origin "HEAD:${{ github.ref_name }}"

@@ -25,7 +25,7 @@ Blueprint `plays`, URL prefix `/plays`. Code: `app/plays/__init__.py` (routes), 
 ## Screenshots
 
 The pictures show the application with the sample data (`python db/seed.py`). They were taken on
-6 December 2026 by the Screenshots workflow with `python scripts/screenshots.py`, which renders each page as
+7 December 2026 by the Screenshots workflow with `python scripts/screenshots.py`, which renders each page as
 the logged-in member named in the table and photographs it with headless Chrome. Running the script again
 replaces them.
 

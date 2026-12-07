@@ -10,17 +10,10 @@ generated user has the password `password123`.
 A scenario passes when every expected result is seen. Run `python db/seed.py` again before repeating the
 scenarios, because they change data.
 
-> [!IMPORTANT]
-> **How to read the drafts.** FR-01 – FR-08 and FR-17 – FR-20 are finished and checked by their owners.
-> FR-09 – FR-16 are drafts for pages that do
-> not exist yet: the starting data, the SQL checks and the database rules are real, but
->
-> - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
-> - **`TODO(name)`** marks a decision or a missing step for that owner (`harun`, `osman`, `muhammet`,
->   `ahmet`). Search the file for `TODO(` to find every one.
->
-> Owners, or the AI tools they work with: complete your own sections in the pull request that builds the
-> page, remove the markers and the warning box, and change your rows in the status table to "written".
+> [!NOTE]
+> All twenty scenarios are written from the pages and checked by their owners. CI runs every SQL
+> block of this file on the seeded database (`tests/test_scenarios.py`), and every query that a
+> scenario starts from has to find a row.
 
 ## Status
 
@@ -502,7 +495,7 @@ SELECT venue_id, name, capacity FROM venues WHERE capacity BETWEEN 8 AND 16 ORDE
 
 **Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered for the event yet:
 
-```
+```sql
 SELECT e.event_id, hu.username AS host, pu.username AS participant, g.name AS game
 FROM events e
 JOIN users hu ON hu.user_id = e.host_id
@@ -517,10 +510,10 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the participant (`/dev/login-as`) and open `/events/<event_id>/participants`. Under **Games for this night**, choose `<game>` in the list below the table and click **Offer this game**. Expected: "Game offered. The host has to approve it." and the game is in the table with the participant as "Brought by" and the badge **Waiting for the host**.
+1. Log in as the participant and open `/events/<event_id>/participants`. Under **Games for this night**, choose `<game>` in the list below the table and click **Offer this game**. Expected: "Game offered. The host has to approve it." and the game is in the table with the participant as "Brought by" and the badge **Waiting for the host**.
 2. Log in as the host, open the same page and click **Approve** on that row. Expected: "Game approved." and the badge **Approved**.
 
-   ```
+   ```sql
    SELECT g.name, eg.status FROM event_games eg
    JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
    WHERE eg.event_id = <event_id>;
@@ -547,7 +540,7 @@ The host's own copies are approved at once; an attendee's copy starts as "pendin
 
 **Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
 
-```
+```sql
 SELECT e.event_id, e.max_players,
        COUNT(r.user_id) FILTER (WHERE r.status = 'confirmed') AS confirmed
 FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
@@ -564,11 +557,11 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the first user (`/dev/login-as`), open `/events/<event_id>/participants` and click **Register**. Expected: "You are registered." The page shows the badge **Confirmed** and "You have a seat.", and the heading shows 0 free seats.
+1. Log in as the first user, open `/events/<event_id>/participants` and click **Register**. Expected: "You are registered." The page shows the badge **Confirmed** and "You have a seat.", and the heading shows 0 free seats.
 2. Log in as the second user and open the same page. The button now reads **Join the waitlist**. Click it. Expected: "The event is full. You are number 1 on the waitlist." and the badge **On the waitlist** with "You are number 1 in the queue."
 3. Check that the limit holds:
 
-   ```
+   ```sql
    SELECT e.max_players,
           COUNT(*) FILTER (WHERE r.status = 'confirmed')  AS confirmed,
           COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted
@@ -580,7 +573,7 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
 
 **Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for an event with one free seat. Run the first three lines in session A, then the same in session B: B waits at the `FOR UPDATE` until A commits, and then becomes waitlisted.
 
-```
+```sql
 BEGIN;
 SELECT event_id FROM events WHERE event_id = <event_id> FOR UPDATE;
 -- the INSERT ... SELECT ... CASE of FR-14 from db/sql/ahmet_registrations.sql, with this user's id
@@ -608,7 +601,7 @@ Expected: one confirmed and one waitlisted, never two confirmed.
 1. Open `/events/<event_id>/participants` and click **Cancel registration**, confirm. Expected: "Your registration is cancelled."
 2. Check that the seat was given away in the same step:
 
-   ```
+   ```sql
    SELECT u.username, r.status
    FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <event_id> AND u.username IN ('<first user>', '<second user>');
@@ -633,9 +626,9 @@ Expected: one confirmed and one waitlisted, never two confirmed.
 
 ### FR-16 Participant list, removal, attendance
 
-**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event without marked attendance. Find them:
+**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event with participants. Find them:
 
-```
+```sql
 -- an upcoming event with a waitlist, and its host
 SELECT e.event_id, hu.username AS host
 FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
@@ -644,12 +637,13 @@ WHERE e.status = 'scheduled' AND e.start_time > now()
               WHERE r.event_id = e.event_id AND r.status = 'waitlisted')
 ORDER BY e.start_time LIMIT 1;   -- password: password123
 
--- a past event whose attendance is not marked yet, and its host
+-- a past event with at least two confirmed participants besides the host, and its host
+-- (the sample data marks attendance at every past event, step 4 changes it)
 SELECT e.event_id, hu.username AS host
 FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
 WHERE e.status = 'scheduled' AND e.start_time < now()
-  AND EXISTS (SELECT 1 FROM event_registrations r
-              WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.attendance IS NULL)
+  AND (SELECT COUNT(*) FROM event_registrations r
+       WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id) >= 2
 ORDER BY e.start_time DESC LIMIT 1;   -- password: password123
 ```
 
@@ -659,7 +653,7 @@ ORDER BY e.start_time DESC LIMIT 1;   -- password: password123
 2. Compare one participant with Q-07 in `db/sql/ahmet_registrations.sql`: the numbers are the same.
 3. Click **Remove** next to a confirmed participant and confirm. Expected: "Participant removed. The first member on the waitlist now has the seat." His registration is deleted, and the first user on the waitlist is confirmed in the same step.
 
-   ```
+   ```sql
    SELECT COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, e.max_players
    FROM event_registrations r JOIN events e ON e.event_id = r.event_id
    WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
@@ -667,7 +661,7 @@ ORDER BY e.start_time DESC LIMIT 1;   -- password: password123
 
 4. Open the page of the past event as its host. In a row choose **Attended** or **No-show** and click **Save attendance**. Expected: "Attendance saved." and the column **Attendance** shows the value. Do it for one participant of each kind.
 
-   ```
+   ```sql
    SELECT u.username, r.attendance FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <past event_id> AND r.attendance IS NOT NULL;
    ```

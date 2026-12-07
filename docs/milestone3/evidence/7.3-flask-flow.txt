@@ -1,0 +1,414 @@
+Requests through the Flask application on the seeded PostgreSQL 16 database, sent with Flask's test
+client by scripts/report_evidence.py.   07 December 2026, 20:22 Istanbul time
+For every request the log shows the view function, every SQL statement that the request ran through
+psycopg2 in the order it ran (with the values bound to its parameters, on one line, and the name of the
+statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
+Lines starting with "database" are SELECTs on a separate connection that show the effect in the tables.
+Left out of each request: SET TIME ZONE, which every connection runs once, and the query that reads the
+logged-in member's row. Every member logs in on the login page (/auth/login) with his password before his
+first request. Flow 4 shows that login, the others leave it out.
+
+== 1. Catalog search (FR-05, Q-03): reading through Flask ==================================================
+GET /games/?q=ticket   as a guest
+  view      app.catalog.list_games()
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players, g.min_playtime, g.max_playtime, g.min_age, COALESCE(o.owner_count, 0) AS owner_count, r.avg_r…
+            = CATALOG_SEARCH_SQL in app/catalog/queries.py
+  SQL       SELECT category_id, name FROM categories ORDER BY name
+            = CATEGORIES_SQL in app/catalog/queries.py
+  answer    200 OK, page "Game catalog | TableTop Nights"
+  page      6 games found
+  page      lists 6: Ticket to Ride, Ticket to Ride: Europe, Ticket to Ride: Amsterdam, Ticket to Ride: First Journey, Ticket to Ride: London, Ticket to Ride: Nordic Countries
+  database  SELECT game_id, name FROM games WHERE name ILIKE '%ticket%' ORDER BY name
+            game_id = 3, name = Ticket to Ride
+            game_id = 505, name = Ticket to Ride: Amsterdam
+            game_id = 4, name = Ticket to Ride: Europe
+            game_id = 389, name = Ticket to Ride: First Journey
+            game_id = 504, name = Ticket to Ride: London
+            game_id = 228, name = Ticket to Ride: Nordic Countries
+
+== 2. Add a game to the own collection (FR-07): a write, then the UNIQUE constraint ========================
+  database  SELECT COUNT(*) AS copies FROM collection_items WHERE user_id = 2 AND game_id = 2
+            copies = 0
+POST /collection/add   as Demo Oyuncu (user 2, user)
+  view      app.collection.add_item()
+  SQL       INSERT INTO collection_items (user_id, game_id, condition, note) VALUES (2, 2, 'good', 'Added through Flask for the report')
+            = INSERT_ITEM_SQL in app/collection/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /collection/
+GET /collection/   as Demo Oyuncu (user 2, user)
+  view      app.collection.my_collection()
+  SQL       SELECT ci.item_id, ci.condition, ci.note, ci.added_at, g.game_id, g.name, g.min_players, g.max_players, g.max_playtime FROM collection_items ci JOIN games g ON g.game_id…
+            = COLLECTION_SQL in app/collection/queries.py
+  SQL       SELECT game_id, name FROM games WHERE game_id NOT IN (SELECT game_id FROM collection_items WHERE user_id = 2) ORDER BY name
+            = GAMES_NOT_OWNED_SQL in app/collection/queries.py
+  answer    200 OK, page "My collection | TableTop Nights"
+  message   [success] Game added to your collection.
+  database  SELECT item_id, user_id, game_id, condition, note FROM collection_items WHERE user_id = 2 AND game_id = 2
+            item_id = 1145, user_id = 2, game_id = 2, condition = good, note = Added through Flask for the report
+The same game again: UNIQUE (user_id, game_id) refuses it, and the form says why next to the field.
+POST /collection/add   as Demo Oyuncu (user 2, user)
+  view      app.collection.add_item()
+  SQL       INSERT INTO collection_items (user_id, game_id, condition, note) VALUES (2, 2, 'good', 'Added through Flask for the report')
+            = INSERT_ITEM_SQL in app/collection/queries.py
+            ROLLBACK
+  SQL       SELECT ci.item_id, ci.condition, ci.note, ci.added_at, g.game_id, g.name, g.min_players, g.max_players, g.max_playtime FROM collection_items ci JOIN games g ON g.game_id…
+            = COLLECTION_SQL in app/collection/queries.py
+  SQL       SELECT game_id, name FROM games WHERE game_id NOT IN (SELECT game_id FROM collection_items WHERE user_id = 2) ORDER BY name
+            = GAMES_NOT_OWNED_SQL in app/collection/queries.py
+  answer    400 BAD REQUEST, page "My collection | TableTop Nights"
+  field     game_id: This game is already in your collection.
+  database  SELECT COUNT(*) AS copies FROM collection_items WHERE user_id = 2 AND game_id = 2
+            copies = 1
+
+== 3. Register an account (FR-01): users and user_profiles in one transaction ==============================
+  database  SELECT u.user_id, u.username, u.email, u.role, u.is_active, p.display_name, p.district FROM users u JOIN user_profiles p ON p.user_id = u.user_id WHERE u.username = 'report_member'
+            (no rows)
+POST /auth/register   as a guest
+  view      app.auth.register()
+  SQL       INSERT INTO users (username, email, password_hash) VALUES ('report_member', lower('Report.Member@example.com'), '<password hash>') RETURNING user_id
+            = register_user() in app/auth/queries.py
+  SQL       INSERT INTO user_profiles (user_id, display_name, city, district, experience_level) VALUES (104, 'Report Member', 'İstanbul', 'Kadıköy', 'beginner')
+            = register_user() in app/auth/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /
+GET /   as Report Member, now logged in
+  view      app.main.index()
+  SQL       SELECT 'users' AS table_name, COUNT(*) AS row_count FROM users UNION ALL SELECT 'user_profiles' AS table_name, COUNT(*) AS row_count FROM user_profiles UNION ALL SELECT …
+            = TABLE_COUNTS_SQL in app/main/queries.py
+  SQL       SELECT version() AS version, current_database() AS db, now() AS now
+            = DATABASE_INFO_SQL in app/main/queries.py
+  SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.experience_level, e.max_players, v.name AS venue, v.district, v.venue_type, hp.display_name AS host, COUNT(r.user…
+            = NEXT_EVENTS_SQL in app/main/queries.py
+  SQL       SELECT p.user_id, p.display_name, p.district, COUNT(*) AS plays, SUM(CASE WHEN pr.is_winner THEN 1 ELSE 0 END) AS wins, ROUND(100.0 * SUM(CASE WHEN pr.is_winner THEN 1 E…
+            = HALL_OF_FAME_SQL in app/main/queries.py
+  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
+            = GAME_STATS_SQL in app/plays/queries.py
+  SQL       SELECT (ps.started_at AT TIME ZONE 'Europe/Istanbul')::date AS day, COUNT(*) AS plays, COUNT(DISTINCT ps.game_id) AS games FROM play_sessions ps WHERE ps.started_at >= d…
+            = ACTIVITY_SQL in app/main/queries.py
+  SQL       SELECT ps.session_id, ps.started_at, ps.duration_minutes, g.game_id, g.name AS game, e.title AS event_title, v.district, n.n_players, w.display_name AS winner, wr.score …
+            = RECENT_PLAYS_SQL in app/main/queries.py
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players, g.min_playtime, g.max_playtime, g.min_age, o.owners, r.avg_rating, COALESCE(pl.times_played, …
+            = RANDOM_GAME_SQL in app/main/queries.py
+  answer    200 OK, page "Board game nights in Istanbul | TableTop Nights"
+  message   [success] Account created. Welcome!
+  database  SELECT u.user_id, u.username, u.email, u.role, u.is_active, p.display_name, p.district FROM users u JOIN user_profiles p ON p.user_id = u.user_id WHERE u.username = 'report_member'
+            user_id = 104, username = report_member, email = report.member@example.com, role = user, is_active = True, display_name = Report Member, district = Kadıköy
+The same username from another browser: UNIQUE users.username refuses it, nothing is inserted.
+POST /auth/register   as a guest
+  view      app.auth.register()
+  SQL       INSERT INTO users (username, email, password_hash) VALUES ('report_member', lower('another@example.com'), '<password hash>') RETURNING user_id
+            = register_user() in app/auth/queries.py
+            ROLLBACK
+  answer    400 BAD REQUEST, page "Register · TableTop Nights"
+  field     username: This username is taken.
+  database  SELECT COUNT(*) AS accounts FROM users WHERE username = 'report_member' OR email = 'another@example.com'
+            accounts = 1
+
+== 4. Log in and out (FR-02): a wrong password, then the right one =========================================
+POST /auth/login   as a guest
+  view      app.auth.login()
+  SQL       SELECT user_id, username, email, password_hash, role, is_active FROM users WHERE username = 'report_member' OR email = lower('report_member')
+            = find_user_for_login() in app/auth/queries.py
+  answer    400 BAD REQUEST, page "Log in · TableTop Nights"
+  message   [danger] Wrong username or password.
+POST /auth/login   as a guest
+  view      app.auth.login()
+  SQL       SELECT user_id, username, email, password_hash, role, is_active FROM users WHERE username = 'report_member' OR email = lower('report_member')
+            = find_user_for_login() in app/auth/queries.py
+  SQL       UPDATE users SET last_login_at = now() WHERE user_id = 104 AND is_active
+            = record_login() in app/auth/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /
+GET /   as Report Member, now logged in
+  view      app.main.index()
+  SQL       SELECT 'users' AS table_name, COUNT(*) AS row_count FROM users UNION ALL SELECT 'user_profiles' AS table_name, COUNT(*) AS row_count FROM user_profiles UNION ALL SELECT …
+            = TABLE_COUNTS_SQL in app/main/queries.py
+  SQL       SELECT version() AS version, current_database() AS db, now() AS now
+            = DATABASE_INFO_SQL in app/main/queries.py
+  SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.experience_level, e.max_players, v.name AS venue, v.district, v.venue_type, hp.display_name AS host, COUNT(r.user…
+            = NEXT_EVENTS_SQL in app/main/queries.py
+  SQL       SELECT p.user_id, p.display_name, p.district, COUNT(*) AS plays, SUM(CASE WHEN pr.is_winner THEN 1 ELSE 0 END) AS wins, ROUND(100.0 * SUM(CASE WHEN pr.is_winner THEN 1 E…
+            = HALL_OF_FAME_SQL in app/main/queries.py
+  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
+            = GAME_STATS_SQL in app/plays/queries.py
+  SQL       SELECT (ps.started_at AT TIME ZONE 'Europe/Istanbul')::date AS day, COUNT(*) AS plays, COUNT(DISTINCT ps.game_id) AS games FROM play_sessions ps WHERE ps.started_at >= d…
+            = ACTIVITY_SQL in app/main/queries.py
+  SQL       SELECT ps.session_id, ps.started_at, ps.duration_minutes, g.game_id, g.name AS game, e.title AS event_title, v.district, n.n_players, w.display_name AS winner, wr.score …
+            = RECENT_PLAYS_SQL in app/main/queries.py
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players, g.min_playtime, g.max_playtime, g.min_age, o.owners, r.avg_rating, COALESCE(pl.times_played, …
+            = RANDOM_GAME_SQL in app/main/queries.py
+  answer    200 OK, page "Board game nights in Istanbul | TableTop Nights"
+  message   [success] Logged in.
+  database  SELECT username, last_login_at FROM users WHERE username = 'report_member'
+            username = report_member, last_login_at = 2026-12-07 20:22:24.393309+03:00
+POST /auth/logout   as Report Member
+  view      app.auth.logout()
+  answer    302 FOUND, redirect to /
+
+== 5. Register for a full game night (FR-14, NFR-07): the waitlist =========================================
+  database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
+            seats = 9, confirmed = 9, waitlisted = 1
+POST /events/145/register   as Oğuz Şahin (user 5, user)
+  view      app.registrations.register()
+  SQL       SELECT event_id, host_id, start_time <= now() AS has_started, status FROM events WHERE event_id = 145 FOR UPDATE
+            = LOCK_EVENT_SQL in app/registrations/queries.py
+  SQL       SELECT status FROM event_registrations WHERE event_id = 145 AND user_id = 5
+            = CURRENT_STATUS_SQL in app/registrations/queries.py
+  SQL       INSERT INTO event_registrations (event_id, user_id, status) SELECT e.event_id, 5::int, CASE WHEN (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.event_i…
+            = REGISTER_SQL in app/registrations/queries.py
+  SQL       SELECT waitlist_position FROM ( SELECT r.user_id, ROW_NUMBER() OVER (PARTITION BY r.event_id ORDER BY r.registered_at) AS waitlist_position FROM event_registrations r WH…
+            = POSITION_SQL in app/registrations/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /events/145/participants
+GET /events/145/participants   as Oğuz Şahin (user 5, user)
+  view      app.registrations.participants()
+  SQL       SELECT e.event_id, e.title, e.description, e.start_time, e.end_time, e.status, e.max_players, e.host_id, v.name AS venue, v.district, hp.display_name AS host_name, e.sta…
+            = EVENT_SQL in app/registrations/queries.py
+  SQL       SELECT status, attendance FROM event_registrations WHERE event_id = 145 AND user_id = 5
+            = MY_REGISTRATION_SQL in app/registrations/queries.py
+  SQL       SELECT ci.item_id, g.name FROM collection_items ci JOIN games g ON g.game_id = ci.game_id WHERE ci.user_id = 5 AND NOT EXISTS (SELECT 1 FROM event_games eg WHERE eg.even…
+            = MY_COPIES_SQL in app/registrations/queries.py
+  SQL       SELECT r.user_id, p.display_name, r.attendance FROM event_registrations r JOIN user_profiles p ON p.user_id = r.user_id WHERE r.event_id = 145 AND r.status = 'confirmed'…
+            = CONFIRMED_SQL in app/registrations/queries.py
+  SQL       SELECT r.user_id, p.display_name, r.status, r.registered_at, ROW_NUMBER() OVER (PARTITION BY r.event_id ORDER BY r.registered_at) AS waitlist_position FROM event_registr…
+            = WAITLIST_SQL in app/registrations/queries.py
+  SQL       SELECT eg.item_id, eg.status, g.name AS game, ci.user_id AS owner_id, p.display_name AS owner_name FROM event_games eg JOIN collection_items ci ON ci.item_id = eg.item_i…
+            = EVENT_GAMES_SQL in app/registrations/queries.py
+  answer    200 OK, page "Üsküdar Masa Oyunu Buluşması: seats and games · TableTop Nights"
+  message   [info] The event is full. You are number 2 on the waitlist.
+  database  SELECT event_id, user_id, status, registered_at FROM event_registrations WHERE event_id = 145 AND user_id = 5
+            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 20:22:24.625860+03:00
+  database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
+            seats = 9, confirmed = 9, waitlisted = 2
+
+== 6. Cancel a seat (FR-15, NFR-08): the first on the waitlist gets it in the same transaction =============
+  database  SELECT user_id, status FROM event_registrations WHERE event_id = 145 AND user_id IN (33, 1) ORDER BY user_id
+            user_id = 1, status = waitlisted
+            user_id = 33, status = confirmed
+POST /events/145/cancel   as Eymen Ünal (user 33, user)
+  view      app.registrations.cancel()
+  SQL       SELECT event_id, host_id, start_time <= now() AS has_started, status FROM events WHERE event_id = 145 FOR UPDATE
+            = LOCK_EVENT_SQL in app/registrations/queries.py
+  SQL       SELECT status FROM event_registrations WHERE event_id = 145 AND user_id = 33
+            = CURRENT_STATUS_SQL in app/registrations/queries.py
+  SQL       UPDATE event_registrations SET status = 'cancelled', attendance = NULL, updated_at = now() WHERE event_id = 145 AND user_id = 33
+            = CANCEL_SQL in app/registrations/queries.py
+  SQL       UPDATE event_registrations SET status = 'confirmed', updated_at = now() WHERE (event_id, user_id) = ( SELECT event_id, user_id FROM event_registrations WHERE event_id = …
+            = PROMOTE_SQL in app/registrations/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /events/145/participants
+GET /events/145/participants   as Eymen Ünal (user 33, user)
+  view      app.registrations.participants()
+  SQL       SELECT e.event_id, e.title, e.description, e.start_time, e.end_time, e.status, e.max_players, e.host_id, v.name AS venue, v.district, hp.display_name AS host_name, e.sta…
+            = EVENT_SQL in app/registrations/queries.py
+  SQL       SELECT status, attendance FROM event_registrations WHERE event_id = 145 AND user_id = 33
+            = MY_REGISTRATION_SQL in app/registrations/queries.py
+  SQL       SELECT ci.item_id, g.name FROM collection_items ci JOIN games g ON g.game_id = ci.game_id WHERE ci.user_id = 33 AND NOT EXISTS (SELECT 1 FROM event_games eg WHERE eg.eve…
+            = MY_COPIES_SQL in app/registrations/queries.py
+  SQL       SELECT r.user_id, p.display_name, r.attendance FROM event_registrations r JOIN user_profiles p ON p.user_id = r.user_id WHERE r.event_id = 145 AND r.status = 'confirmed'…
+            = CONFIRMED_SQL in app/registrations/queries.py
+  SQL       SELECT r.user_id, p.display_name, r.status, r.registered_at, ROW_NUMBER() OVER (PARTITION BY r.event_id ORDER BY r.registered_at) AS waitlist_position FROM event_registr…
+            = WAITLIST_SQL in app/registrations/queries.py
+  SQL       SELECT eg.item_id, eg.status, g.name AS game, ci.user_id AS owner_id, p.display_name AS owner_name FROM event_games eg JOIN collection_items ci ON ci.item_id = eg.item_i…
+            = EVENT_GAMES_SQL in app/registrations/queries.py
+  answer    200 OK, page "Üsküdar Masa Oyunu Buluşması: seats and games · TableTop Nights"
+  message   [success] Your registration is cancelled.
+  database  SELECT user_id, status FROM event_registrations WHERE event_id = 145 AND user_id IN (33, 1) ORDER BY user_id
+            user_id = 1, status = confirmed
+            user_id = 33, status = cancelled
+  database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
+            seats = 9, confirmed = 9, waitlisted = 1
+
+== 7. Record a play (FR-17): the play and its results in one transaction ===================================
+  database  SELECT COUNT(*) AS plays_of_the_night FROM play_sessions WHERE event_id = 106
+            plays_of_the_night = 8
+POST /plays/events/106/new   as Furkan Yılmaz (user 60, user)
+  view      app.plays.record_play()
+  SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.status, e.host_id, v.name AS venue, v.district, hp.display_name AS host_name, e.start_time <= now() AS has_starte…
+            = EVENT_SQL in app/plays/queries.py
+  SQL       SELECT game_id, name, min_players, max_players FROM games WHERE game_id = 23
+            = GAME_PLAYER_RANGE_SQL in app/plays/queries.py
+  SQL       INSERT INTO play_sessions (event_id, game_id, recorded_by, started_at, duration_minutes, notes) SELECT e.event_id, 23::int, 60::int, NULL::timestamptz, 40::smallint, 'Re…
+            = INSERT_SESSION_SQL in app/plays/queries.py
+  SQL       INSERT INTO play_results (session_id, user_id, score, is_winner) SELECT 541::int, x.user_id, x.score, x.user_id = 23::int FROM unnest(ARRAY[23,55]::int[], ARRAY[12,9]::i…
+            = INSERT_RESULTS_SQL in app/plays/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /plays/541
+GET /plays/541   as Furkan Yılmaz (user 60, user)
+  view      app.plays.play_detail()
+  SQL       SELECT ps.session_id, ps.event_id, ps.game_id, ps.recorded_by, ps.started_at, ps.duration_minutes, ps.notes, ps.created_at, g.name AS game, g.min_players, g.max_players,…
+            = SESSION_SQL in app/plays/queries.py
+  SQL       SELECT pr.user_id, p.display_name, pr.score, pr.is_winner FROM play_results pr JOIN user_profiles p ON p.user_id = pr.user_id WHERE pr.session_id = 541 ORDER BY pr.is_wi…
+            = SESSION_RESULTS_SQL in app/plays/queries.py
+  answer    200 OK, page "Love Letter at Avcılar Masa Oyunu Buluşması | TableTop Nights"
+  message   [success] Play recorded.
+  database  SELECT ps.session_id, ps.event_id, ps.game_id, ps.recorded_by, ps.duration_minutes, pr.user_id, pr.score, pr.is_winner FROM play_sessions ps JOIN play_results pr ON pr.session_id = ps.session_id WHERE ps.session_id = 541 ORDER BY pr.score DESC
+            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 23, score = 12, is_winner = True
+            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 55, score = 9, is_winner = False
+  database  SELECT COUNT(*) AS plays_of_the_night FROM play_sessions WHERE event_id = 106
+            plays_of_the_night = 9
+
+== 8. Review a game (FR-20): allowed after playing it, refused before ======================================
+POST /plays/games/23/review   as Asya Şimşek (user 23, user)
+  view      app.plays.save_review()
+  SQL       INSERT INTO game_reviews (user_id, game_id, rating, comment) SELECT 23::int, 23::int, 5::smallint, 'Written through Flask for the report'::varchar WHERE EXISTS (SELECT 1…
+            = SAVE_REVIEW_SQL in app/plays/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /plays/games/23
+GET /plays/games/23   as Asya Şimşek (user 23, user)
+  view      app.plays.game_statistics()
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players FROM games g WHERE g.game_id = 23
+            = GAME_SQL in app/plays/queries.py
+  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
+            = GAME_STATS_SQL in app/plays/queries.py
+  SQL       SELECT ps.session_id, ps.started_at, ps.duration_minutes, e.event_id, e.title AS event_title, COUNT(pr.user_id) AS n_players, string_agg(p.display_name, ', ' ORDER BY p.…
+            = GAME_RECENT_SESSIONS_SQL in app/plays/queries.py
+  SQL       SELECT ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS n FROM game_reviews WHERE game_id = 23
+            = GAME_RATING_SQL in app/catalog/queries.py
+  SQL       SELECT gr.user_id, p.display_name, gr.rating, gr.comment, gr.created_at, gr.updated_at FROM game_reviews gr JOIN user_profiles p ON p.user_id = gr.user_id WHERE gr.game_…
+            = GAME_REVIEWS_SQL in app/plays/queries.py
+  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 23 AND game_id = 23
+            = MY_REVIEW_SQL in app/plays/queries.py
+  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 23 AND ps.game_id = 23) AS has_played
+            = HAS_PLAYED_SQL in app/plays/queries.py
+  answer    200 OK, page "Love Letter, plays and reviews | TableTop Nights"
+  message   [success] Review saved.
+  database  SELECT user_id, game_id, rating, comment FROM game_reviews WHERE user_id = 23 AND game_id = 23
+            user_id = 23, game_id = 23, rating = 5, comment = Written through Flask for the report
+POST /plays/games/23/review   as Demo Oyuncu (user 2, user)
+  view      app.plays.save_review()
+  SQL       INSERT INTO game_reviews (user_id, game_id, rating, comment) SELECT 2::int, 23::int, 1::smallint, 'Never played it'::varchar WHERE EXISTS (SELECT 1 FROM play_results pr …
+            = SAVE_REVIEW_SQL in app/plays/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /plays/games/23
+GET /plays/games/23   as Demo Oyuncu (user 2, user)
+  view      app.plays.game_statistics()
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players FROM games g WHERE g.game_id = 23
+            = GAME_SQL in app/plays/queries.py
+  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
+            = GAME_STATS_SQL in app/plays/queries.py
+  SQL       SELECT ps.session_id, ps.started_at, ps.duration_minutes, e.event_id, e.title AS event_title, COUNT(pr.user_id) AS n_players, string_agg(p.display_name, ', ' ORDER BY p.…
+            = GAME_RECENT_SESSIONS_SQL in app/plays/queries.py
+  SQL       SELECT ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS n FROM game_reviews WHERE game_id = 23
+            = GAME_RATING_SQL in app/catalog/queries.py
+  SQL       SELECT gr.user_id, p.display_name, gr.rating, gr.comment, gr.created_at, gr.updated_at FROM game_reviews gr JOIN user_profiles p ON p.user_id = gr.user_id WHERE gr.game_…
+            = GAME_REVIEWS_SQL in app/plays/queries.py
+  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 2 AND game_id = 23
+            = MY_REVIEW_SQL in app/plays/queries.py
+  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 2 AND ps.game_id = 23) AS has_played
+            = HAS_PLAYED_SQL in app/plays/queries.py
+  answer    200 OK, page "Love Letter, plays and reviews | TableTop Nights"
+  message   [warning] You can review a game only after you have played it.
+  database  SELECT COUNT(*) AS reviews FROM game_reviews WHERE user_id = 2 AND game_id = 23
+            reviews = 0
+
+== 9. Statistics of the game (FR-19, Q-08): the new play is counted ========================================
+GET /plays/games/23   as Asya Şimşek (user 23, user)
+  view      app.plays.game_statistics()
+  SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players FROM games g WHERE g.game_id = 23
+            = GAME_SQL in app/plays/queries.py
+  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
+            = GAME_STATS_SQL in app/plays/queries.py
+  SQL       SELECT ps.session_id, ps.started_at, ps.duration_minutes, e.event_id, e.title AS event_title, COUNT(pr.user_id) AS n_players, string_agg(p.display_name, ', ' ORDER BY p.…
+            = GAME_RECENT_SESSIONS_SQL in app/plays/queries.py
+  SQL       SELECT ROUND(AVG(rating), 2) AS avg_rating, COUNT(*) AS n FROM game_reviews WHERE game_id = 23
+            = GAME_RATING_SQL in app/catalog/queries.py
+  SQL       SELECT gr.user_id, p.display_name, gr.rating, gr.comment, gr.created_at, gr.updated_at FROM game_reviews gr JOIN user_profiles p ON p.user_id = gr.user_id WHERE gr.game_…
+            = GAME_REVIEWS_SQL in app/plays/queries.py
+  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 23 AND game_id = 23
+            = MY_REVIEW_SQL in app/plays/queries.py
+  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 23 AND ps.game_id = 23) AS has_played
+            = HAS_PLAYED_SQL in app/plays/queries.py
+  answer    200 OK, page "Love Letter, plays and reviews | TableTop Nights"
+  page      Plays 9
+  database  SELECT COUNT(*) AS times_played FROM play_sessions WHERE game_id = 23
+            times_played = 9
+
+== 10. Members and the monthly report (FR-04, Q-01, Q-02): an admin suspends the new member ================
+GET /admin/users?q=report   as Site Admin (user 1, admin)
+  view      app.admin.users()
+  SQL       SELECT u.user_id, u.username, u.email, p.display_name, u.role, u.is_active, COALESCE(h.hosted, 0) AS events_hosted, COALESCE(a.attended, 0) AS events_attended, COALESCE(…
+            = list_users() in app/admin/queries.py
+  answer    200 OK, page "Admin · Users · TableTop Nights"
+  page      1 users found
+POST /admin/users/104/toggle-active   as Site Admin (user 1, admin)
+  view      app.admin.toggle_active()
+  SQL       SELECT user_id, username, role, is_active FROM users WHERE user_id = 104
+            = get_user() in app/admin/queries.py
+  SQL       UPDATE users SET is_active = false WHERE user_id = 104
+            = set_active() in app/admin/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /admin/users
+GET /admin/users   as Site Admin (user 1, admin)
+  view      app.admin.users()
+  SQL       SELECT u.user_id, u.username, u.email, p.display_name, u.role, u.is_active, COALESCE(h.hosted, 0) AS events_hosted, COALESCE(a.attended, 0) AS events_attended, COALESCE(…
+            = list_users() in app/admin/queries.py
+  answer    200 OK, page "Admin · Users · TableTop Nights"
+  message   [success] User report_member suspended.
+  database  SELECT username, is_active FROM users WHERE user_id = 104
+            username = report_member, is_active = False
+The suspended member tries to log in with the right password.
+POST /auth/login   as a guest
+  view      app.auth.login()
+  SQL       SELECT user_id, username, email, password_hash, role, is_active FROM users WHERE username = 'report_member' OR email = lower('report_member')
+            = find_user_for_login() in app/auth/queries.py
+  answer    400 BAD REQUEST, page "Log in · TableTop Nights"
+  message   [danger] This account is suspended.
+GET /admin/report   as Site Admin (user 1, admin)
+  view      app.admin.report()
+  SQL       WITH m_users AS ( SELECT date_trunc('month', created_at) AS month, COUNT(*) AS new_users FROM users GROUP BY 1 ), m_events AS ( SELECT date_trunc('month', created_at) AS…
+            = monthly_report() in app/admin/queries.py
+  answer    200 OK, page "Admin · Monthly Report · TableTop Nights"
+  page      Monthly activity report
+
+== 11. Create a game night (FR-10, NFR-05): the capacity trigger, then the game night and its host =========
+More seats than the venue holds (5 at a venue for 4): the trigger events_capacity_check refuses the INSERT.
+POST /events/new   as Demo Oyuncu (user 2, user)
+  view      app.events.create_event()
+  SQL       SELECT venue_id, name, district, capacity FROM venues ORDER BY name
+            = ALL_VENUES_CHOICE_SQL in app/events/queries.py
+  SQL       INSERT INTO events (host_id, venue_id, title, description, start_time, end_time, max_players, experience_level) VALUES (2, 1, 'Report Night', 'Created through Flask for …
+            = INSERT_EVENT_SQL in app/events/queries.py
+            ROLLBACK
+  answer    400 BAD REQUEST, page "Create event | TableTop Nights"
+  field     max_players: Player limit exceeds the selected venue's capacity (max_players (5) exceeds the capacity of venue 1 (4)).
+The same game night with as many seats as the venue holds.
+POST /events/new   as Demo Oyuncu (user 2, user)
+  view      app.events.create_event()
+  SQL       SELECT venue_id, name, district, capacity FROM venues ORDER BY name
+            = ALL_VENUES_CHOICE_SQL in app/events/queries.py
+  SQL       INSERT INTO events (host_id, venue_id, title, description, start_time, end_time, max_players, experience_level) VALUES (2, 1, 'Report Night', 'Created through Flask for …
+            = INSERT_EVENT_SQL in app/events/queries.py
+  SQL       INSERT INTO event_registrations (event_id, user_id, status) VALUES (205, 2, 'confirmed')
+            = INSERT_HOST_REG_SQL in app/events/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /events/205
+GET /events/205   as Demo Oyuncu (user 2, user)
+  view      app.events.event_detail()
+  SQL       SELECT e.event_id, e.host_id, e.venue_id, e.title, e.description, e.start_time, e.end_time, e.max_players, e.experience_level, e.status, e.created_at, e.updated_at, (e.s…
+            = GET_EVENT_SQL in app/events/queries.py
+  SQL       SELECT g.game_id, g.name, eg.status, COALESCE(p.display_name, u.username) AS owner_name FROM event_games eg JOIN collection_items ci ON ci.item_id = eg.item_id JOIN game…
+            = EVENT_GAMES_SQL in app/events/queries.py
+  answer    200 OK, page "Report Night | TableTop Nights"
+  message   [success] Event created. You are registered as the host.
+  database  SELECT e.event_id, e.title, e.host_id, e.max_players, e.start_time, r.user_id AS registered, r.status FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 205
+            event_id = 205, title = Report Night, host_id = 2, max_players = 4, start_time = 2026-12-08 19:00:00+03:00, registered = 2, status = confirmed
+
+== 12. Upcoming game nights with filters (FR-12, Q-04) and venue popularity (Q-05) =========================
+GET /events/?district=Beyo%C4%9Flu&only_free=1   as a guest
+  view      app.events.list_events()
+  SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.experience_level, e.max_players, e.status, v.venue_id, v.name AS venue_name, v.district, COALESCE(p.display_name,…
+            = UPCOMING_EVENTS_SQL in app/events/queries.py
+  SQL       SELECT DISTINCT district FROM venues ORDER BY district
+            = ALL_DISTRICTS_SQL in app/events/queries.py
+  SQL       SELECT game_id, name FROM games ORDER BY name
+            = ALL_GAMES_SQL in app/events/queries.py
+  answer    200 OK, page "Upcoming game nights | TableTop Nights"
+  page      3 upcoming events found
+  database  SELECT COUNT(*) AS upcoming_with_free_seats FROM events e JOIN venues v ON v.venue_id = e.venue_id WHERE e.status = 'scheduled' AND e.start_time > now() AND v.district = 'Beyoğlu' AND e.max_players > (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.event_id AND r.status = 'confirmed')
+            upcoming_with_free_seats = 3
+GET /venues/popular   as a guest
+  view      app.events.popular_venues()
+  SQL       SELECT v.venue_id, v.name, v.venue_type, v.district, COUNT(e.event_id) AS events_held, ROUND(AVG(COALESCE(c.confirmed, 0)::numeric / e.max_players) * 100, 1) AS avg_fill…
+            = POPULAR_VENUES_SQL in app/events/queries.py
+  answer    200 OK, page "Popular venues | TableTop Nights"

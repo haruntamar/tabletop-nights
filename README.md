@@ -75,7 +75,7 @@ for the statement behind it.</sub>
 
 Seven pages of FR-17 – FR-20, as the most active member, the host of a game night, a member who has played a
 game without reviewing it, and an admin see them. The Screenshots workflow took them from the seeded database
-on 6 December.
+on 7 December.
 
 <table>
   <tr>
@@ -212,9 +212,9 @@ python -m pytest
 | `demo` | `demo123` | `user` |
 | any other sample member | `password123` | `user` |
 
-> [!WARNING]
-> Until the login page is merged, **Log in** in the navigation bar opens a temporary development login
-> (`/dev/login-as`), where you pick any member without a password. It is for local development only.
+> [!NOTE]
+> **Log in** in the navigation bar opens the login page (`/auth/login`), for the username or e-mail and the
+> password above. Four generated members are suspended on purpose (FR-04), and the login page says so.
 
 <details>
 <summary><b>All shortcut commands</b></summary>
@@ -429,11 +429,14 @@ tabletop-nights/
 │   ├── db.py                 one connection per request and the query helpers (raw SQL)
 │   ├── auth_helpers.py       current member, login_required, admin_required
 │   ├── main/                 home page drawn from live data, What to play tonight (/suggest)
+│   ├── auth/                 register, log in and out, profile and password (FR-01 – FR-03)
+│   ├── admin/                members (Q-01, FR-04) and the monthly report (Q-02)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
+│   ├── events/               venues, game nights, upcoming list (Q-04), venue popularity (Q-05)
+│   ├── registrations/        seats, waitlist (Q-06), attendance (Q-07), brought games
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
-│   ├── dev/                  temporary development login
 │   ├── static/               the theme (css/app.css) and the scripts of the pages
 │   ├── templates/            Jinja2 templates (base.html and one folder per blueprint)
 │   ├── requirements.txt      Python dependencies
@@ -451,10 +454,10 @@ tabletop-nights/
 │   ├── PLAN.md               progress and work plan
 │   ├── test-scenarios.md     one manual scenario per functional requirement
 │   ├── assets/               banner, figures and screenshots
-│   ├── milestones/           Milestone 1 proposal and Milestone 2 report
-│   ├── milestone3/           report sections of the members
+│   ├── milestones/           Milestone 1 proposal, Milestone 2 and 3 reports
+│   ├── milestone3/           report sections of the members, screenshots and the evidence of the report
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
-├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, screenshots
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, screenshots, report evidence
 ├── .github/                  CI and screenshot workflows, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
 ├── README.md
 ├── CITATION.cff              how to cite the project
@@ -502,7 +505,7 @@ flowchart LR
 |---|---|---|---|
 | 1 | [Project proposal](docs/milestones/milestone1.pdf) | Oct 2026 | ![submitted][submitted] |
 | 2 | [Database design report](docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf) with the ER diagram, the relational schema and the CRUD and query plan | Nov 2026 | ![submitted][submitted] |
-| 3 | Working application, with every area connected to Flask pages | 11 Dec 2026 | ![in progress][building] |
+| 3 | [Progress report](docs/milestones/BBF302E_Milestone3_ASLANLAR.docx) with the [database and Flask evidence](docs/milestone3/evidence), and the working application with every area connected to Flask pages | 11 Dec 2026 | ![in progress][building] |
 | 4 | Demo and documentation | 22 Dec 2026 | ![planned][planned] |
 
 [submitted]: https://img.shields.io/badge/submitted-2F9E44?style=flat-square

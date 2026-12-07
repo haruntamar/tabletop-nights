@@ -1,0 +1,328 @@
+-- Milestone 3 report, section 2.3: the tables of the database and their columns, keys, constraints,
+-- indexes and trigger, as PostgreSQL describes them. Read-only.
+--   psql "$DATABASE_URL" -X -a -f docs/milestone3/evidence/2.3-structure.sql
+SELECT version();
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+-- The 13 tables
+\dt
+                 List of tables
+ Schema |        Name         | Type  |  Owner   
+--------+---------------------+-------+----------
+ public | categories          | table | tabletop
+ public | collection_items    | table | tabletop
+ public | event_games         | table | tabletop
+ public | event_registrations | table | tabletop
+ public | events              | table | tabletop
+ public | game_categories     | table | tabletop
+ public | game_reviews        | table | tabletop
+ public | games               | table | tabletop
+ public | play_results        | table | tabletop
+ public | play_sessions       | table | tabletop
+ public | user_profiles       | table | tabletop
+ public | users               | table | tabletop
+ public | venues              | table | tabletop
+(13 rows)
+
+-- Accounts (Harun Yahya Tamar)
+\d users
+                                      Table "public.users"
+    Column     |           Type           | Collation | Nullable |           Default            
+---------------+--------------------------+-----------+----------+------------------------------
+ user_id       | integer                  |           | not null | generated always as identity
+ username      | character varying(30)    |           | not null | 
+ email         | character varying(255)   |           | not null | 
+ password_hash | character varying(255)   |           | not null | 
+ role          | character varying(10)    |           | not null | 'user'::character varying
+ is_active     | boolean                  |           | not null | true
+ created_at    | timestamp with time zone |           | not null | now()
+ last_login_at | timestamp with time zone |           |          | 
+Indexes:
+    "users_pkey" PRIMARY KEY, btree (user_id)
+    "users_email_key" UNIQUE CONSTRAINT, btree (email)
+    "users_username_key" UNIQUE CONSTRAINT, btree (username)
+Check constraints:
+    "users_email_check" CHECK (email::text = lower(email::text))
+    "users_role_check" CHECK (role::text = ANY (ARRAY['user'::character varying, 'admin'::character varying]::text[]))
+    "users_username_check" CHECK (char_length(username::text) >= 3)
+Referenced by:
+    TABLE "collection_items" CONSTRAINT "collection_items_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    TABLE "event_registrations" CONSTRAINT "event_registrations_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    TABLE "events" CONSTRAINT "events_host_id_fkey" FOREIGN KEY (host_id) REFERENCES users(user_id) ON DELETE SET NULL
+    TABLE "game_reviews" CONSTRAINT "game_reviews_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    TABLE "play_results" CONSTRAINT "play_results_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    TABLE "play_sessions" CONSTRAINT "play_sessions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(user_id) ON DELETE SET NULL
+    TABLE "user_profiles" CONSTRAINT "user_profiles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    TABLE "venues" CONSTRAINT "venues_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(user_id) ON DELETE SET NULL
+
+\d user_profiles
+                                    Table "public.user_profiles"
+      Column      |           Type           | Collation | Nullable |            Default            
+------------------+--------------------------+-----------+----------+-------------------------------
+ user_id          | integer                  |           | not null | 
+ display_name     | character varying(50)    |           | not null | 
+ city             | character varying(50)    |           | not null | 'İstanbul'::character varying
+ district         | character varying(50)    |           |          | 
+ bio              | character varying(500)   |           |          | 
+ experience_level | character varying(12)    |           | not null | 'beginner'::character varying
+ updated_at       | timestamp with time zone |           | not null | now()
+Indexes:
+    "user_profiles_pkey" PRIMARY KEY, btree (user_id)
+Check constraints:
+    "user_profiles_experience_level_check" CHECK (experience_level::text = ANY (ARRAY['beginner'::character varying, 'intermediate'::character varying, 'experienced'::character varying]::text[]))
+Foreign-key constraints:
+    "user_profiles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+
+-- Catalog and collections (Osman Nurullah Okutan)
+\d games
+                                       Table "public.games"
+      Column      |           Type           | Collation | Nullable |           Default            
+------------------+--------------------------+-----------+----------+------------------------------
+ game_id          | integer                  |           | not null | generated always as identity
+ name             | character varying(150)   |           | not null | 
+ publication_year | smallint                 |           |          | 
+ min_players      | smallint                 |           | not null | 
+ max_players      | smallint                 |           | not null | 
+ min_playtime     | smallint                 |           | not null | 
+ max_playtime     | smallint                 |           | not null | 
+ min_age          | smallint                 |           | not null | 0
+ description      | text                     |           |          | 
+ created_at       | timestamp with time zone |           | not null | now()
+Indexes:
+    "games_pkey" PRIMARY KEY, btree (game_id)
+    "games_name_year_uq" UNIQUE CONSTRAINT, btree (name, publication_year) NULLS NOT DISTINCT
+    "idx_games_name_trgm" gin (name gin_trgm_ops)
+    "idx_games_players" btree (min_players, max_players)
+Check constraints:
+    "games_min_age_check" CHECK (min_age >= 0 AND min_age <= 21)
+    "games_min_players_check" CHECK (min_players >= 1)
+    "games_min_playtime_check" CHECK (min_playtime > 0)
+    "games_players_range" CHECK (max_players >= min_players)
+    "games_playtime_range" CHECK (max_playtime >= min_playtime)
+    "games_publication_year_check" CHECK (publication_year >= 1800 AND publication_year <= 2100)
+Referenced by:
+    TABLE "collection_items" CONSTRAINT "collection_items_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE RESTRICT
+    TABLE "game_categories" CONSTRAINT "game_categories_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE CASCADE
+    TABLE "game_reviews" CONSTRAINT "game_reviews_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE CASCADE
+    TABLE "play_sessions" CONSTRAINT "play_sessions_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE RESTRICT
+
+\d categories
+                                 Table "public.categories"
+   Column    |          Type          | Collation | Nullable |           Default            
+-------------+------------------------+-----------+----------+------------------------------
+ category_id | integer                |           | not null | generated always as identity
+ name        | character varying(50)  |           | not null | 
+ description | character varying(255) |           |          | 
+Indexes:
+    "categories_pkey" PRIMARY KEY, btree (category_id)
+    "categories_name_key" UNIQUE CONSTRAINT, btree (name)
+Referenced by:
+    TABLE "game_categories" CONSTRAINT "game_categories_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE CASCADE
+
+\d game_categories
+             Table "public.game_categories"
+   Column    |  Type   | Collation | Nullable | Default 
+-------------+---------+-----------+----------+---------
+ game_id     | integer |           | not null | 
+ category_id | integer |           | not null | 
+Indexes:
+    "game_categories_pkey" PRIMARY KEY, btree (game_id, category_id)
+Foreign-key constraints:
+    "game_categories_category_id_fkey" FOREIGN KEY (category_id) REFERENCES categories(category_id) ON DELETE CASCADE
+    "game_categories_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE CASCADE
+
+\d collection_items
+                              Table "public.collection_items"
+  Column   |           Type           | Collation | Nullable |           Default            
+-----------+--------------------------+-----------+----------+------------------------------
+ item_id   | integer                  |           | not null | generated always as identity
+ user_id   | integer                  |           | not null | 
+ game_id   | integer                  |           | not null | 
+ condition | character varying(10)    |           | not null | 'good'::character varying
+ note      | character varying(255)   |           |          | 
+ added_at  | timestamp with time zone |           | not null | now()
+Indexes:
+    "collection_items_pkey" PRIMARY KEY, btree (item_id)
+    "collection_items_user_game_uq" UNIQUE CONSTRAINT, btree (user_id, game_id)
+    "idx_collection_items_game" btree (game_id)
+Check constraints:
+    "collection_items_condition_check" CHECK (condition::text = ANY (ARRAY['new'::character varying, 'good'::character varying, 'worn'::character varying]::text[]))
+Foreign-key constraints:
+    "collection_items_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE RESTRICT
+    "collection_items_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+Referenced by:
+    TABLE "event_games" CONSTRAINT "event_games_item_id_fkey" FOREIGN KEY (item_id) REFERENCES collection_items(item_id) ON DELETE CASCADE
+
+-- Venues and events (Muhammet Böler)
+\d venues
+                                    Table "public.venues"
+   Column   |           Type           | Collation | Nullable |           Default            
+------------+--------------------------+-----------+----------+------------------------------
+ venue_id   | integer                  |           | not null | generated always as identity
+ created_by | integer                  |           |          | 
+ name       | character varying(100)   |           | not null | 
+ venue_type | character varying(10)    |           | not null | 
+ city       | character varying(50)    |           | not null | 
+ district   | character varying(50)    |           | not null | 
+ address    | character varying(255)   |           | not null | 
+ capacity   | smallint                 |           | not null | 
+ created_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "venues_pkey" PRIMARY KEY, btree (venue_id)
+    "idx_venues_district" btree (district)
+Check constraints:
+    "venues_capacity_check" CHECK (capacity >= 2 AND capacity <= 100)
+    "venues_venue_type_check" CHECK (venue_type::text = ANY (ARRAY['home'::character varying, 'cafe'::character varying, 'club'::character varying, 'other'::character varying]::text[]))
+Foreign-key constraints:
+    "venues_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(user_id) ON DELETE SET NULL
+Referenced by:
+    TABLE "events" CONSTRAINT "events_venue_id_fkey" FOREIGN KEY (venue_id) REFERENCES venues(venue_id) ON DELETE RESTRICT
+
+\d events
+                                        Table "public.events"
+      Column      |           Type           | Collation | Nullable |            Default             
+------------------+--------------------------+-----------+----------+--------------------------------
+ event_id         | integer                  |           | not null | generated always as identity
+ host_id          | integer                  |           |          | 
+ venue_id         | integer                  |           | not null | 
+ title            | character varying(100)   |           | not null | 
+ description      | text                     |           |          | 
+ start_time       | timestamp with time zone |           | not null | 
+ end_time         | timestamp with time zone |           | not null | 
+ max_players      | smallint                 |           | not null | 
+ experience_level | character varying(12)    |           | not null | 'any'::character varying
+ status           | character varying(10)    |           | not null | 'scheduled'::character varying
+ created_at       | timestamp with time zone |           | not null | now()
+ updated_at       | timestamp with time zone |           | not null | now()
+Indexes:
+    "events_pkey" PRIMARY KEY, btree (event_id)
+    "idx_events_start_time" btree (start_time)
+Check constraints:
+    "events_experience_level_check" CHECK (experience_level::text = ANY (ARRAY['any'::character varying, 'beginner'::character varying, 'intermediate'::character varying, 'experienced'::character varying]::text[]))
+    "events_max_players_check" CHECK (max_players >= 2 AND max_players <= 30)
+    "events_status_check" CHECK (status::text = ANY (ARRAY['scheduled'::character varying, 'cancelled'::character varying]::text[]))
+    "events_time_order" CHECK (end_time > start_time)
+Foreign-key constraints:
+    "events_host_id_fkey" FOREIGN KEY (host_id) REFERENCES users(user_id) ON DELETE SET NULL
+    "events_venue_id_fkey" FOREIGN KEY (venue_id) REFERENCES venues(venue_id) ON DELETE RESTRICT
+Referenced by:
+    TABLE "event_games" CONSTRAINT "event_games_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+    TABLE "event_registrations" CONSTRAINT "event_registrations_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+    TABLE "play_sessions" CONSTRAINT "play_sessions_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+Triggers:
+    events_capacity_check BEFORE INSERT OR UPDATE OF max_players, venue_id ON events FOR EACH ROW EXECUTE FUNCTION check_event_capacity()
+
+-- Registrations and event games (Ahmet Arif Akçay)
+\d event_registrations
+                    Table "public.event_registrations"
+    Column     |           Type           | Collation | Nullable | Default 
+---------------+--------------------------+-----------+----------+---------
+ event_id      | integer                  |           | not null | 
+ user_id       | integer                  |           | not null | 
+ status        | character varying(10)    |           | not null | 
+ attendance    | character varying(8)     |           |          | 
+ registered_at | timestamp with time zone |           | not null | now()
+ updated_at    | timestamp with time zone |           | not null | now()
+Indexes:
+    "event_registrations_pkey" PRIMARY KEY, btree (event_id, user_id)
+    "idx_event_reg_user" btree (user_id)
+Check constraints:
+    "event_registrations_attendance_check" CHECK (attendance::text = ANY (ARRAY['attended'::character varying, 'no_show'::character varying]::text[]))
+    "event_registrations_attendance_confirmed" CHECK (attendance IS NULL OR status::text = 'confirmed'::text)
+    "event_registrations_status_check" CHECK (status::text = ANY (ARRAY['confirmed'::character varying, 'waitlisted'::character varying, 'cancelled'::character varying]::text[]))
+Foreign-key constraints:
+    "event_registrations_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+    "event_registrations_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+
+\d event_games
+                                Table "public.event_games"
+  Column  |           Type           | Collation | Nullable |           Default            
+----------+--------------------------+-----------+----------+------------------------------
+ event_id | integer                  |           | not null | 
+ item_id  | integer                  |           | not null | 
+ status   | character varying(10)    |           | not null | 'pending'::character varying
+ added_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "event_games_pkey" PRIMARY KEY, btree (event_id, item_id)
+Check constraints:
+    "event_games_status_check" CHECK (status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[]))
+Foreign-key constraints:
+    "event_games_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+    "event_games_item_id_fkey" FOREIGN KEY (item_id) REFERENCES collection_items(item_id) ON DELETE CASCADE
+
+-- Plays and reviews (Efe Bekteş)
+\d play_sessions
+                                   Table "public.play_sessions"
+      Column      |           Type           | Collation | Nullable |           Default            
+------------------+--------------------------+-----------+----------+------------------------------
+ session_id       | integer                  |           | not null | generated always as identity
+ event_id         | integer                  |           | not null | 
+ game_id          | integer                  |           | not null | 
+ recorded_by      | integer                  |           |          | 
+ started_at       | timestamp with time zone |           |          | 
+ duration_minutes | smallint                 |           |          | 
+ notes            | character varying(255)   |           |          | 
+ created_at       | timestamp with time zone |           | not null | now()
+Indexes:
+    "play_sessions_pkey" PRIMARY KEY, btree (session_id)
+    "idx_play_sessions_game" btree (game_id)
+Check constraints:
+    "play_sessions_duration_minutes_check" CHECK (duration_minutes >= 1 AND duration_minutes <= 1440)
+Foreign-key constraints:
+    "play_sessions_event_id_fkey" FOREIGN KEY (event_id) REFERENCES events(event_id) ON DELETE CASCADE
+    "play_sessions_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE RESTRICT
+    "play_sessions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(user_id) ON DELETE SET NULL
+Referenced by:
+    TABLE "play_results" CONSTRAINT "play_results_session_id_fkey" FOREIGN KEY (session_id) REFERENCES play_sessions(session_id) ON DELETE CASCADE
+
+\d play_results
+              Table "public.play_results"
+   Column   |  Type   | Collation | Nullable | Default 
+------------+---------+-----------+----------+---------
+ session_id | integer |           | not null | 
+ user_id    | integer |           | not null | 
+ score      | integer |           |          | 
+ is_winner  | boolean |           | not null | false
+Indexes:
+    "play_results_pkey" PRIMARY KEY, btree (session_id, user_id)
+    "idx_play_results_user" btree (user_id)
+Foreign-key constraints:
+    "play_results_session_id_fkey" FOREIGN KEY (session_id) REFERENCES play_sessions(session_id) ON DELETE CASCADE
+    "play_results_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+
+\d game_reviews
+                      Table "public.game_reviews"
+   Column   |           Type           | Collation | Nullable | Default 
+------------+--------------------------+-----------+----------+---------
+ user_id    | integer                  |           | not null | 
+ game_id    | integer                  |           | not null | 
+ rating     | smallint                 |           | not null | 
+ comment    | character varying(1000)  |           |          | 
+ created_at | timestamp with time zone |           | not null | now()
+ updated_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "game_reviews_pkey" PRIMARY KEY, btree (user_id, game_id)
+Check constraints:
+    "game_reviews_rating_check" CHECK (rating >= 1 AND rating <= 5)
+Foreign-key constraints:
+    "game_reviews_game_id_fkey" FOREIGN KEY (game_id) REFERENCES games(game_id) ON DELETE CASCADE
+    "game_reviews_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+
+-- The trigger function of events and the extension of the catalog search
+\df check_event_capacity
+                               List of functions
+ Schema |         Name         | Result data type | Argument data types | Type 
+--------+----------------------+------------------+---------------------+------
+ public | check_event_capacity | trigger          |                     | func
+(1 row)
+
+\dx pg_trgm
+                                           List of installed extensions
+  Name   | Version | Default version | Schema |                            Description                            
+---------+---------+-----------------+--------+-------------------------------------------------------------------
+ pg_trgm | 1.6     | 1.6             | public | text similarity measurement and index searching based on trigrams
+(1 row)
+
