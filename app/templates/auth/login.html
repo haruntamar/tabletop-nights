@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import input %}
+{% block title %}Log in · TableTop Nights{% endblock %}
+{% block content %}
+<div style="max-width: 26rem" class="mx-auto">
+  <h1 class="h4 mb-3">Log in</h1>
+  {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
+  <form method="post" class="row g-3" novalidate>
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {{ input("identifier", "Username or e-mail", identifier, errors, col="col-12", attrs='required autocomplete="username"') }}
+    {{ input("password", "Password", '', errors, type="password", col="col-12", attrs='required autocomplete="current-password"') }}
+    <div class="col-12 d-flex align-items-center justify-content-between">
+      <button class="btn btn-primary" type="submit">Log in</button>
+      <a href="{{ url_for('auth.register') }}" class="small">Create an account</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

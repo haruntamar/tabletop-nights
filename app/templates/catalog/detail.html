@@ -34,7 +34,7 @@
 
 <h2 class="h5">Owners ({{ owners|length }})</h2>
 {% if not current_user %}
-<p class="text-muted"><a href="{{ url_for('dev.login_as') }}">Log in</a> to see who owns this game and where.</p>
+<p class="text-muted"><a href="{{ url_for('auth.login') }}">Log in</a> to see who owns this game and where.</p>
 {% else %}
 <div class="table-responsive">
 <table class="table table-sm">

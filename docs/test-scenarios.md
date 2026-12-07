@@ -11,9 +11,8 @@ A scenario passes when every expected result is seen. Run `python db/seed.py` ag
 scenarios, because they change data.
 
 > [!IMPORTANT]
-> **How to read the drafts.** FR-05 – FR-08 and FR-17 – FR-20 are finished and checked by their owners.
-> FR-13 – FR-16 are written from Ahmet's merged pages (#73) and wait for his confirmation.
-> FR-01 – FR-04 and FR-09 – FR-12 are drafts for pages that do
+> **How to read the drafts.** FR-01 – FR-08 and FR-13 – FR-20 are finished and checked by their owners.
+> FR-09 – FR-12 are drafts for pages that do
 > not exist yet: the starting data, the SQL checks and the database rules are real, but
 >
 > - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
@@ -27,10 +26,10 @@ scenarios, because they change data.
 
 | FR | Feature | Owner | Scenario |
 |---|---|---|---|
-| FR-01 | Register an account | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
-| FR-02 | Log in and log out | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
-| FR-03 | Profile, password, delete own account | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
-| FR-04 | Admin user management | Harun Yahya Tamar | draft with placeholders ⟦?⟧, owner to complete |
+| FR-01 | Register an account | Harun Yahya Tamar | [written](#fr-01-register-an-account) |
+| FR-02 | Log in and log out | Harun Yahya Tamar | [written](#fr-02-log-in-and-log-out) |
+| FR-03 | Profile, password, delete own account | Harun Yahya Tamar | [written](#fr-03-profile-password-delete-own-account) |
+| FR-04 | Admin user management | Harun Yahya Tamar | [written](#fr-04-admin-user-management) |
 | FR-05 | Browse and search the catalog | Osman Nurullah Okutan | written |
 | FR-06 | Admin game and category management | Osman Nurullah Okutan | written |
 | FR-07 | Manage the personal collection | Osman Nurullah Okutan | written |
@@ -39,10 +38,10 @@ scenarios, because they change data.
 | FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-12 | Upcoming events with filters | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
-| FR-13 | Games for an event | Ahmet Arif Akçay | [written](#fr-13-games-for-an-event) from the merged page, Ahmet to confirm |
-| FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | [written](#fr-14-register-for-an-event-with-waitlist) from the merged page, Ahmet to confirm |
-| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | [written](#fr-15-cancel-a-registration-promote-the-waitlist) from the merged page, Ahmet to confirm |
-| FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | [written](#fr-16-participant-list-removal-attendance) from the merged page, Ahmet to confirm |
+| FR-13 | Games for an event                          | Ahmet Arif Akçay      | [written](#fr-13-games-for-an-event)                    |
+| FR-14 | Register for an event with waitlist         | Ahmet Arif Akçay      | [written](#fr-14-register-for-an-event-with-waitlist)   |
+| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay      | [written](#fr-15-cancel-a-registration-promote-the-waitlist) |
+| FR-16 | Participant list, removal, attendance       | Ahmet Arif Akçay      | [written](#fr-16-participant-list-removal-attendance)   |
 | FR-17 | Record, edit and delete a played game | Efe Bekteş | [written](#fr-17-record-edit-and-delete-a-played-game) |
 | FR-18 | Personal dashboard | Efe Bekteş | [written](#fr-18-personal-dashboard) |
 | FR-19 | Game statistics and most played games | Efe Bekteş | [written](#fr-19-game-statistics-and-most-played-games) |
@@ -63,21 +62,18 @@ Use the same four parts for every requirement, so the file reads the same from t
 
 ### FR-01 Register an account
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(harun)`: when the page exists (issue #9), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
-
 **Start:** logged out. Choose a username and an e-mail that do not exist yet, for example `test_oyuncu` and
 `Test.Oyuncu@Example.com`.
 
 **Steps and expected results**
 
-1. Open `/auth/register` ⟦?⟧ from **Register** ⟦?⟧ in the navigation bar.
-2. Enter the username, the e-mail with capital letters, a password, the display name "Test Oyuncu", the
-   district "Kadıköy" and the experience level "beginner". Submit.
-   Expected: a success message ⟦?⟧ and the user is logged in, or is sent to the login page ⟦?⟧.
-3. Check the database: one account with a lower-case e-mail, a password hash that is not the password, and
-   exactly one profile.
+1. Click **Register** in the navigation bar (`/auth/register`).
+2. Enter username `test_oyuncu`, e-mail `Test.Oyuncu@Example.com`, password `secret123`, display name
+   "Test Oyuncu", city "İstanbul", district "Kadıköy" and experience level "Beginner", then click **Register**.
+   Expected: flash message "Account created. Welcome!", redirected to `/`, and the navigation bar shows
+   "Test Oyuncu" and **Log out**.
+3. Check the database: one account with a lower-case e-mail, a Werkzeug `scrypt:` password hash (not the
+   plain password), and exactly one profile.
    ```sql
    SELECT u.username, u.email, u.role, u.is_active, left(u.password_hash, 7) AS hash_start,
           p.display_name, p.district, p.experience_level
@@ -90,20 +86,20 @@ Use the same four parts for every requirement, so the file reads the same from t
 
 | Input | Refused by | Message |
 |---|---|---|
-| The same username again | `UNIQUE (username)` | "This username is taken." ⟦?⟧ |
-| The same e-mail again, in any letter case | `UNIQUE (email)` and `CHECK (email = lower(email))` | "This e-mail is already registered." ⟦?⟧ |
-| A username with two characters | `CHECK (char_length(username) >= 3)` | ⟦?⟧ |
-| An empty display name | `NOT NULL` on `user_profiles.display_name` | ⟦?⟧ |
+| The same username again | `UNIQUE (username)` | "This username is taken." under Username |
+| The same e-mail again, in any letter case | `UNIQUE (email)` and `CHECK (email = lower(email))` | "This e-mail is already registered." under E-mail |
+| A username with two characters (e.g. `ab`) | Form validation & `CHECK (char_length(username) >= 3)` | "Username must be between 3 and 30 characters." under Username |
+| An empty display name | Form validation & `NOT NULL` on `user_profiles.display_name` | "Display name is required." under Display name |
 
-**The transaction:** if the profile cannot be inserted, the account must not exist either.
-`TODO(harun)`: describe how to provoke this in the form (for example a display name longer than 50
-characters) and confirm that `SELECT COUNT(*) FROM users WHERE username = '...'` returns 0.
+**The transaction:** if the profile cannot be inserted, the account must not exist either. Submit `/auth/register`
+with a new username `rollback_test`, valid e-mail/password and a 51-character display name (which exceeds
+`VARCHAR(50)` on `user_profiles.display_name`). Expected: 400 response with "Display name must be at most 50
+characters." under Display name, and the `users` insert is rolled back:
+```sql
+SELECT COUNT(*) AS accounts_left FROM users WHERE username = 'rollback_test';   -- 0
+```
 
 ### FR-02 Log in and log out
-
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(harun)`: when the page exists (issue #10), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
 
 **Start:** logged out. Accounts: `demo` / `demo123`, and one suspended account:
 
@@ -113,37 +109,33 @@ SELECT username FROM users WHERE NOT is_active ORDER BY user_id LIMIT 1;   -- pa
 
 **Steps and expected results**
 
-1. Open `/auth/login` ⟦?⟧, enter `demo` and `demo123`, submit.
-   Expected: the navigation bar shows "Demo Oyuncu (user)" and **Log out**; **My collection** and
-   **Dashboard** are visible.
+1. Click **Log in** in the navigation bar (`/auth/login`), enter `demo` in **Username or e-mail** and
+   `demo123` in **Password**, click **Log in**.
+   Expected: flash message "Logged in.", the navigation bar shows "Demo Oyuncu" and **Log out**, and
+   **My collection** and **My dashboard** are visible.
 2. Check that the login time was recorded:
    ```sql
    SELECT last_login_at > now() - interval '1 minute' AS just_now FROM users WHERE username = 'demo';   -- t
    ```
-3. Log in with the e-mail `demo@tabletop.test` instead of the username ⟦?⟧. Expected: the same result.
-4. Click **Log out**. Expected: the navigation bar shows **Log in**, and `/collection/` sends to the login
-   page.
+3. Click **Log out**, then log in again with the e-mail `demo@tabletop.test` instead of the username.
+   Expected: the same result.
+4. Click **Log out** (`/auth/logout`). Expected: flash message "Logged out.", the navigation bar shows
+   **Register** and **Log in**, and opening `/collection/` redirects to `/auth/login`.
+5. Open `/dev/login-as`. Expected: `404 Not Found` (the temporary development login blueprint is removed).
 
 **Rules to try**
 
 | Input | Expected |
 |---|---|
-| `demo` with a wrong password | Stays on the login page with "Wrong username or password." ⟦?⟧; `last_login_at` does not change |
-| A username that does not exist | The same message as for a wrong password ⟦?⟧, so the form does not reveal which accounts exist |
-| The suspended account with the right password | Refused with "This account is suspended." ⟦?⟧ |
-| `/collection/`, `/plays/` or `/games/new` while logged out | Redirect to the login page (NFR-01) |
-
-`TODO(harun)`: when the real login is merged, the temporary `/dev/login-as` page must be gone. Add the
-step "open `/dev/login-as`: 404".
+| `demo` with a wrong password | Stays on `/auth/login` (400) with "Wrong username or password."; `last_login_at` does not change |
+| A username that does not exist | The same message ("Wrong username or password."), so the form does not reveal which accounts exist |
+| The suspended account with the right password | Refused (400) with "This account is suspended." |
+| `/collection/`, `/plays/`, `/auth/profile` or `/games/new` while logged out | Redirect to `/auth/login` (NFR-01) |
 
 ### FR-03 Profile, password, delete own account
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(harun)`: when the page exists (issues #11 and #12), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
-
-**Start:** logged in as the account created in FR-01 (`test_oyuncu`). For the last part the account needs
-an upcoming event that it hosts and a past one; if FR-10 is not built yet, use this host instead:
+**Start:** logged in as the account created in FR-01 (`test_oyuncu`). For the deletion check, the account
+needs an upcoming event that it hosts and a past one; if FR-10 is not built yet, log in as this host instead:
 
 ```sql
 SELECT u.username FROM users u
@@ -153,21 +145,33 @@ WHERE u.is_active
 ORDER BY u.user_id LIMIT 1;   -- password: password123
 ```
 
+Note one upcoming event id hosted by that user before step 4:
+
+```sql
+SELECT e.event_id, e.host_id, e.status FROM events e
+JOIN users u ON u.user_id = e.host_id
+WHERE u.username = '<username>' AND e.start_time > now()
+ORDER BY e.event_id LIMIT 1;
+```
+
 **Steps and expected results**
 
-1. Open `/auth/profile` ⟦?⟧. Expected: username, e-mail, display name, city, district, experience level
-   and bio are shown.
-2. Change the district to "Beşiktaş", the experience level to "intermediate" and write a bio. Save.
-   Expected: a success message ⟦?⟧ and the new values on the page.
+1. Click your name chip in the navigation bar to open `/auth/profile`. Expected: username, e-mail, role,
+   display name, city, district, experience level and bio are shown.
+2. Change **District** to "Beşiktaş", **Experience level** to "Intermediate" and write a bio, then click
+   **Save profile**. Expected: flash message "Profile updated." and the new values on the page.
    ```sql
    SELECT p.district, p.experience_level, p.updated_at > now() - interval '1 minute' AS just_now
    FROM user_profiles p JOIN users u ON u.user_id = p.user_id WHERE u.username = '<username>';
    ```
-3. Change the password ⟦?⟧ (old password, new password twice). Log out, log in with the new password.
-   Expected: the old password is refused, the new one works.
-4. Note the user's id, then delete the account ⟦?⟧ and confirm.
-   Expected: logged out, and logging in with the old data is refused.
-5. Check what was removed and what was kept:
+3. Under **Change password**, enter the current password, a new password twice, and click **Change password**.
+   Expected: flash message "Password changed.". Log out and try the old password (refused) and the new
+   password (succeeds).
+4. Note the user's `user_id` and upcoming `event_id`. Under **Delete account**, tick
+   "I understand my account will be permanently deleted.", click **Delete account**, and confirm.
+   Expected: flash message "Your account has been deleted.", logged out, and logging in with the old
+   credentials is refused.
+5. Check what was removed (`CASCADE`) and what was kept (`SET NULL` + upcoming event cancelled):
    ```sql
    SELECT (SELECT COUNT(*) FROM users               WHERE user_id   = <id>) AS account,        -- 0
           (SELECT COUNT(*) FROM user_profiles       WHERE user_id   = <id>) AS profile,        -- 0
@@ -175,23 +179,21 @@ ORDER BY u.user_id LIMIT 1;   -- password: password123
           (SELECT COUNT(*) FROM event_registrations WHERE user_id   = <id>) AS registrations,  -- 0
           (SELECT COUNT(*) FROM game_reviews        WHERE user_id   = <id>) AS reviews;        -- 0
    ```
-   The events the user hosted still exist with `host_id` NULL, and the ones that were upcoming are
-   cancelled. `TODO(harun)`: note the event ids before step 4 and add the query
-   `SELECT event_id, host_id, status FROM events WHERE event_id IN (...)`.
+   ```sql
+   SELECT event_id, host_id, status FROM events WHERE event_id = <event_id>;
+   -- host_id is NULL, status = 'cancelled'
+   ```
 
 **Rules to try**
 
 | Input | Expected |
 |---|---|
-| A wrong old password when changing the password | Refused ⟦?⟧, the password does not change |
-| An experience level outside the list (edited request) | Refused by `CHECK (experience_level IN (...))` |
-| `/auth/profile` while logged out | Redirect to the login page |
+| A wrong current password when changing the password | Refused (400) with "Current password is wrong." under Current password; password does not change |
+| Deleting without ticking the confirmation box | Refused (400) with "Tick the confirmation box before deleting your account."; account stays |
+| An experience level outside the list (edited request) | Refused (400) by `CHECK (experience_level IN (...))` with "Choose beginner, intermediate or experienced." |
+| `/auth/profile` while logged out | Redirect to `/auth/login` |
 
 ### FR-04 Admin user management
-
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/harun_accounts.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(harun)`: when the page exists (issues #13 and #14), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Harun Yahya Tamar owns this scenario.
 
 **Start:** logged in as `admin` / `admin123`. A normal active user to work on:
 
@@ -201,32 +203,35 @@ SELECT user_id, username FROM users WHERE role = 'user' AND is_active ORDER BY u
 
 **Steps and expected results**
 
-1. Open `/admin/users` ⟦?⟧. Expected: a paged list with events hosted, events attended, no-shows and
-   no-show rate per user (Q-01). Users without activity appear with 0, and the rate is empty for users
-   with no marked attendance.
+1. Click **Admin** in the navigation bar (`/admin/users`). Expected: a searchable, paginated list (15 per
+   page) with events hosted, events attended, no-shows and no-show rate per user (Q-01). Users without
+   activity appear with `0`, and the rate shows `–` for users with no marked attendance.
 2. Compare the first rows with Q-01 in `db/sql/harun_accounts.sql`: the numbers are the same.
-3. Suspend ⟦?⟧ the chosen user. Expected: he is marked as suspended in the list.
+3. Find the chosen user using the search box and click **Suspend**. Expected: flash message
+   "User `<username>` suspended." and the status badge changes to **Suspended**.
    ```sql
    SELECT is_active FROM users WHERE username = '<username>';   -- f
    ```
-4. Log out and try to log in as that user (password `password123`). Expected: refused (FR-02).
-5. As admin, re-activate ⟦?⟧ the user and change his role to admin ⟦?⟧.
+4. Log out and try to log in as that user (password `password123`). Expected: refused with
+   "This account is suspended." (FR-02).
+5. Log back in as `admin`, open `/admin/users`, click **Reactivate** and then **Make admin** on that user.
+   Expected: status badge **Active** and role badge **admin**.
    ```sql
    SELECT is_active, role FROM users WHERE username = '<username>';   -- t, admin
    ```
-6. Open the monthly report `/admin/report` ⟦?⟧. Expected: one row per month with new users, events
-   created, plays recorded and average confirmed participants (Q-02), the same numbers as Q-02 in the SQL
-   file.
+6. Click **Monthly report** (`/admin/report`). Expected: one row per month with new users, events created,
+   plays recorded and average confirmed participants per event (Q-02), matching Q-02 in
+   `db/sql/harun_accounts.sql`.
 
 **Rules to try**
 
 | Input | Expected |
 |---|---|
-| `/admin/users` as `demo` | `403 Forbidden` |
-| `/admin/users` while logged out | Redirect to the login page |
-| A role outside `user` / `admin` (edited request) | Refused by `CHECK (role IN ('user', 'admin'))` |
-
-`TODO(harun)`: decide and document whether an admin can suspend or demote himself, and add that case.
+| `/admin/users` or `/admin/report` as `demo` | `403 Forbidden` |
+| `/admin/users` or `/admin/report` while logged out | Redirect to `/auth/login` |
+| Admin tries to suspend himself (`POST /admin/users/<admin_id>/toggle-active`) | Refused with "You cannot suspend your own account."; account stays active (UI hides the buttons on own row) |
+| Admin tries to demote himself (`POST /admin/users/<admin_id>/role` with `role=user`) | Refused with "You cannot remove your own admin role."; role stays `admin` |
+| A role outside `user` / `admin` (edited request) | Refused (400) by `CHECK (role IN ('user', 'admin'))` with "Invalid role. Choose 'user' or 'admin'." |
 
 ## Catalog and collections (Osman Nurullah Okutan)
 
@@ -515,13 +520,7 @@ the code path that rolls back).
 
 ### FR-13 Games for an event
 
-> [!NOTE]
-> Written by Efe from the merged page of #73 (`app/registrations/` and
-> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
-> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
-
-**Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered
-for the event yet:
+**Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered for the event yet:
 
 ```sql
 SELECT e.event_id, hu.username AS host, pu.username AS participant, g.name AS game
@@ -538,41 +537,33 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the participant and open `/events/<event_id>/participants`. Under **Games for this night**,
-   choose the game among your copies and click **Offer this game**.
-   Expected: "Game offered. The host has to approve it." The game is listed with the participant under
-   **Brought by** and the status **Waiting for the host**.
-2. Log in as the host, open the same page and click **Approve** next to the game.
-   Expected: "Game approved." and the status **Approved**.
+1. Log in as the participant and open `/events/<event_id>/participants`. Under **Games for this night**, choose `<game>` in the list below the table and click **Offer this game**. Expected: "Game offered. The host has to approve it." and the game is in the table with the participant as "Brought by" and the badge **Waiting for the host**.
+2. Log in as the host, open the same page and click **Approve** on that row. Expected: "Game approved." and the badge **Approved**.
+
    ```sql
    SELECT g.name, eg.status FROM event_games eg
    JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
    WHERE eg.event_id = <event_id>;
    ```
-3. The game now appears in the "Brought to this game night" group when a play is recorded (FR-17), and the
-   event is found by the game filter of FR-12.
-4. As the host, offer one of your own copies. Expected: "Game added to the list." and the status
-   **Approved** at once, because the host's copies need no approval.
-5. As the host, click **Remove** next to a game and confirm. Expected: "Game removed from the list." and the
-   game is gone from the list.
+
+3. An approved game is in the group "Brought to this game night" of the play form (FR-17) once the game night has started, and the event is found by the game filter of FR-12.
+4. As the host, click **Remove** on the row and confirm. Expected: "Game removed from the list." and the row is gone. (**Reject** sets the badge **Rejected** and the message "Game rejected.")
+5. The host's own copies need no approval. As the host, offer one of your own games. Expected: "Game added to the list." and the badge **Approved** at once.
 
 **Rules to try**
 
-| Input | Refused by | Expected |
-|---|---|---|
-| Offering the same copy twice (edited request) | `PRIMARY KEY (event_id, item_id)` | "This copy is already offered for the game night." |
-| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert | "You can offer only your own copies, as the host or a confirmed participant, before the game night starts." Nothing is inserted |
-| Offering as a member who is on the waitlist or not registered | Participant check in the insert | No **Offer this game** form. An edited request gets the message above |
-| Approving as a participant who is not the host (edited request) | Host check in the update | "Only the host can approve or reject games, before the game night starts." |
-| Removing another member's copy as a participant (edited request) | Host or owner check in the delete | "Only the host or the owner of the copy can take it off the list, before the game night starts." |
-| Removing the copy from the owner's collection (FR-07) | `ON DELETE CASCADE` | The offer disappears from the event |
+| Input                                                         | Refused by                        | Expected                                                                                                                                  |
+| ------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Offering the same copy twice                                  | `PRIMARY KEY (event_id, item_id)` | The copy is no longer in the list; an edited request shows "This copy is already offered for the game night."                              |
+| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert     | "You can offer only your own copies, as the host or a confirmed participant, before the game night starts." and nothing is inserted       |
+| Offering as a user who is waitlisted or not registered        | Participant check in the insert   | No list and no **Offer this game** button; an edited request shows the same message as above                                              |
+| Approving or rejecting as a participant who is not the host   | Host check in the update          | No **Approve** or **Reject** button; an edited request shows "Only the host can approve or reject games, before the game night starts."  |
+| Any change after the game night has started                   | `start_time > now()` in the SQL   | No buttons; an edited request shows the same message                                                                                      |
+| Removing the copy from the owner's collection (FR-07)         | `ON DELETE CASCADE`               | The offer disappears from the event                                                                                                       |
+
+The host's own copies are approved at once; an attendee's copy starts as "pending".
 
 ### FR-14 Register for an event with waitlist
-
-> [!NOTE]
-> Written by Efe from the merged page of #73 (`app/registrations/` and
-> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
-> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
 
 **Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
 
@@ -593,13 +584,10 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
 
 **Steps and expected results**
 
-1. Log in as the first user and open `/events/<event_id>/participants`. The page shows how many seats are
-   taken, "1 free", and the button **Register**. Click it.
-   Expected: "You are registered.", the badge **Confirmed** with "You have a seat.", and 0 free seats.
-2. Log in as the second user and open the same page. The button now reads **Join the waitlist**. Click it.
-   Expected: "The event is full. You are number 1 on the waitlist." and the badge **On the waitlist** with
-   "You are number 1 in the queue."
+1. Log in as the first user, open `/events/<event_id>/participants` and click **Register**. Expected: "You are registered." The page shows the badge **Confirmed** and "You have a seat.", and the heading shows 0 free seats.
+2. Log in as the second user and open the same page. The button now reads **Join the waitlist**. Click it. Expected: "The event is full. You are number 1 on the waitlist." and the badge **On the waitlist** with "You are number 1 in the queue."
 3. Check that the limit holds:
+
    ```sql
    SELECT e.max_players,
           COUNT(*) FILTER (WHERE r.status = 'confirmed')  AS confirmed,
@@ -607,11 +595,10 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
    FROM events e JOIN event_registrations r ON r.event_id = e.event_id
    WHERE e.event_id = <event_id> GROUP BY e.event_id;   -- confirmed = max_players
    ```
+
 4. The **Waitlist** table of the page shows the second user at position 1 (Q-06).
 
-**Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for
-an event with one free seat. Run the first three lines in session A, then the same in session B: B waits
-at the `FOR UPDATE` until A commits, and then becomes waitlisted.
+**Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for an event with one free seat. Run the first three lines in session A, then the same in session B: B waits at the `FOR UPDATE` until A commits, and then becomes waitlisted.
 
 ```sql
 BEGIN;
@@ -620,122 +607,106 @@ SELECT event_id FROM events WHERE event_id = <event_id> FOR UPDATE;
 COMMIT;
 ```
 
-Expected: one confirmed and one waitlisted, never two confirmed. The page does the same in one
-transaction (`LOCK_EVENT_SQL` in `app/registrations/queries.py`).
+Expected: one confirmed and one waitlisted, never two confirmed.
 
 **Rules to try**
 
-| Input | Refused by | Expected |
-|---|---|---|
-| Registering twice (edited request) | Check before the insert, and `PRIMARY KEY (event_id, user_id)` | "You are already registered for this game night." Still one row |
-| Registering for a cancelled event or one that has started | `WHERE` clause of the insert | No **Register** button but "This game night is cancelled." or "This game night has started, so registration is closed." An edited request gets "This game night is cancelled or has already started." |
-| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE` | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at`, at the end of the queue |
-| Registering while logged out | Login needed | **Log in to register** instead of the button. An edited request is sent to the login page |
+| Input                                      | Refused by                        | Expected                                                                                                                                             |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registering twice                          | `PRIMARY KEY (event_id, user_id)` | No **Register** button; an edited request shows "You are already registered for this game night." and there is still one row                         |
+| Registering for a cancelled event          | `WHERE` clause of the insert      | The page says "This game night is cancelled." and has no button; an edited request shows "This game night is cancelled or has already started."     |
+| Registering for a game night that started  | `WHERE` clause of the insert      | The page says "This game night has started, so registration is closed."; an edited request shows the same message as above                           |
+| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE`       | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at`                                                                    |
+| Registering while logged out               | Login needed                      | The page shows **Log in to register**; a request without login goes to the login page with "Please log in first."                                    |
 
 ### FR-15 Cancel a registration, promote the waitlist
 
-> [!NOTE]
-> Written by Efe from the merged page of #73 (`app/registrations/` and
-> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
-> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
-
-**Start:** the event of FR-14, which is full and has the second user on the waitlist. Logged in as the
-first user (confirmed).
+**Start:** the event of FR-14, which is full and has the second user on the waitlist. Logged in as the first user (confirmed).
 
 **Steps and expected results**
 
-1. Open `/events/<event_id>/participants`, click **Cancel registration** and confirm "Cancel your
-   registration?". Expected: "Your registration is cancelled."
+1. Open `/events/<event_id>/participants` and click **Cancel registration**, confirm. Expected: "Your registration is cancelled."
 2. Check that the seat was given away in the same step:
+
    ```sql
    SELECT u.username, r.status
    FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <event_id> AND u.username IN ('<first user>', '<second user>');
    -- first user: cancelled, second user: confirmed
    ```
+
    The number of confirmed registrations is the same as before, and the cancelled row still exists.
-3. Log in as the second user. Expected: the page shows him as **Confirmed** ("You have a seat."), and his
-   dashboard lists the event under **My upcoming game nights** with the registration **Confirmed**.
+
+3. Log in as the second user. Expected: the event page shows the badge **Confirmed**, and his dashboard (`/plays/`) lists the event under upcoming game nights with the registration "Confirmed".
 4. With a longer waitlist: after the cancellation, the user who was at position 2 is at position 1 (Q-06).
 
 **Rules to try**
 
-| Input | Expected |
-|---|---|
-| A waitlisted user cancels | His row becomes cancelled, nobody is promoted, the others move up one position |
-| A confirmed user cancels and nobody is waitlisted | One more free seat, nobody is promoted |
-| The host cancels his own registration | No **Cancel registration** button for the host. An edited request gets "The host cannot cancel the registration. Cancel the game night instead." |
-| Cancelling after the event has started | No button. An edited request gets "The game night has already started, so the registration cannot be cancelled." |
-| Cancelling without an active registration (edited request) | "You have no active registration for this game night." |
-| Cancelling someone else's registration | Not possible: the route cancels only the registration of the logged-in user |
+| Input                                                   | Expected                                                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A waitlisted user cancels                               | His row becomes cancelled, nobody is promoted, the others move up one position                                                           |
+| A confirmed user cancels and nobody is waitlisted       | One more free seat, nobody is promoted                                                                                                    |
+| The host cancels his own registration                   | Refused: there is no **Cancel registration** button for the host; an edited request shows "The host cannot cancel the registration. Cancel the game night instead." |
+| Cancelling after the event has started                  | Refused: no button; an edited request shows "The game night has already started, so the registration cannot be cancelled."                |
+| Cancelling someone else's registration                  | Not possible: the cancel URL always acts on the logged-in member                                                                          |
+| Cancelling without an active registration (edited request) | "You have no active registration for this game night."                                                                                 |
 
 ### FR-16 Participant list, removal, attendance
 
-> [!NOTE]
-> Written by Efe from the merged page of #73 (`app/registrations/` and
-> `app/templates/registrations/participants.html`): the URL, the buttons and the messages below are the
-> real ones. Ahmet Arif Akçay owns this scenario and confirms it.
-
-**Start:** logged in as the host of an upcoming event with a waitlist, and later as the host of a past event:
+**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event with participants. Find them:
 
 ```sql
--- An upcoming event with a confirmed participant besides the host and a waitlist, and its host.
+-- an upcoming event with a waitlist, and its host
 SELECT e.event_id, hu.username AS host
-FROM events e
-JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
 WHERE e.status = 'scheduled' AND e.start_time > now()
   AND EXISTS (SELECT 1 FROM event_registrations r
               WHERE r.event_id = e.event_id AND r.status = 'waitlisted')
-  AND EXISTS (SELECT 1 FROM event_registrations r
-              WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id)
-ORDER BY e.start_time LIMIT 1;
+ORDER BY e.start_time LIMIT 1;   -- password: password123
 
--- A past event with at least two confirmed participants besides the host, and its host.
+-- a past event with at least two confirmed participants besides the host, and its host
+-- (the sample data marks attendance at every past event, step 4 changes it)
 SELECT e.event_id, hu.username AS host
-FROM events e
-JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
 WHERE e.status = 'scheduled' AND e.start_time < now()
   AND (SELECT COUNT(*) FROM event_registrations r
        WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.user_id <> e.host_id) >= 2
-ORDER BY e.start_time DESC LIMIT 1;   -- passwords: password123
+ORDER BY e.start_time DESC LIMIT 1;   -- password: password123
 ```
 
 **Steps and expected results**
 
-1. Open `/events/<event_id>/participants` of the upcoming event.
-   Expected: under **Participants** the confirmed members with **Attended before**, **No-shows before** and
-   **No-show rate** (Q-07), and under **Waitlist** the waiting members with their **Position** (Q-06). A
-   participant without history has the rate "–", not 0 %. Members who are not the host see the same page
-   without these three columns and without the host's buttons.
+1. Log in as the host and open `/events/<event_id>/participants` of the upcoming event. Expected: the **Participants** table has the columns "Attended before", "No-shows before" and "No-show rate" (Q-07), and below it the **Waitlist** table with positions (Q-06). A participant without history has "–" as the rate, not 0 %.
 2. Compare one participant with Q-07 in `db/sql/ahmet_registrations.sql`: the numbers are the same.
-3. Click **Remove** next to a confirmed participant and confirm. Expected: "Participant removed. The first
-   member on the waitlist now has the seat." His registration is deleted, and the first user on the
-   waitlist is confirmed in the same step.
+3. Click **Remove** next to a confirmed participant and confirm. Expected: "Participant removed. The first member on the waitlist now has the seat." His registration is deleted, and the first user on the waitlist is confirmed in the same step.
+
    ```sql
    SELECT COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, e.max_players
    FROM event_registrations r JOIN events e ON e.event_id = r.event_id
    WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
    ```
-4. Open `/events/<past event_id>/participants` of the past event. Each participant has **Attended** or
-   **No-show** to choose and **Save attendance**. Mark one participant as **No-show** and save.
-   Expected: "Attendance saved." and **No-show** in the participant's **Attendance** column.
+
+4. Open the page of the past event as its host. In a row choose **Attended** or **No-show** and click **Save attendance**. Expected: "Attendance saved." and the column **Attendance** shows the value. Do it for one participant of each kind.
+
    ```sql
    SELECT u.username, r.attendance FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <past event_id> AND r.attendance IS NOT NULL;
    ```
-5. A participant marked as a no-show can no longer be chosen as a player when a play is recorded (FR-17).
+
+5. Q-07 counts the **other** game nights of a participant, so the rate of the current event does not change. To see the effect, open another game night where the member marked as a no-show is confirmed, as its host: his "No-shows before" went up by one.
+6. A participant marked as a no-show can no longer be chosen as a player when a play is recorded (FR-17).
 
 **Rules to try**
 
-| Input | Refused by | Expected |
-|---|---|---|
-| Marking attendance for a waitlisted or cancelled registration (edited request) | The update's `r.status = 'confirmed'` and `CHECK event_registrations_attendance_confirmed` | "The host can mark attendance only for confirmed participants, and only after the game night has started." |
-| An attendance value outside attended / no_show (edited request) | The route, then `CHECK (attendance IN (...))` | "Choose attended or no-show." |
-| Marking attendance before the event has started | The update's `e.start_time <= now()` | No attendance choice before the start. An edited request gets the message of the first row |
-| Opening the participant list as a user who is not the host | Q-07 is for the host only | The page opens, without the attendance history and without the host's buttons |
-| The host removes himself (edited request) | Check in the removal | "The host cannot be removed from his own game night." |
-| Removing a participant after the event has started | Check in the removal | No **Remove** button. An edited request gets "The game night has already started, so participants cannot be removed." |
-| Removing as a user who is not the host (edited request) | Check in the removal | "Only the host can remove participants." |
+| Input                                                           | Refused by                                       | Expected                                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Marking attendance for a waitlisted or cancelled registration   | `CHECK event_registrations_attendance_confirmed` | No selection is offered for them; an edited request shows "The host can mark attendance only for confirmed participants, and only after the game night has started." |
+| An attendance value outside attended / no_show (edited request) | Check in the page code and `CHECK (attendance IN (...))` | "Choose attended or no-show."                                                                                                            |
+| Marking attendance before the event has started                 | `start_time <= now()` in the SQL                 | No selection is offered, the **Remove** button is shown instead; an edited request shows the same message as above                                    |
+| Opening the page as a user who is not the host                  | Host check                                       | The page opens, but without the history columns and without the **Remove** and **Save attendance** buttons; an edited request shows "Only the host can remove participants." |
+| The host removes himself                                        | Host check                                       | No **Remove** button on his row; an edited request shows "The host cannot be removed from his own game night."                                         |
+| Removing after the game night has started                       | `has_started` check                              | No button; an edited request shows "The game night has already started, so participants cannot be removed."                                            |
+
 
 ## Plays and reviews (Efe Bekteş)
 
