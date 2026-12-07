@@ -25,14 +25,16 @@ def create_app():
 
     # One blueprint per feature area (see README for the owner of each).
     from .main import bp as main_bp
-    from .dev import bp as dev_bp
+    from .auth import bp as auth_bp
+    from .admin import bp as admin_bp
     from .catalog import bp as catalog_bp
     from .collection import bp as collection_bp
     from .plays import bp as plays_bp
     from .registrations import bp as registrations_bp
 
     app.register_blueprint(main_bp)
-    app.register_blueprint(dev_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(collection_bp)
     app.register_blueprint(plays_bp)

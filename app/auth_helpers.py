@@ -1,13 +1,8 @@
-"""Current-user helpers shared by all blueprints.
-
-The real login / registration (FR-01, FR-02) is Harun's part. Until it is merged, the
-temporary page /dev/login-as stores a user_id in the session so that the other features
-can already be developed and tested. Harun's auth only needs to set session["user_id"].
-"""
+"""Current-user helpers shared by all blueprints."""
 
 from functools import wraps
 
-from flask import abort, flash, redirect, session, url_for
+from flask import abort, flash, redirect, request, session, url_for
 
 from .db import query_one
 
@@ -34,7 +29,7 @@ def login_required(view):
         user = current_user()
         if user is None or not user["is_active"]:
             flash("Please log in first.", "warning")
-            return redirect(url_for("dev.login_as"))
+            return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
         return view(*args, **kwargs)
     return wrapped
 
@@ -43,9 +38,9 @@ def admin_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         user = current_user()
-        if user is None:
+        if user is None or not user["is_active"]:
             flash("Please log in first.", "warning")
-            return redirect(url_for("dev.login_as"))
+            return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
         if user["role"] != "admin":
             abort(403)
         return view(*args, **kwargs)

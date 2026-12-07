@@ -38,7 +38,8 @@ def client(app):
 
 
 def login(client, user_id):
-    client.post("/dev/login-as", data={"user_id": user_id})
+    with client.session_transaction() as sess:
+        sess["user_id"] = user_id
 
 
 def user_id_of(app, username):

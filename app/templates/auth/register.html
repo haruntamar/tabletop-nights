@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import input, error, invalid %}
+{% block title %}Register · TableTop Nights{% endblock %}
+{% block content %}
+<div style="max-width: 34rem" class="mx-auto">
+  <h1 class="h4 mb-3">Create an account</h1>
+  {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
+  <form method="post" class="row g-3" novalidate>
+    {{ input("username", "Username", values.username, errors, col="col-md-6", attrs='required minlength="3" maxlength="30" autocomplete="username"') }}
+    {{ input("email", "E-mail", values.email, errors, type="email", col="col-md-6", attrs='required maxlength="255" autocomplete="email"') }}
+    {{ input("password", "Password", '', errors, type="password", col="col-12", attrs='required minlength="6" autocomplete="new-password"') }}
+    {{ input("display_name", "Display name", values.display_name, errors, col="col-12", attrs='required') }}
+    {{ input("city", "City", values.city, errors, col="col-md-6", attrs='maxlength="50"') }}
+    {{ input("district", "District", values.district, errors, col="col-md-6", attrs='maxlength="50"') }}
+    <div class="col-12">
+      <label class="form-label" for="f-experience_level">Experience level</label>
+      <select id="f-experience_level" name="experience_level" class="form-select{{ invalid(errors, 'experience_level') }}">
+        {% for level in levels %}
+          <option value="{{ level }}" {% if values.experience_level == level %}selected{% endif %}>{{ level|capitalize }}</option>
+        {% endfor %}
+      </select>
+      {{ error(errors, "experience_level") }}
+    </div>
+    <div class="col-12 d-flex align-items-center justify-content-between">
+      <button class="btn btn-primary" type="submit">Register</button>
+      <a href="{{ url_for('auth.login') }}" class="small">Already have an account? Log in</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

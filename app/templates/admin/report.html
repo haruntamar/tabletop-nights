@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Admin · Monthly Report · TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">Monthly activity report</h1>
+    <p class="text-muted small mb-0">New accounts, events created, plays recorded and average confirmed participants per event (Q-02).</p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.users') }}">User management</a>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>Month</th>
+        <th class="text-end">New users</th>
+        <th class="text-end">Events created</th>
+        <th class="text-end">Plays recorded</th>
+        <th class="text-end">Avg confirmed / event</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><strong>{{ r.month }}</strong></td>
+        <td class="text-end">{{ r.new_users }}</td>
+        <td class="text-end">{{ r.events_created }}</td>
+        <td class="text-end">{{ r.plays_recorded }}</td>
+        <td class="text-end">{{ r.avg_confirmed if r.avg_confirmed is not none else '–' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-muted text-center py-3">No activity recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

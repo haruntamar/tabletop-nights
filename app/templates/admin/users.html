@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Admin · Users · TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">User management</h1>
+    <p class="text-muted small mb-0">{{ total }} users found. Page {{ page }} of {{ pages }}.</p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.report') }}">Monthly report</a>
+</div>
+
+<form method="get" class="row g-2 mb-3" style="max-width: 28rem">
+  <div class="col">
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search username, name or e-mail">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-sm btn-primary" type="submit">Search</button>
+    {% if q %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.users') }}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>User</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th class="text-end">Hosted</th>
+        <th class="text-end">Attended</th>
+        <th class="text-end">No-shows</th>
+        <th class="text-end">No-show %</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>
+          <strong>{{ u.display_name }}</strong>
+          <div class="small text-muted">@{{ u.username }}</div>
+        </td>
+        <td>
+          <span class="badge {% if u.role == 'admin' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">{{ u.role }}</span>
+        </td>
+        <td>
+          {% if u.is_active %}
+            <span class="badge text-bg-success">Active</span>
+          {% else %}
+            <span class="badge text-bg-danger">Suspended</span>
+          {% endif %}
+        </td>
+        <td class="text-end">{{ u.events_hosted }}</td>
+        <td class="text-end">{{ u.events_attended }}</td>
+        <td class="text-end">{{ u.no_shows }}</td>
+        <td class="text-end">{{ u.no_show_rate_pct ~ '%' if u.no_show_rate_pct is not none else '–' }}</td>
+        <td class="text-end text-nowrap">
+          {% if u.user_id != current_user.user_id %}
+            <form method="post" action="{{ url_for('admin.toggle_active', user_id=u.user_id) }}" class="d-inline">
+              <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                {% if u.is_active %}Suspend{% else %}Reactivate{% endif %}
+              </button>
+            </form>
+            <form method="post" action="{{ url_for('admin.change_role', user_id=u.user_id) }}" class="d-inline">
+              <input type="hidden" name="role" value="{{ 'user' if u.role == 'admin' else 'admin' }}">
+              <button class="btn btn-sm btn-outline-secondary" type="submit">
+                {% if u.role == 'admin' %}Make user{% else %}Make admin{% endif %}
+              </button>
+            </form>
+          {% else %}
+            <span class="text-muted small">You</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-muted text-center py-3">No users match this search.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pages > 1 %}
+<nav aria-label="User list pages" class="d-flex gap-2 mt-3">
+  {% if page > 1 %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.users', q=q or None, page=page-1) }}">Previous</a>
+  {% endif %}
+  {% if page < pages %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.users', q=q or None, page=page+1) }}">Next</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
