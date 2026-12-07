@@ -36,26 +36,40 @@ Data consistency was checked with SQL: no event over its player limit, game copi
 confirmed participants, results only for attendees, reviews only for played games, exactly one winner per
 play session, player counts within each game's range.
 
+## Done (5 – 7 December)
+
+| Item | Where |
+|---|---|
+| Category management, a catalog of 519 real games, guest visibility, errors next to the field, the 360 px layout and the trigram index for the name search (#68) | `app/catalog`, `app/collection`, `db/` |
+| The wording, glossary and squircle pass of the interface (#74), every screenshot in the README (#76) | `app/templates`, `app/static`, `README.md` |
+| Registrations pages: seats and waitlist (Q-06), registering and cancelling with promotion in one transaction with a row lock, the host's participant list with past attendance (Q-07), removal, attendance and brought games (6 December) | `app/registrations` |
+| Accounts and admin pages: registering in one transaction, logging in and out, profile and password, deleting the account, member management with Q-01 and the monthly report Q-02. The temporary development login is gone (#79) | `app/auth`, `app/admin` |
+| Venue and game night pages: venues, a game night with the host's registration in one transaction, editing, cancelling and deleting it, upcoming game nights with filters and free seats (Q-04), venue popularity (Q-05) (#81) | `app/events` |
+| Test scenarios for all twenty requirements, written by their owners, and CI runs the SQL of every one (#36, #71 – #73, #80, #82) | `docs/test-scenarios.md`, `tests/test_scenarios.py` |
+| The Milestone 3 report, filled from the repository with psql and Flask output made by the Screenshots workflow (#80) | `docs/milestones/`, `docs/milestone3/evidence/` |
+
+Every requirement FR-01 – FR-20 has its pages, and all nine complex queries run through Flask.
+
 ## Remaining work
 
-Each member adds a Flask blueprint for his feature area and connects his SQL to routes and Jinja templates.
-The shared parts (`app/db.py`, `app/templates/base.html`, `app/auth_helpers.py`) are reused. The list covers
-everything the Milestone 1 and 2 reports promise that is not built yet.
+Every area has its Flask pages since 7 December. The tables keep each member's tasks with their state, so
+what is still open stands out.
 
 ### Harun Yahya Tamar (`area: accounts`)
 
-| Issue | Task | Target |
-|---|---|---|
-| #9 | Register an account (FR-01) | 6 Dec |
-| #10 | Log in / log out and protected pages (FR-02, NFR-01) | 6 Dec |
-| #11 | Profile view / edit and change password (FR-03) | 6 Dec |
-| #12 | Delete own account (FR-03) | 6 Dec |
-| #13 | Admin user management with Q-01 (FR-04) | 7 Dec |
-| #14 | Monthly activity report page (Q-02) | 7 Dec |
-| #15 | CSRF protection on every form (NFR-02) | 7 Dec |
-| #38 | Milestone 3 report: own section (Harun Yahya Tamar) | 10 Dec |
-| #43 | Submit Milestone 3 | 11 Dec |
-| #44 | Milestone 4: demo and documentation | 22 Dec |
+| Issue | Task | Target | State |
+|---|---|---|---|
+| #9 | Register an account (FR-01) | 6 Dec | done, 7 Dec (#79) |
+| #10 | Log in / log out and protected pages (FR-02, NFR-01) | 6 Dec | done, 7 Dec (#79) |
+| #11 | Profile view / edit and change password (FR-03) | 6 Dec | done, 7 Dec (#79) |
+| #12 | Delete own account (FR-03) | 6 Dec | done, 7 Dec (#79) |
+| #13 | Admin user management with Q-01 (FR-04) | 7 Dec | done, 7 Dec (#79) |
+| #14 | Monthly activity report page (Q-02) | 7 Dec | done, 7 Dec (#79) |
+| #71 | Complete test scenarios FR-01 – FR-04 | 10 Dec | done, 7 Dec (#79) |
+| #15 | CSRF protection on every form (NFR-02) | 7 Dec | open |
+| #38 | Milestone 3 report: own section (Harun Yahya Tamar) | 10 Dec | open |
+| #43 | Submit Milestone 3 | 11 Dec | open |
+| #44 | Milestone 4: demo and documentation | 22 Dec | open |
 
 ### Osman Nurullah Okutan (`area: catalog`)
 
@@ -71,24 +85,32 @@ everything the Milestone 1 and 2 reports promise that is not built yet.
 
 ### Muhammet Böler (`area: events`)
 
-| Issue | Task | Target |
-|---|---|---|
-| #22 | Venue pages: list, create, edit, delete (FR-09) | 8 Dec |
-| #23 | Create an event with the host's registration (FR-10) | 8 Dec |
-| #24 | Edit, cancel and delete events (FR-11) | 8 Dec |
-| #25 | Upcoming events list with filters and free seats (FR-12, Q-04, NFR-06) | 8 Dec |
-| #26 | Venue popularity page (Q-05) | 9 Dec |
-| #40 | Milestone 3 report: own section (Muhammet Böler) | 10 Dec |
+| Issue | Task | Target | State |
+|---|---|---|---|
+| #22 | Venue pages: list, create, edit, delete (FR-09) | 8 Dec | done, 7 Dec (#81) |
+| #23 | Create an event with the host's registration (FR-10) | 8 Dec | done, 7 Dec (#81) |
+| #24 | Edit, cancel and delete events (FR-11) | 8 Dec | done, 7 Dec (#81) |
+| #25 | Upcoming events list with filters and free seats (FR-12, Q-04, NFR-06) | 8 Dec | done, 7 Dec (#81) |
+| #26 | Venue popularity page (Q-05) | 9 Dec | done, 7 Dec (#81) |
+| #72 | Complete test scenarios FR-09 – FR-12 | 10 Dec | done, 7 Dec (#81) |
+| #40 | Milestone 3 report: own section (Muhammet Böler) | 10 Dec | open |
+
+#81 says "Closes 22 23 24 25 26 72" without the `#` signs, so GitHub left #22 – #26 and #72 open. They can be
+closed by hand.
 
 ### Ahmet Arif Akçay (`area: registrations`)
 
-| Issue | Task | Target |
-|---|---|---|
-| #27 | Register for an event with waitlist (FR-14, NFR-07) | 9 Dec |
-| #28 | Cancel a registration and promote the waitlist (FR-15, NFR-08, Q-06) | 9 Dec |
-| #29 | Host participant list, removal and attendance (FR-16, Q-07) | 9 Dec |
-| #30 | Games for an event: attach, offer, approve, remove (FR-13) | 9 Dec |
-| #41 | Milestone 3 report: own section (Ahmet Arif Akçay) | 10 Dec |
+| Issue | Task | Target | State |
+|---|---|---|---|
+| #27 | Register for an event with waitlist (FR-14, NFR-07) | 9 Dec | done, 6 Dec |
+| #28 | Cancel a registration and promote the waitlist (FR-15, NFR-08, Q-06) | 9 Dec | done, 6 Dec |
+| #29 | Host participant list, removal and attendance (FR-16, Q-07) | 9 Dec | done, 6 Dec |
+| #30 | Games for an event: attach, offer, approve, remove (FR-13) | 9 Dec | done, 6 Dec |
+| #73 | Complete test scenarios FR-13 – FR-16 | 10 Dec | done, 7 Dec (#80) |
+| #41 | Milestone 3 report: own section (Ahmet Arif Akçay) | 10 Dec | open |
+
+The registrations pages reached `main` without a pull request, so #27 – #30 are still open on GitHub. They
+can be closed by hand.
 
 ### Efe Bekteş (`area: plays`)
 
@@ -101,12 +123,12 @@ everything the Milestone 1 and 2 reports promise that is not built yet.
 | #35 | Seed size as promised: at least 500 play records (NFR-10) | 9 Dec | done, 4 Dec |
 | #37 | SQL in data-access modules per feature (NFR-09) | 10 Dec | done, 4 Dec |
 | #42 | Milestone 3 report: own section (Efe Bekteş) | 10 Dec | done, 4 Dec |
-| #36 | Test scenario for every functional requirement (NFR-10) | 10 Dec | Efe's part done: file, format, FR-17 – FR-20, and a test that runs the SQL. Open until the owners complete FR-01 – FR-16 (search `docs/test-scenarios.md` for `TODO(` and your name) |
+| #36 | Test scenario for every functional requirement (NFR-10) | 10 Dec | done, 7 Dec: all twenty scenarios written by their owners, and CI runs the SQL of every one (#80) |
 
 ## Order of work
 
-1. Login (Harun) first: the other pages use the logged-in user. Until then the temporary development login
-   is used. CSRF protection comes with it; after that every new form must send the token.
+1. Login (Harun) first: the other pages use the logged-in user. Until #79 the temporary development login
+   was used. CSRF protection comes with it; after that every new form must send the token.
 2. Events (Muhammet) before registrations and plays, since those pages link from the event page.
 3. Shared conventions early so nobody has to redo work: the form error macro (Osman, NFR-04) and SQL in
    `queries.py` per feature (Efe, NFR-09).

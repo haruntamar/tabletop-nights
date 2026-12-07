@@ -81,10 +81,10 @@ whose code or table it is.
 | Area | Owner | SQL | Pages | Open issues |
 |---|---|:---:|:---:|---|
 | Catalog and collections | Osman Nurullah Okutan | ![done][done] | ![live][live] | none |
-| Plays and reviews | Efe Bekteş | ![done][done] | ![live][live] | #36, which waits for the test scenarios in #71, #72 and #73 |
-| Accounts and admin | Harun Yahya Tamar | ![done][done] | ![in progress][building] | #9 – #15 |
-| Venues and events | Muhammet Böler | ![done][done] | ![in progress][building] | #22 – #26 |
-| Registrations and event games | Ahmet Arif Akçay | ![done][done] | ![in progress][building] | #27 – #30 |
+| Plays and reviews | Efe Bekteş | ![done][done] | ![live][live] | none |
+| Accounts and admin | Harun Yahya Tamar | ![done][done] | ![live][live] | #15, CSRF protection |
+| Venues and events | Muhammet Böler | ![done][done] | ![live][live] | #22 – #26 and #72, done in #81 and still to close |
+| Registrations and event games | Ahmet Arif Akçay | ![done][done] | ![live][live] | #27 – #30, done and still to close |
 
 Milestone 3 (the working application) is due on 11 December 2026 and Milestone 4 (demo and documentation)
 on 22 December 2026. The work plan with owners and target dates is in [PLAN.md](PLAN.md).

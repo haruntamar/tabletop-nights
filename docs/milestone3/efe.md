@@ -126,8 +126,8 @@ the game's range, every session has exactly one winner, and reviews exist only f
 
 | Requirement | State |
 |---|---|
-| NFR-09: SQL in data-access modules | Done. The convention is written in `CONTRIBUTING.md`, and all five blueprints (`plays`, `main`, `catalog`, `collection`, `dev`) keep their SQL in a `queries.py` module; the statements of the other blueprints were moved unchanged |
-| NFR-10: test scenario per requirement | My part is done: `docs/test-scenarios.md` has a scenario for every requirement in one format, with FR-17 – FR-20 finished and FR-05 – FR-08 written from the live pages, and `tests/test_scenarios.py` runs the file's SQL in CI. The twelve scenarios of pages that are not built yet are drafts with marked placeholders; their owners complete them |
+| NFR-09: SQL in data-access modules | Done. The convention is written in `CONTRIBUTING.md`. Every blueprint keeps its SQL in its `queries.py` module, eight since 7 December (`main`, `auth`, `admin`, `catalog`, `collection`, `events`, `registrations`, `plays`) |
+| NFR-10: test scenario per requirement | Done, 7 December. `docs/test-scenarios.md` has a scenario for every requirement in one format, all twenty written by their owners, and `tests/test_scenarios.py` runs all 34 SQL blocks of the file in CI, where every query a scenario starts from has to find a row (#36, closed) |
 | NFR-10: seed size | Done, see above |
 
 ## AI usage
@@ -139,18 +139,19 @@ detail.
 |---|---|---:|---:|---:|
 | 16 – 22 Nov 2026 | none recorded | – | – | – |
 | 23 – 29 Nov 2026 | none recorded | – | – | – |
-| 30 Nov – 6 Dec 2026 | Claude Code, Claude Fable 5.2 and Claude Opus 5.5 | 428,555,681 | 1,116,103 | 429,671,784 |
+| 30 Nov – 6 Dec 2026 | Claude Code, Claude Fable 5.2 and Claude Opus 5.5 | 459,850,235 | 1,161,045 | 461,011,280 |
+| 7 Dec 2026 | Claude Code, Claude Opus 5.5 | 150,303,681 | 466,841 | 150,770,522 |
 
 | Model | Used (Istanbul time) | Messages | Total tokens | Share | Share of the output |
 |---|---|---:|---:|---:|---:|
-| Claude Fable 5.2 | 3 Dec 18:52 – 4 Dec 21:19 | 412 | 206,310,604 | 48.0 % | 52.7 % |
-| Claude Opus 5.5 | 5 Dec 21:39 – 6 Dec 09:39 | 390 | 223,361,180 | 52.0 % | 47.3 % |
+| Claude Fable 5.2 | 3 Dec 18:52 – 4 Dec 21:19 | 412 | 206,310,604 | 33.7 % | 36.1 % |
+| Claude Opus 5.5 | 5 Dec 21:39 – 7 Dec 20:42 | 709 | 405,471,198 | 66.3 % | 63.9 % |
 
-Of the input tokens, 422,864,065 are cache reads. The same conversation is read again at every step, so the
+Of the input tokens, 601,918,705 are cache reads. The same conversation is read again at every step, so the
 number measures the length of the session, not the amount of new text. The output tokens, the text the models
-wrote, are the better measure of the work. The numbers are from the local session logs up to 6 December 2026,
-09:39 Istanbul time, each message counted once. The local logs hold no session for this project before
-3 December.
+wrote, are the better measure of the work. The numbers are from the local session logs up to 7 December 2026,
+20:42 Istanbul time, each message counted once, without one message of 6 December that was about another
+repository. The local logs hold no session for this project before 3 December.
 
 What the tool produced in my area: the plays blueprint with its queries module and templates, the sample
 data (its size, game nights whose titles and hours fit them, members with popular names, the same data on
@@ -158,7 +159,8 @@ every day), the tests of the plays area, this report section, and the project do
 pages in `docs/`, the glossary, the figures). In shared and other members' areas, always through pull
 requests: the SQL convention and its application to the other blueprints, the test scenario file with drafts
 for the other requirements, the citation file, the layout of the repository, the theme of the application
-with its home page, and the screenshot workflow.
+with its home page, the screenshot workflow, and the Milestone 3 report with the script that makes its
+evidence (#80).
 
 ### My own part in this work
 
@@ -181,12 +183,16 @@ The tool wrote the code and the text. The direction, the order and the acceptanc
   community (game nights whose titles fit their day and hour, members with popular names).
 - When a test failed on #74, I had its cause found and fixed in the seed.
 - I asked for this usage report per week, per day and per model, with an explanation of the numbers.
+- I asked for every screenshot in the README (#76).
+- I asked for the Milestone 3 document to be filled from the repository, with real output of PostgreSQL and
+  Flask, and for #73 to be completed. When the accounts and game night pages were merged the same evening,
+  the report was built again with them. I merged #80, checked the report in Word and closed #36.
 
 Decisions inside the plays area that the tool proposed and I accepted by merging them.
 
 | Decision | Why | Still to confirm |
 |---|---|---|
-| A participant is a member whose registration is confirmed and who is not marked as a no-show | Requiring `attended` would block recording until the attendance page exists | With Ahmet, when FR-16 is built (asked in issue #29) |
+| A participant is a member whose registration is confirmed and who is not marked as a no-show | Requiring `attended` would block recording until the attendance page exists | Ahmet's FR-16 scenario of 7 December keeps the same rule (step 6) |
 | Any catalog game can be recorded; the games approved for the event are listed first | A group may play a game nobody offered beforehand | |
 | Without a chosen winner, the single highest score wins; a tie asks for a choice | Fewer clicks in the usual case, no silent guess in a tie | |
 | Only the recorder or the host can edit or delete a play, not an admin | As written in issue #31 | |
