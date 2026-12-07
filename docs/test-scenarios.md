@@ -38,10 +38,17 @@ scenarios, because they change data.
 | FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
 | FR-12 | Upcoming events with filters | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+<<<<<<< HEAD
 | FR-13 | Games for an event | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
 | FR-14 | Register for an event with waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
 | FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
 | FR-16 | Participant list, removal, attendance | Ahmet Arif Akçay | draft with placeholders ⟦?⟧, owner to complete |
+=======
+| FR-13 | Games for an event                          | Ahmet Arif Akçay      | [written](#fr-13-games-for-an-event)                    |
+| FR-14 | Register for an event with waitlist         | Ahmet Arif Akçay      | [written](#fr-14-register-for-an-event-with-waitlist)   |
+| FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay      | [written](#fr-15-cancel-a-registration-promote-the-waitlist) |
+| FR-16 | Participant list, removal, attendance       | Ahmet Arif Akçay      | [written](#fr-16-participant-list-removal-attendance)   |
+>>>>>>> part/registrations-ahmet
 | FR-17 | Record, edit and delete a played game | Efe Bekteş | [written](#fr-17-record-edit-and-delete-a-played-game) |
 | FR-18 | Personal dashboard | Efe Bekteş | [written](#fr-18-personal-dashboard) |
 | FR-19 | Game statistics and most played games | Efe Bekteş | [written](#fr-19-game-statistics-and-most-played-games) |
@@ -514,6 +521,7 @@ the code path that rolls back).
 
 ### FR-13 Games for an event
 
+<<<<<<< HEAD
 > [!WARNING]
 > **Draft, page not built yet.** Written by Efe from `db/sql/ahmet_registrations.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
 > `TODO(ahmet)`: when the page exists (issue #30), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Ahmet Arif Akçay owns this scenario.
@@ -522,6 +530,11 @@ the code path that rolls back).
 for the event yet:
 
 ```sql
+=======
+**Start:** an upcoming event, its host, and a confirmed participant who owns a game that is not offered for the event yet:
+
+```
+>>>>>>> part/registrations-ahmet
 SELECT e.event_id, hu.username AS host, pu.username AS participant, g.name AS game
 FROM events e
 JOIN users hu ON hu.user_id = e.host_id
@@ -536,14 +549,22 @@ ORDER BY e.start_time LIMIT 1;   -- passwords: password123
 
 **Steps and expected results**
 
+<<<<<<< HEAD
 1. Log in as the participant, open the event `/events/<event_id>` ⟦?⟧ and offer ⟦?⟧ the game.
    Expected: the game is in the event's game list as "pending", with the participant as its owner.
 2. Log in as the host and approve ⟦?⟧ it. Expected: the status is "approved".
    ```sql
+=======
+1. Log in as the participant (`/dev/login-as`) and open `/events/<event_id>/participants`. Under **Games for this night**, choose `<game>` in the list below the table and click **Offer this game**. Expected: "Game offered. The host has to approve it." and the game is in the table with the participant as "Brought by" and the badge **Waiting for the host**.
+2. Log in as the host, open the same page and click **Approve** on that row. Expected: "Game approved." and the badge **Approved**.
+
+   ```
+>>>>>>> part/registrations-ahmet
    SELECT g.name, eg.status FROM event_games eg
    JOIN collection_items ci ON ci.item_id = eg.item_id JOIN games g ON g.game_id = ci.game_id
    WHERE eg.event_id = <event_id>;
    ```
+<<<<<<< HEAD
 3. The game now appears in the "Brought to this game night" group when a play is recorded (FR-17), and the
    event is found by the game filter of FR-12.
 4. As the host, remove ⟦?⟧ the game from the event. Expected: it is gone from the list.
@@ -570,6 +591,31 @@ document it here.
 **Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
 
 ```sql
+=======
+
+3. An approved game is in the group "Brought to this game night" of the play form (FR-17) once the game night has started, and the event is found by the game filter of FR-12.
+4. As the host, click **Remove** on the row and confirm. Expected: "Game removed from the list." and the row is gone. (**Reject** sets the badge **Rejected** and the message "Game rejected.")
+5. The host's own copies need no approval. As the host, offer one of your own games. Expected: "Game added to the list." and the badge **Approved** at once.
+
+**Rules to try**
+
+| Input                                                         | Refused by                        | Expected                                                                                                                                  |
+| ------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Offering the same copy twice                                  | `PRIMARY KEY (event_id, item_id)` | The copy is no longer in the list; an edited request shows "This copy is already offered for the game night."                              |
+| Offering a copy that belongs to someone else (edited request) | Ownership check in the insert     | "You can offer only your own copies, as the host or a confirmed participant, before the game night starts." and nothing is inserted       |
+| Offering as a user who is waitlisted or not registered        | Participant check in the insert   | No list and no **Offer this game** button; an edited request shows the same message as above                                              |
+| Approving or rejecting as a participant who is not the host   | Host check in the update          | No **Approve** or **Reject** button; an edited request shows "Only the host can approve or reject games, before the game night starts."  |
+| Any change after the game night has started                   | `start_time > now()` in the SQL   | No buttons; an edited request shows the same message                                                                                      |
+| Removing the copy from the owner's collection (FR-07)         | `ON DELETE CASCADE`               | The offer disappears from the event                                                                                                       |
+
+The host's own copies are approved at once; an attendee's copy starts as "pending".
+
+### FR-14 Register for an event with waitlist
+
+**Start:** an upcoming event with exactly one free seat, and two active users who are not registered for it:
+
+```
+>>>>>>> part/registrations-ahmet
 SELECT e.event_id, e.max_players,
        COUNT(r.user_id) FILTER (WHERE r.status = 'confirmed') AS confirmed
 FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
@@ -586,18 +632,27 @@ ORDER BY user_id LIMIT 2;   -- passwords: password123
 
 **Steps and expected results**
 
+<<<<<<< HEAD
 1. Log in as the first user, open the event `/events/<event_id>` ⟦?⟧ and click **Register** ⟦?⟧.
    Expected: "You are registered." ⟦?⟧ and the event shows 0 free seats.
 2. Log in as the second user and register for the same event.
    Expected: "The event is full. You are number 1 on the waitlist." ⟦?⟧
 3. Check that the limit holds:
    ```sql
+=======
+1. Log in as the first user (`/dev/login-as`), open `/events/<event_id>/participants` and click **Register**. Expected: "You are registered." The page shows the badge **Confirmed** and "You have a seat.", and the heading shows 0 free seats.
+2. Log in as the second user and open the same page. The button now reads **Join the waitlist**. Click it. Expected: "The event is full. You are number 1 on the waitlist." and the badge **On the waitlist** with "You are number 1 in the queue."
+3. Check that the limit holds:
+
+   ```
+>>>>>>> part/registrations-ahmet
    SELECT e.max_players,
           COUNT(*) FILTER (WHERE r.status = 'confirmed')  AS confirmed,
           COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted
    FROM events e JOIN event_registrations r ON r.event_id = e.event_id
    WHERE e.event_id = <event_id> GROUP BY e.event_id;   -- confirmed = max_players
    ```
+<<<<<<< HEAD
 4. The waitlist of the event shows the second user at position 1 (Q-06).
 
 **Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for
@@ -605,6 +660,14 @@ an event with one free seat. Run the first three lines in session A, then the sa
 at the `FOR UPDATE` until A commits, and then becomes waitlisted.
 
 ```sql
+=======
+
+4. The **Waitlist** table of the page shows the second user at position 1 (Q-06).
+
+**Two users at the same moment (NFR-07).** Open two `psql` sessions and register two different users for an event with one free seat. Run the first three lines in session A, then the same in session B: B waits at the `FOR UPDATE` until A commits, and then becomes waitlisted.
+
+```
+>>>>>>> part/registrations-ahmet
 BEGIN;
 SELECT event_id FROM events WHERE event_id = <event_id> FOR UPDATE;
 -- the INSERT ... SELECT ... CASE of FR-14 from db/sql/ahmet_registrations.sql, with this user's id
@@ -615,6 +678,7 @@ Expected: one confirmed and one waitlisted, never two confirmed.
 
 **Rules to try**
 
+<<<<<<< HEAD
 | Input | Refused by | Expected |
 |---|---|---|
 | Registering twice | `PRIMARY KEY (event_id, user_id)` | "You are already registered." ⟦?⟧, still one row |
@@ -637,18 +701,46 @@ first user (confirmed).
    Expected: "Your registration is cancelled." ⟦?⟧
 2. Check that the seat was given away in the same step:
    ```sql
+=======
+| Input                                      | Refused by                        | Expected                                                                                                                                             |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registering twice                          | `PRIMARY KEY (event_id, user_id)` | No **Register** button; an edited request shows "You are already registered for this game night." and there is still one row                         |
+| Registering for a cancelled event          | `WHERE` clause of the insert      | The page says "This game night is cancelled." and has no button; an edited request shows "This game night is cancelled or has already started."     |
+| Registering for a game night that started  | `WHERE` clause of the insert      | The page says "This game night has started, so registration is closed."; an edited request shows the same message as above                           |
+| Registering again after cancelling (FR-15) | `ON CONFLICT ... DO UPDATE`       | Allowed: the same row becomes confirmed or waitlisted, with a new `registered_at`                                                                    |
+| Registering while logged out               | Login needed                      | The page shows **Log in to register**; a request without login goes to the login page with "Please log in first."                                    |
+
+### FR-15 Cancel a registration, promote the waitlist
+
+**Start:** the event of FR-14, which is full and has the second user on the waitlist. Logged in as the first user (confirmed).
+
+**Steps and expected results**
+
+1. Open `/events/<event_id>/participants` and click **Cancel registration**, confirm. Expected: "Your registration is cancelled."
+2. Check that the seat was given away in the same step:
+
+   ```
+>>>>>>> part/registrations-ahmet
    SELECT u.username, r.status
    FROM event_registrations r JOIN users u ON u.user_id = r.user_id
    WHERE r.event_id = <event_id> AND u.username IN ('<first user>', '<second user>');
    -- first user: cancelled, second user: confirmed
    ```
+<<<<<<< HEAD
    The number of confirmed registrations is the same as before, and the cancelled row still exists.
 3. Log in as the second user. Expected: the event shows him as confirmed, and his dashboard lists the
    event under upcoming events with the status "confirmed".
+=======
+
+   The number of confirmed registrations is the same as before, and the cancelled row still exists.
+
+3. Log in as the second user. Expected: the event page shows the badge **Confirmed**, and his dashboard (`/plays/`) lists the event under upcoming game nights with the registration "Confirmed".
+>>>>>>> part/registrations-ahmet
 4. With a longer waitlist: after the cancellation, the user who was at position 2 is at position 1 (Q-06).
 
 **Rules to try**
 
+<<<<<<< HEAD
 | Input | Expected |
 |---|---|
 | A waitlisted user cancels | His row becomes cancelled, nobody is promoted, the others move up one position |
@@ -676,10 +768,51 @@ marked attendance. `TODO(ahmet)`: add the two queries that find these events and
 3. Remove ⟦?⟧ a confirmed participant. Expected: his registration is deleted, and the first user on the
    waitlist is confirmed in the same step.
    ```sql
+=======
+| Input                                                   | Expected                                                                                                                                  |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| A waitlisted user cancels                               | His row becomes cancelled, nobody is promoted, the others move up one position                                                           |
+| A confirmed user cancels and nobody is waitlisted       | One more free seat, nobody is promoted                                                                                                    |
+| The host cancels his own registration                   | Refused: there is no **Cancel registration** button for the host; an edited request shows "The host cannot cancel the registration. Cancel the game night instead." |
+| Cancelling after the event has started                  | Refused: no button; an edited request shows "The game night has already started, so the registration cannot be cancelled."                |
+| Cancelling someone else's registration                  | Not possible: the cancel URL always acts on the logged-in member                                                                          |
+| Cancelling without an active registration (edited request) | "You have no active registration for this game night."                                                                                 |
+
+### FR-16 Participant list, removal, attendance
+
+**Start:** logged in as the host of an upcoming event with a waitlist, and later of a past event without marked attendance. Find them:
+
+```
+-- an upcoming event with a waitlist, and its host
+SELECT e.event_id, hu.username AS host
+FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+WHERE e.status = 'scheduled' AND e.start_time > now()
+  AND EXISTS (SELECT 1 FROM event_registrations r
+              WHERE r.event_id = e.event_id AND r.status = 'waitlisted')
+ORDER BY e.start_time LIMIT 1;   -- password: password123
+
+-- a past event whose attendance is not marked yet, and its host
+SELECT e.event_id, hu.username AS host
+FROM events e JOIN users hu ON hu.user_id = e.host_id AND hu.is_active
+WHERE e.status = 'scheduled' AND e.start_time < now()
+  AND EXISTS (SELECT 1 FROM event_registrations r
+              WHERE r.event_id = e.event_id AND r.status = 'confirmed' AND r.attendance IS NULL)
+ORDER BY e.start_time DESC LIMIT 1;   -- password: password123
+```
+
+**Steps and expected results**
+
+1. Log in as the host and open `/events/<event_id>/participants` of the upcoming event. Expected: the **Participants** table has the columns "Attended before", "No-shows before" and "No-show rate" (Q-07), and below it the **Waitlist** table with positions (Q-06). A participant without history has "–" as the rate, not 0 %.
+2. Compare one participant with Q-07 in `db/sql/ahmet_registrations.sql`: the numbers are the same.
+3. Click **Remove** next to a confirmed participant and confirm. Expected: "Participant removed. The first member on the waitlist now has the seat." His registration is deleted, and the first user on the waitlist is confirmed in the same step.
+
+   ```
+>>>>>>> part/registrations-ahmet
    SELECT COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, e.max_players
    FROM event_registrations r JOIN events e ON e.event_id = r.event_id
    WHERE r.event_id = <event_id> GROUP BY e.max_players;   -- confirmed <= max_players
    ```
+<<<<<<< HEAD
 4. Open the past event and mark ⟦?⟧ one participant as attended and one as a no-show.
    Expected: both values are saved and shown.
    ```sql
@@ -697,6 +830,30 @@ marked attendance. `TODO(ahmet)`: add the two queries that find these events and
 | Marking attendance before the event has started | `TODO(ahmet)`: not a database rule. Decide and document | ⟦?⟧ |
 | Opening the participant list as a user who is not the host | Host only | 403 ⟦?⟧ |
 | The host removes himself | `TODO(ahmet)`: decide and document | ⟦?⟧ |
+=======
+
+4. Open the page of the past event as its host. In a row choose **Attended** or **No-show** and click **Save attendance**. Expected: "Attendance saved." and the column **Attendance** shows the value. Do it for one participant of each kind.
+
+   ```
+   SELECT u.username, r.attendance FROM event_registrations r JOIN users u ON u.user_id = r.user_id
+   WHERE r.event_id = <past event_id> AND r.attendance IS NOT NULL;
+   ```
+
+5. Q-07 counts the **other** game nights of a participant, so the rate of the current event does not change. To see the effect, open another game night where the member marked as a no-show is confirmed, as its host: his "No-shows before" went up by one.
+6. A participant marked as a no-show can no longer be chosen as a player when a play is recorded (FR-17).
+
+**Rules to try**
+
+| Input                                                           | Refused by                                       | Expected                                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Marking attendance for a waitlisted or cancelled registration   | `CHECK event_registrations_attendance_confirmed` | No selection is offered for them; an edited request shows "The host can mark attendance only for confirmed participants, and only after the game night has started." |
+| An attendance value outside attended / no_show (edited request) | Check in the page code and `CHECK (attendance IN (...))` | "Choose attended or no-show."                                                                                                            |
+| Marking attendance before the event has started                 | `start_time <= now()` in the SQL                 | No selection is offered, the **Remove** button is shown instead; an edited request shows the same message as above                                    |
+| Opening the page as a user who is not the host                  | Host check                                       | The page opens, but without the history columns and without the **Remove** and **Save attendance** buttons; an edited request shows "Only the host can remove participants." |
+| The host removes himself                                        | Host check                                       | No **Remove** button on his row; an edited request shows "The host cannot be removed from his own game night."                                         |
+| Removing after the game night has started                       | `has_started` check                              | No button; an edited request shows "The game night has already started, so participants cannot be removed."                                            |
+
+>>>>>>> part/registrations-ahmet
 
 ## Plays and reviews (Efe Bekteş)
 
