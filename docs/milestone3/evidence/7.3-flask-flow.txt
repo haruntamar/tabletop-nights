@@ -1,5 +1,5 @@
 Requests through the Flask application on the seeded PostgreSQL 16 database, sent with Flask's test
-client by scripts/report_evidence.py.   07 December 2026, 19:33 Istanbul time
+client by scripts/report_evidence.py.   07 December 2026, 19:37 Istanbul time
 For every request the log shows the view function, every SQL statement that the request ran through
 psycopg2 in the order it ran (with the values bound to its parameters, on one line, and the name of the
 statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
@@ -92,7 +92,7 @@ GET /events/145/participants   as Oğuz Şahin (user 5, user)
   answer    200 OK, page "Üsküdar Masa Oyunu Buluşması: seats and games · TableTop Nights"
   message   [info] The event is full. You are number 2 on the waitlist.
   database  SELECT event_id, user_id, status, registered_at FROM event_registrations WHERE event_id = 145 AND user_id = 5
-            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 19:33:23.653826+03:00
+            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 19:37:37.914835+03:00
   database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
             seats = 9, confirmed = 9, waitlisted = 2
 
