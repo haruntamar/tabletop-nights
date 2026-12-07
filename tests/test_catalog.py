@@ -23,7 +23,8 @@ def client(app):
 def login(client, username):
     with client.application.app_context():
         user_id = query_one("SELECT user_id FROM users WHERE username = %s", (username,))["user_id"]
-    client.post("/dev/login-as", data={"user_id": user_id})
+    with client.session_transaction() as sess:
+        sess["user_id"] = user_id
     return user_id
 
 

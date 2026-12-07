@@ -25,7 +25,7 @@
   {% elif event.has_started %}
     <p class="text-secondary mb-0">This game night has started, so registration is closed.</p>
   {% elif not current_user %}
-    <a class="btn btn-primary" href="{{ url_for('dev.login_as') }}">Log in to register</a>
+    <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Log in to register</a>
   {% elif my_reg and my_reg.status in ('confirmed', 'waitlisted') %}
     <div class="d-flex flex-wrap align-items-center gap-3">
       {% if my_reg.status == 'confirmed' %}

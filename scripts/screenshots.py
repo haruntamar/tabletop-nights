@@ -116,8 +116,8 @@ def render_pages(app):
 
     def page(user_id, url, post=None):
         client = app.test_client()
-        client.post("/dev/login-as", data={"user_id": user_id})
-        client.get("/plays/games")          # shows and clears the "logged in" message, so it is not in the picture
+        with client.session_transaction() as sess:
+            sess["user_id"] = user_id
         response = client.post(url, data=post) if post is not None else client.get(url)
         if response.status_code != 200:
             raise SystemExit(f"{url} answered {response.status_code} for user {user_id}")
