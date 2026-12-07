@@ -117,22 +117,42 @@ def _logging_connect(*args, **kwargs):
 
 def one_line(sql):
     sql = re.sub(r"--[^\n]*", "", sql)
+    sql = re.sub(r"'(scrypt|pbkdf2)[^']*'", "'<password hash>'", sql)      # never a hash in the evidence
     return " ".join(sql.split())
 
 
+AREAS = ("main", "catalog", "collection", "registrations", "plays", "auth", "admin")
+SQL_WORDS = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE)\b")
+
+
 def statement_names():
-    """[(pattern, 'NAME_SQL', 'app/x/queries.py')] for every SQL constant of the queries modules. A pattern
-    matches the statement with any values bound to its parameters."""
+    """[(pattern, name, 'app/x/queries.py')] for the SQL of the queries modules: a constant such as REGISTER_SQL,
+    or a function such as register_user() for SQL written inside it. A pattern matches the statement with any
+    values bound to its parameters."""
+    import ast
     import importlib
     names = []
-    for area in ("main", "dev", "catalog", "collection", "registrations", "plays"):
+
+    def add(sql, name, area):
+        parts = re.split(r"%\(\w+\)s|%s", one_line(sql))
+        pattern = ".+?".join(re.escape(p.replace("%%", "%")) for p in parts)
+        names.append((re.compile(f"^{pattern}$", re.S), name, f"app/{area}/queries.py"))
+
+    for area in AREAS:
         module = importlib.import_module(f"app.{area}.queries")
         for name, value in vars(module).items():
-            if name.isupper() and isinstance(value, str) and re.search(r"\b(SELECT|INSERT|UPDATE|DELETE)\b", value):
-                parts = re.split(r"%\(\w+\)s|%s", one_line(value))
-                pattern = ".+?".join(re.escape(p.replace("%%", "%")) for p in parts)
-                names.append((re.compile(f"^{pattern}$", re.S), name, f"app/{area}/queries.py"))
+            if name.isupper() and isinstance(value, str) and SQL_WORDS.search(value):
+                add(value, name, area)
+        tree = ast.parse(Path(module.__file__).read_text(encoding="utf8"))
+        for function in (n for n in tree.body if isinstance(n, ast.FunctionDef)):
+            for node in ast.walk(function):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and SQL_WORDS.search(node.value):
+                    add(node.value, f"{function.name}()", area)
     return names
+
+
+# The sample data's passwords (db/seed.py): two demo accounts, and one shared password for generated members.
+PASSWORDS = {"admin": "admin123", "demo": "demo123"}
 
 
 # Run by every request and left out of the log: the time zone of the connection and the logged-in member.
@@ -162,24 +182,33 @@ class Flow:
                 return name, path
         return None, None
 
-    def client(self, user_id):
-        if user_id not in self.clients:
+    def client(self, user_id, key=None):
+        """The browser of a member, logged in through the login page with his password, or a browser that
+        nobody has logged in with yet (user_id None, one per key)."""
+        key = key or user_id
+        if key not in self.clients:
             client = self.app.test_client()
             if user_id is not None:
-                client.post("/dev/login-as", data={"user_id": user_id})
-                client.get("/plays/games")      # shows and clears the "logged in" message
-            self.clients[user_id] = client
-        return self.clients[user_id]
+                username = self.value("SELECT username FROM users WHERE user_id = %s", (user_id,))
+                answer = client.post("/auth/login", data={"identifier": username,
+                                                          "password": PASSWORDS.get(username, "password123")})
+                if answer.status_code != 302:
+                    raise RuntimeError(f"{username} could not log in ({answer.status_code})")
+                client.get("/plays/games")      # shows and clears the "Logged in." message
+            self.clients[key] = client
+        return self.clients[key]
 
-    def request(self, method, url, user_id=None, data=None, look_for=(), items=None):
+    def request(self, method, url, user_id=None, data=None, look_for=(), items=None, key=None, follow=True,
+                who=None):
         """Send one request and log the view, the SQL and the answer. A redirect is followed the same way.
-        look_for: patterns whose first match on the page is shown; items: a pattern whose matches are listed."""
-        who = "a guest" if user_id is None else self.member(user_id)
+        look_for: patterns whose first match on the page is shown; items: a pattern whose matches are listed;
+        key: a browser without a login of its own; follow=False leaves the redirect to the caller."""
+        who = who or ("a guest" if user_id is None else self.member(user_id))
         self.say(f"{method} {url}   as {who}")
         endpoint = self.app.url_map.bind("localhost").match(url.split("?")[0], method=method)[0]
         view = self.app.view_functions[endpoint]
         self.say(f"  view      {view.__module__}.{view.__name__}()")
-        client = self.client(user_id)        # before clearing the log: a new client logs in first
+        client = self.client(user_id, key)   # before clearing the log: a new client logs in first
         LOG.clear()
         response = client.post(url, data=data) if method == "POST" else client.get(url)
         for sql in LOG:
@@ -217,8 +246,8 @@ class Flow:
         if items:
             found = [html.unescape(x).strip() for x in re.findall(items, page, re.S)]
             self.say(f"  page      lists {len(found)}: {', '.join(found[:8])}{' …' if len(found) > 8 else ''}")
-        if location:
-            self.request("GET", location, user_id)
+        if location and follow:
+            self.request("GET", location, user_id, key=key, who=who)
         return response
 
     def database(self, sql, params=None):
@@ -254,8 +283,8 @@ psycopg2 in the order it ran (with the values bound to its parameters, on one li
 statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
 Lines starting with "database" are SELECTs on a separate connection that show the effect in the tables.
 Left out of each request: SET TIME ZONE, which every connection runs once, and the query that reads the
-logged-in member's row. The login is the temporary development login (/dev/login-as) until the real one
-(FR-02) is merged."""
+logged-in member's row. Every member logs in on the login page (/auth/login) with his password before his
+first request. Flow 4 shows that login, the others leave it out."""
 
 
 def flask_flow():
@@ -290,7 +319,30 @@ def flask_flow():
     flow.request("POST", "/collection/add", demo, form)
     flow.database(copies, (demo, game))
 
-    flow.title("3. Register for a full game night (FR-14, NFR-07): the waitlist")
+    flow.title("3. Register an account (FR-01): users and user_profiles in one transaction")
+    account = {"username": "report_member", "email": "Report.Member@example.com", "password": "secret123",
+               "display_name": "Report Member", "city": "İstanbul", "district": "Kadıköy",
+               "experience_level": "beginner"}
+    member_row = ("SELECT u.user_id, u.username, u.email, u.role, u.is_active, p.display_name, p.district "
+                  "FROM users u JOIN user_profiles p ON p.user_id = u.user_id WHERE u.username = %s")
+    flow.database(member_row, ("report_member",))
+    flow.request("POST", "/auth/register", data=account, key="new visitor", follow=False)
+    flow.request("GET", "/", key="new visitor", who="Report Member, now logged in")
+    flow.database(member_row, ("report_member",))
+    flow.say("The same username from another browser: UNIQUE users.username refuses it, nothing is inserted.")
+    flow.request("POST", "/auth/register", data={**account, "email": "another@example.com"}, key="second visitor")
+    flow.database("SELECT COUNT(*) AS accounts FROM users WHERE username = %s OR email = %s",
+                  ("report_member", "another@example.com"))
+
+    flow.title("4. Log in and out (FR-02): a wrong password, then the right one")
+    flow.request("POST", "/auth/login", data={"identifier": "report_member", "password": "wrong"}, key="browser")
+    flow.request("POST", "/auth/login", data={"identifier": "report_member", "password": "secret123"},
+                 key="browser", follow=False)
+    flow.request("GET", "/", key="browser", who="Report Member, now logged in")
+    flow.database("SELECT username, last_login_at FROM users WHERE username = %s", ("report_member",))
+    flow.request("POST", "/auth/logout", key="browser", who="Report Member", follow=False)
+
+    flow.title("5. Register for a full game night (FR-14, NFR-07): the waitlist")
     night = flow.value("""
         SELECT e.event_id FROM events e JOIN users h ON h.user_id = e.host_id AND h.is_active
         WHERE e.status = 'scheduled' AND e.start_time > now()
@@ -313,7 +365,7 @@ def flask_flow():
                   "WHERE event_id = %s AND user_id = %s", (night, newcomer))
     flow.database(seats, (night,))
 
-    flow.title("4. Cancel a seat (FR-15, NFR-08): the first on the waitlist gets it in the same transaction")
+    flow.title("6. Cancel a seat (FR-15, NFR-08): the first on the waitlist gets it in the same transaction")
     leaver = flow.value("""
         SELECT r.user_id FROM event_registrations r JOIN users u ON u.user_id = r.user_id AND u.is_active
         JOIN events e ON e.event_id = r.event_id
@@ -328,7 +380,7 @@ def flask_flow():
     flow.database(pair, (night, leaver, first))
     flow.database(seats, (night,))
 
-    flow.title("5. Record a play (FR-17): the play and its results in one transaction")
+    flow.title("7. Record a play (FR-17): the play and its results in one transaction")
     busy = flow.value("""
         SELECT ps.event_id FROM play_sessions ps
         JOIN events e ON e.event_id = ps.event_id JOIN users h ON h.user_id = e.host_id AND h.is_active
@@ -357,7 +409,7 @@ def flask_flow():
                   "ORDER BY pr.score DESC", (session_id,))
     flow.database("SELECT COUNT(*) AS plays_of_the_night FROM play_sessions WHERE event_id = %s", (busy,))
 
-    flow.title("6. Review a game (FR-20): allowed after playing it, refused before")
+    flow.title("8. Review a game (FR-20): allowed after playing it, refused before")
     flow.request("POST", f"/plays/games/{game}/review", a,
                  {"rating": "5", "comment": "Written through Flask for the report"})
     flow.database("SELECT user_id, game_id, rating, comment FROM game_reviews WHERE user_id = %s AND game_id = %s",
@@ -372,10 +424,21 @@ def flask_flow():
     flow.database("SELECT COUNT(*) AS reviews FROM game_reviews WHERE user_id = %s AND game_id = %s",
                   (stranger, game))
 
-    flow.title("7. Statistics of the game (FR-19, Q-08): the new play is counted")
+    flow.title("9. Statistics of the game (FR-19, Q-08): the new play is counted")
     flow.request("GET", f"/plays/games/{game}", a,
                  look_for=[r'<dt class="col-sm-3">Plays</dt><dd class="col-sm-9">\d+</dd>'])
     flow.database("SELECT COUNT(*) AS times_played FROM play_sessions WHERE game_id = %s", (game,))
+
+    flow.title("10. Members and the monthly report (FR-04, Q-01, Q-02): an admin suspends the new member")
+    admin = flow.value("SELECT user_id FROM users WHERE username = 'admin'")
+    new_member = flow.value("SELECT user_id FROM users WHERE username = %s", ("report_member",))
+    flow.request("GET", "/admin/users?q=report", admin, look_for=[r"\d+ users? found"])
+    flow.request("POST", f"/admin/users/{new_member}/toggle-active", admin)
+    flow.database("SELECT username, is_active FROM users WHERE user_id = %s", (new_member,))
+    flow.say("The suspended member tries to log in with the right password.")
+    flow.request("POST", "/auth/login", data={"identifier": "report_member", "password": "secret123"},
+                 key="suspended member's browser")
+    flow.request("GET", "/admin/report", admin, look_for=[r"<h1[^>]*>Monthly activity report</h1>"])
 
     check.close()
     return "\n".join(flow.lines) + "\n"

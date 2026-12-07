@@ -9,7 +9,7 @@ Output of PostgreSQL and of the Flask application, from a freshly seeded databas
 | `3.3-constraints.txt` | `3.3-constraints.sql` in `psql`: 22 statements that each break one constraint, in one transaction that is rolled back | 3.3 |
 | `4.3-data.txt` | `4.3-data.sql` in `psql`: rows per table, 12 rules of the sample data, one game night with every row that refers to it | 4.1, 4.3 |
 | `6.3-flask-server.txt` | `flask run`: the development server answering four requests with data from the database | 6.3 |
-| `7.3-flask-flow.txt` | Flask's test client: seven flows with the view function, every SQL statement each request ran, the answer and the effect in the tables | 6.3, 7.3 |
+| `7.3-flask-flow.txt` | Flask's test client: ten flows with the view function, every SQL statement each request ran, the answer and the effect in the tables | 6.3, 7.3 |
 
 ## Making them again
 
