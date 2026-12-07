@@ -1,11 +1,12 @@
 Requests through the Flask application on the seeded PostgreSQL 16 database, sent with Flask's test
-client by scripts/report_evidence.py on 07 December 2026, 16:26 UTC. For every request the log shows the view function, every
-SQL statement that the request ran through psycopg2 in the order it ran (with the values bound to its
-parameters, on one line, and the name of the statement in its queries.py module), COMMIT where a
-transaction ended, and the answer. Lines starting with "database" are SELECTs on a separate connection that
-show the effect in the tables. Left out of each request: SET TIME ZONE, which every connection runs once,
-and the query that reads the logged-in member's row.
-The login is the temporary development login (/dev/login-as) until the real one (FR-02) is merged.
+client by scripts/report_evidence.py.   07 December 2026, 19:29 Istanbul time
+For every request the log shows the view function, every SQL statement that the request ran through
+psycopg2 in the order it ran (with the values bound to its parameters, on one line, and the name of the
+statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
+Lines starting with "database" are SELECTs on a separate connection that show the effect in the tables.
+Left out of each request: SET TIME ZONE, which every connection runs once, and the query that reads the
+logged-in member's row. The login is the temporary development login (/dev/login-as) until the real one
+(FR-02) is merged.
 
 == 1. Catalog search (FR-05, Q-03): reading through Flask ==================================================
 GET /games/?q=ticket   as a guest
@@ -30,8 +31,6 @@ GET /games/?q=ticket   as a guest
             copies = 0
 POST /collection/add   as Demo Oyuncu (user 2, user)
   view      app.collection.add_item()
-  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
-            = GAME_STATS_SQL in app/plays/queries.py
   SQL       INSERT INTO collection_items (user_id, game_id, condition, note) VALUES (2, 2, 'good', 'Added through Flask for the report')
             = INSERT_ITEM_SQL in app/collection/queries.py
             COMMIT
@@ -66,8 +65,6 @@ POST /collection/add   as Demo Oyuncu (user 2, user)
             seats = 9, confirmed = 9, waitlisted = 1
 POST /events/145/register   as Oğuz Şahin (user 5, user)
   view      app.registrations.register()
-  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
-            = GAME_STATS_SQL in app/plays/queries.py
   SQL       SELECT event_id, host_id, start_time <= now() AS has_started, status FROM events WHERE event_id = 145 FOR UPDATE
             = LOCK_EVENT_SQL in app/registrations/queries.py
   SQL       SELECT status FROM event_registrations WHERE event_id = 145 AND user_id = 5
@@ -95,7 +92,7 @@ GET /events/145/participants   as Oğuz Şahin (user 5, user)
   answer    200 OK, page "Üsküdar Masa Oyunu Buluşması: seats and games · TableTop Nights"
   message   [info] The event is full. You are number 2 on the waitlist.
   database  SELECT event_id, user_id, status, registered_at FROM event_registrations WHERE event_id = 145 AND user_id = 5
-            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 16:26:36.936553+00:00
+            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 19:29:18.538575+03:00
   database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
             seats = 9, confirmed = 9, waitlisted = 2
 
@@ -105,8 +102,6 @@ GET /events/145/participants   as Oğuz Şahin (user 5, user)
             user_id = 33, status = confirmed
 POST /events/145/cancel   as Eymen Ünal (user 33, user)
   view      app.registrations.cancel()
-  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
-            = GAME_STATS_SQL in app/plays/queries.py
   SQL       SELECT event_id, host_id, start_time <= now() AS has_started, status FROM events WHERE event_id = 145 FOR UPDATE
             = LOCK_EVENT_SQL in app/registrations/queries.py
   SQL       SELECT status FROM event_registrations WHERE event_id = 145 AND user_id = 33
@@ -144,15 +139,13 @@ GET /events/145/participants   as Eymen Ünal (user 33, user)
             plays_of_the_night = 8
 POST /plays/events/106/new   as Furkan Yılmaz (user 60, user)
   view      app.plays.record_play()
-  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
-            = GAME_STATS_SQL in app/plays/queries.py
   SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.status, e.host_id, v.name AS venue, v.district, hp.display_name AS host_name, e.start_time <= now() AS has_starte…
             = EVENT_SQL in app/plays/queries.py
   SQL       SELECT game_id, name, min_players, max_players FROM games WHERE game_id = 23
             = GAME_PLAYER_RANGE_SQL in app/plays/queries.py
   SQL       INSERT INTO play_sessions (event_id, game_id, recorded_by, started_at, duration_minutes, notes) SELECT e.event_id, 23::int, 60::int, NULL::timestamptz, 40::smallint, 'Re…
             = INSERT_SESSION_SQL in app/plays/queries.py
-  SQL       INSERT INTO play_results (session_id, user_id, score, is_winner) SELECT 541::int, x.user_id, x.score, x.user_id = 3::int FROM unnest(ARRAY[3,23]::int[], ARRAY[12,9]::int…
+  SQL       INSERT INTO play_results (session_id, user_id, score, is_winner) SELECT 541::int, x.user_id, x.score, x.user_id = 23::int FROM unnest(ARRAY[23,55]::int[], ARRAY[12,9]::i…
             = INSERT_RESULTS_SQL in app/plays/queries.py
             COMMIT
   answer    302 FOUND, redirect to /plays/541
@@ -165,21 +158,19 @@ GET /plays/541   as Furkan Yılmaz (user 60, user)
   answer    200 OK, page "Love Letter at Avcılar Masa Oyunu Buluşması | TableTop Nights"
   message   [success] Play recorded.
   database  SELECT ps.session_id, ps.event_id, ps.game_id, ps.recorded_by, ps.duration_minutes, pr.user_id, pr.score, pr.is_winner FROM play_sessions ps JOIN play_results pr ON pr.session_id = ps.session_id WHERE ps.session_id = 541 ORDER BY pr.score DESC
-            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 3, score = 12, is_winner = True
-            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 23, score = 9, is_winner = False
+            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 23, score = 12, is_winner = True
+            session_id = 541, event_id = 106, game_id = 23, recorded_by = 60, duration_minutes = 40, user_id = 55, score = 9, is_winner = False
   database  SELECT COUNT(*) AS plays_of_the_night FROM play_sessions WHERE event_id = 106
             plays_of_the_night = 9
 
 == 6. Review a game (FR-20): allowed after playing it, refused before ======================================
-POST /plays/games/23/review   as Alperen Ünal (user 3, admin)
+POST /plays/games/23/review   as Asya Şimşek (user 23, user)
   view      app.plays.save_review()
-  SQL       WITH session_size AS ( SELECT session_id, COUNT(*) AS n_players FROM play_results GROUP BY session_id ), game_stats AS ( SELECT ps.game_id, COUNT(*) AS times_played, ROU…
-            = GAME_STATS_SQL in app/plays/queries.py
-  SQL       INSERT INTO game_reviews (user_id, game_id, rating, comment) SELECT 3::int, 23::int, 5::smallint, 'Written through Flask for the report'::varchar WHERE EXISTS (SELECT 1 …
+  SQL       INSERT INTO game_reviews (user_id, game_id, rating, comment) SELECT 23::int, 23::int, 5::smallint, 'Written through Flask for the report'::varchar WHERE EXISTS (SELECT 1…
             = SAVE_REVIEW_SQL in app/plays/queries.py
             COMMIT
   answer    302 FOUND, redirect to /plays/games/23
-GET /plays/games/23   as Alperen Ünal (user 3, admin)
+GET /plays/games/23   as Asya Şimşek (user 23, user)
   view      app.plays.game_statistics()
   SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players FROM games g WHERE g.game_id = 23
             = GAME_SQL in app/plays/queries.py
@@ -191,14 +182,14 @@ GET /plays/games/23   as Alperen Ünal (user 3, admin)
             = GAME_RATING_SQL in app/catalog/queries.py
   SQL       SELECT gr.user_id, p.display_name, gr.rating, gr.comment, gr.created_at, gr.updated_at FROM game_reviews gr JOIN user_profiles p ON p.user_id = gr.user_id WHERE gr.game_…
             = GAME_REVIEWS_SQL in app/plays/queries.py
-  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 3 AND game_id = 23
+  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 23 AND game_id = 23
             = MY_REVIEW_SQL in app/plays/queries.py
-  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 3 AND ps.game_id = 23) AS has_played
+  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 23 AND ps.game_id = 23) AS has_played
             = HAS_PLAYED_SQL in app/plays/queries.py
   answer    200 OK, page "Love Letter, plays and reviews | TableTop Nights"
   message   [success] Review saved.
-  database  SELECT user_id, game_id, rating, comment FROM game_reviews WHERE user_id = 3 AND game_id = 23
-            user_id = 3, game_id = 23, rating = 5, comment = Written through Flask for the report
+  database  SELECT user_id, game_id, rating, comment FROM game_reviews WHERE user_id = 23 AND game_id = 23
+            user_id = 23, game_id = 23, rating = 5, comment = Written through Flask for the report
 POST /plays/games/23/review   as Demo Oyuncu (user 2, user)
   view      app.plays.save_review()
   SQL       INSERT INTO game_reviews (user_id, game_id, rating, comment) SELECT 2::int, 23::int, 1::smallint, 'Never played it'::varchar WHERE EXISTS (SELECT 1 FROM play_results pr …
@@ -227,7 +218,7 @@ GET /plays/games/23   as Demo Oyuncu (user 2, user)
             reviews = 0
 
 == 7. Statistics of the game (FR-19, Q-08): the new play is counted ========================================
-GET /plays/games/23   as Alperen Ünal (user 3, admin)
+GET /plays/games/23   as Asya Şimşek (user 23, user)
   view      app.plays.game_statistics()
   SQL       SELECT g.game_id, g.name, g.publication_year, g.min_players, g.max_players FROM games g WHERE g.game_id = 23
             = GAME_SQL in app/plays/queries.py
@@ -239,10 +230,11 @@ GET /plays/games/23   as Alperen Ünal (user 3, admin)
             = GAME_RATING_SQL in app/catalog/queries.py
   SQL       SELECT gr.user_id, p.display_name, gr.rating, gr.comment, gr.created_at, gr.updated_at FROM game_reviews gr JOIN user_profiles p ON p.user_id = gr.user_id WHERE gr.game_…
             = GAME_REVIEWS_SQL in app/plays/queries.py
-  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 3 AND game_id = 23
+  SQL       SELECT rating, comment, updated_at FROM game_reviews WHERE user_id = 23 AND game_id = 23
             = MY_REVIEW_SQL in app/plays/queries.py
-  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 3 AND ps.game_id = 23) AS has_played
+  SQL       SELECT EXISTS (SELECT 1 FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id WHERE pr.user_id = 23 AND ps.game_id = 23) AS has_played
             = HAS_PLAYED_SQL in app/plays/queries.py
   answer    200 OK, page "Love Letter, plays and reviews | TableTop Nights"
+  page      Plays 9
   database  SELECT COUNT(*) AS times_played FROM play_sessions WHERE game_id = 23
             times_played = 9

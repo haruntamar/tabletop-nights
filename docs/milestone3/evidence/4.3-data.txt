@@ -3,6 +3,8 @@
 --   psql "$DATABASE_URL" -X -a -f docs/milestone3/evidence/4.3-data.sql
 \pset null '(null)'
 Null display is "(null)".
+SET TIME ZONE 'Europe/Istanbul';
+SET
 -- D1. Rows per table, as loaded by python db/seed.py
 WITH counts (table_name, row_count) AS (
               SELECT 'users',               COUNT(*) FROM users
@@ -166,7 +168,7 @@ LEFT JOIN user_profiles p ON p.user_id = e.host_id
 WHERE e.event_id = :night;
  event_id |            title             |      starts       | ends  | seats |       venue        | venue_type | capacity |     host      
 ----------+------------------------------+-------------------+-------+-------+--------------------+------------+----------+---------------
-      106 | Avcılar Masa Oyunu Buluşması | 18 Nov 2026 16:00 | 22:00 |     5 | Acar Ailesinin Evi | home       |        5 | Furkan Yılmaz
+      106 | Avcılar Masa Oyunu Buluşması | 18 Nov 2026 19:00 | 01:00 |     5 | Acar Ailesinin Evi | home       |        5 | Furkan Yılmaz
 (1 row)
 
 -- D4.2 event_registrations: who registered, in queue order
@@ -176,12 +178,12 @@ FROM event_registrations r JOIN user_profiles p ON p.user_id = r.user_id
 WHERE r.event_id = :night ORDER BY r.registered_at;
  user_id |    member     |   status   | attendance |  registered  
 ---------+---------------+------------+------------+--------------
-      60 | Furkan Yılmaz | confirmed  | attended   | 05 Nov 16:00
-      23 | Asya Şimşek   | confirmed  | attended   | 06 Nov 20:00
-      82 | Kağan Ateş    | confirmed  | attended   | 09 Nov 04:05
-       3 | Alperen Ünal  | confirmed  | attended   | 10 Nov 20:47
-      55 | Defne Özkan   | confirmed  | attended   | 14 Nov 03:20
-       1 | Site Admin    | waitlisted | (null)     | 15 Nov 22:52
+      60 | Furkan Yılmaz | confirmed  | attended   | 05 Nov 19:00
+      23 | Asya Şimşek   | confirmed  | attended   | 06 Nov 23:00
+      82 | Kağan Ateş    | confirmed  | attended   | 09 Nov 07:05
+       3 | Alperen Ünal  | confirmed  | attended   | 10 Nov 23:47
+      55 | Defne Özkan   | confirmed  | attended   | 14 Nov 06:20
+       1 | Site Admin    | waitlisted | (null)     | 16 Nov 01:52
 (6 rows)
 
 -- D4.3 event_games and collection_items: the copies brought to the night, and their owners
@@ -211,32 +213,32 @@ WHERE ps.event_id = :night
 ORDER BY ps.started_at, pr.is_winner DESC, pr.score DESC NULLS LAST;
  session_id |    game     | started | minutes |    player     | score | result 
 ------------+-------------+---------+---------+---------------+-------+--------
-        271 | Sushi Go!   | 16:30   |      15 | Defne Özkan   |    87 | winner
-        271 | Sushi Go!   | 16:30   |      15 | Alperen Ünal  |    84 | 
-        271 | Sushi Go!   | 16:30   |      15 | Asya Şimşek   |    69 | 
-        271 | Sushi Go!   | 16:30   |      15 | Furkan Yılmaz |    58 | 
-        272 | Sushi Go!   | 17:01   |      15 | Asya Şimşek   |   107 | winner
-        272 | Sushi Go!   | 17:01   |      15 | Defne Özkan   |    77 | 
-        272 | Sushi Go!   | 17:01   |      15 | Alperen Ünal  |    72 | 
-        272 | Sushi Go!   | 17:01   |      15 | Furkan Yılmaz |    35 | 
-        272 | Sushi Go!   | 17:01   |      15 | Kağan Ateş    |    26 | 
-        273 | Morels      | 17:33   |      30 | Furkan Yılmaz |    15 | winner
-        273 | Morels      | 17:33   |      30 | Kağan Ateş    |    10 | 
-        274 | Love Letter | 18:08   |      20 | Kağan Ateş    |   108 | winner
-        274 | Love Letter | 18:08   |      20 | Asya Şimşek   |    95 | 
-        274 | Love Letter | 18:08   |      20 | Defne Özkan   |    53 | 
-        275 | Morels      | 18:39   |      30 | Defne Özkan   |    28 | winner
-        275 | Morels      | 18:39   |      30 | Kağan Ateş    |    21 | 
-        276 | Sushi Go!   | 19:23   |      15 | Alperen Ünal  |   104 | winner
-        276 | Sushi Go!   | 19:23   |      15 | Furkan Yılmaz |    94 | 
-        276 | Sushi Go!   | 19:23   |      15 | Asya Şimşek   |    85 | 
-        276 | Sushi Go!   | 19:23   |      15 | Defne Özkan   |    52 | 
-        276 | Sushi Go!   | 19:23   |      15 | Kağan Ateş    |    44 | 
-        277 | Sushi Go!   | 19:45   |      15 | Defne Özkan   |    73 | winner
-        277 | Sushi Go!   | 19:45   |      15 | Asya Şimşek   |    63 | 
-        277 | Sushi Go!   | 19:45   |      15 | Kağan Ateş    |    61 | 
-        278 | Morels      | 20:05   |      30 | Asya Şimşek   |   110 | winner
-        278 | Morels      | 20:05   |      30 | Defne Özkan   |    75 | 
+        271 | Sushi Go!   | 19:30   |      15 | Defne Özkan   |    87 | winner
+        271 | Sushi Go!   | 19:30   |      15 | Alperen Ünal  |    84 | 
+        271 | Sushi Go!   | 19:30   |      15 | Asya Şimşek   |    69 | 
+        271 | Sushi Go!   | 19:30   |      15 | Furkan Yılmaz |    58 | 
+        272 | Sushi Go!   | 20:01   |      15 | Asya Şimşek   |   107 | winner
+        272 | Sushi Go!   | 20:01   |      15 | Defne Özkan   |    77 | 
+        272 | Sushi Go!   | 20:01   |      15 | Alperen Ünal  |    72 | 
+        272 | Sushi Go!   | 20:01   |      15 | Furkan Yılmaz |    35 | 
+        272 | Sushi Go!   | 20:01   |      15 | Kağan Ateş    |    26 | 
+        273 | Morels      | 20:33   |      30 | Furkan Yılmaz |    15 | winner
+        273 | Morels      | 20:33   |      30 | Kağan Ateş    |    10 | 
+        274 | Love Letter | 21:08   |      20 | Kağan Ateş    |   108 | winner
+        274 | Love Letter | 21:08   |      20 | Asya Şimşek   |    95 | 
+        274 | Love Letter | 21:08   |      20 | Defne Özkan   |    53 | 
+        275 | Morels      | 21:39   |      30 | Defne Özkan   |    28 | winner
+        275 | Morels      | 21:39   |      30 | Kağan Ateş    |    21 | 
+        276 | Sushi Go!   | 22:23   |      15 | Alperen Ünal  |   104 | winner
+        276 | Sushi Go!   | 22:23   |      15 | Furkan Yılmaz |    94 | 
+        276 | Sushi Go!   | 22:23   |      15 | Asya Şimşek   |    85 | 
+        276 | Sushi Go!   | 22:23   |      15 | Defne Özkan   |    52 | 
+        276 | Sushi Go!   | 22:23   |      15 | Kağan Ateş    |    44 | 
+        277 | Sushi Go!   | 22:45   |      15 | Defne Özkan   |    73 | winner
+        277 | Sushi Go!   | 22:45   |      15 | Asya Şimşek   |    63 | 
+        277 | Sushi Go!   | 22:45   |      15 | Kağan Ateş    |    61 | 
+        278 | Morels      | 23:05   |      30 | Asya Şimşek   |   110 | winner
+        278 | Morels      | 23:05   |      30 | Defne Özkan   |    75 | 
 (26 rows)
 
 -- D4.5 game_reviews and game_categories: what the players of the night wrote about the games they played there
