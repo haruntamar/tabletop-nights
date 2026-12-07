@@ -451,10 +451,10 @@ tabletop-nights/
 │   ├── PLAN.md               progress and work plan
 │   ├── test-scenarios.md     one manual scenario per functional requirement
 │   ├── assets/               banner, figures and screenshots
-│   ├── milestones/           Milestone 1 proposal and Milestone 2 report
-│   ├── milestone3/           report sections of the members
+│   ├── milestones/           Milestone 1 proposal, Milestone 2 and 3 reports
+│   ├── milestone3/           report sections of the members, screenshots and the evidence of the report
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
-├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, screenshots
+├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, screenshots, report evidence
 ├── .github/                  CI and screenshot workflows, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates
 ├── README.md
 ├── CITATION.cff              how to cite the project
@@ -502,7 +502,7 @@ flowchart LR
 |---|---|---|---|
 | 1 | [Project proposal](docs/milestones/milestone1.pdf) | Oct 2026 | ![submitted][submitted] |
 | 2 | [Database design report](docs/milestones/BBF302E_Milestone2_ASLANLAR.pdf) with the ER diagram, the relational schema and the CRUD and query plan | Nov 2026 | ![submitted][submitted] |
-| 3 | Working application, with every area connected to Flask pages | 11 Dec 2026 | ![in progress][building] |
+| 3 | [Progress report](docs/milestones/BBF302E_Milestone3_ASLANLAR.docx), a draft until the remaining pages are merged, with the [database and Flask evidence](docs/milestone3/evidence), and the working application | 11 Dec 2026 | ![in progress][building] |
 | 4 | Demo and documentation | 22 Dec 2026 | ![planned][planned] |
 
 [submitted]: https://img.shields.io/badge/submitted-2F9E44?style=flat-square

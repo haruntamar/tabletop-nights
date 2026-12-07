@@ -301,8 +301,8 @@ tabletop-nights/
 │   ├── PLAN.md               progress and work plan
 │   ├── test-scenarios.md     one manual scenario per functional requirement
 │   ├── assets/               banner and figures (SVG, light and dark)
-│   ├── milestones/           Milestone 1 proposal and Milestone 2 report
-│   ├── milestone3/           report sections of the members
+│   ├── milestones/           Milestone 1 proposal, Milestone 2 and 3 reports
+│   ├── milestone3/           report sections of the members, screenshots and the evidence of the report
 │   └── ai-usage/             AI usage rules (README.md) and one log per member
 ├── scripts/                  dev shortcut (dev.cmd, dev.ps1, dev.sh), wiki publishing, report screenshots
 ├── .github/                  CI workflow, CODEOWNERS, CONTRIBUTING.md, issue and pull request templates

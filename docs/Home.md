@@ -98,3 +98,5 @@ on 22 December 2026. The work plan with owners and target dates is in [PLAN.md](
 - [Milestone 1, the project proposal](milestones/milestone1.pdf), with the functional requirements FR-01 – FR-20
 - [Milestone 2, the database design report](milestones/BBF302E_Milestone2_ASLANLAR.pdf), with the ER diagram,
   the relational schema and the CRUD and query plan
+- [Milestone 3, the progress report](milestones/BBF302E_Milestone3_ASLANLAR.docx), a draft until the remaining
+  pages are merged, with its [database and Flask evidence](milestone3/evidence)
