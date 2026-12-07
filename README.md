@@ -75,7 +75,7 @@ for the statement behind it.</sub>
 
 Seven pages of FR-17 – FR-20, as the most active member, the host of a game night, a member who has played a
 game without reviewing it, and an admin see them. The Screenshots workflow took them from the seeded database
-on 6 December.
+on 7 December.
 
 <table>
   <tr>
