@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <h1 class="h3 mb-0">{{ event.title }}</h1>
+      {% if event.status == 'cancelled' %}
+        <span class="badge text-bg-danger">Cancelled</span>
+      {% elif event.has_started %}
+        <span class="badge text-bg-secondary">Past</span>
+      {% else %}
+        <span class="badge text-bg-success">Scheduled</span>
+      {% endif %}
+      <span class="badge text-bg-secondary">{{ event.experience_level }}</span>
+    </div>
+    <p class="text-secondary mb-0">
+      {{ event.start_time|schedule(event.end_time) }} (Europe/Istanbul) ·
+      {{ event.venue_name|place(event.district) }} ·
+      Host: {{ event.host_name or 'unknown' }}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-sm btn-primary" href="{{ url_for('registrations.participants', event_id=event.event_id) }}">
+      Participants &amp; games
+    </a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('plays.event_plays', event_id=event.event_id) }}">
+      Recorded plays
+    </a>
+    {% if can_edit %}
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit_event', event_id=event.event_id) }}">Edit</a>
+    {% endif %}
+    {% if can_cancel %}
+      <form method="post" class="d-inline"
+            action="{{ url_for('events.cancel_event', event_id=event.event_id) }}"
+            onsubmit="return confirm('Cancel this event? Existing registrations stay, and no new registrations will be accepted.')">
+        <button class="btn btn-sm btn-outline-warning" type="submit">Cancel event</button>
+      </form>
+    {% endif %}
+    {% if is_admin %}
+      <form method="post" class="d-inline"
+            action="{{ url_for('events.delete_event', event_id=event.event_id) }}"
+            onsubmit="return confirm('Permanently delete this event and all its registrations and plays?')">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if event.status == 'cancelled' %}
+  <div class="alert alert-danger">This game night has been cancelled. No new registrations are accepted.</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-md-7">
+    <h2 class="h5">Details</h2>
+    {% if event.description %}
+      <p>{{ event.description }}</p>
+    {% else %}
+      <p class="text-muted">No description provided.</p>
+    {% endif %}
+    <dl class="row small mb-0">
+      <dt class="col-sm-4">Venue</dt>
+      <dd class="col-sm-8">{{ event.venue_name }} ({{ event.venue_type }})</dd>
+      <dt class="col-sm-4">Address</dt>
+      <dd class="col-sm-8">{{ event.address }}, {{ event.district }} / {{ event.city }}</dd>
+      <dt class="col-sm-4">Venue capacity</dt>
+      <dd class="col-sm-8">{{ event.venue_capacity }} players</dd>
+      <dt class="col-sm-4">Last updated</dt>
+      <dd class="col-sm-8">{{ event.updated_at|dt }}</dd>
+    </dl>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6 text-uppercase text-muted mb-2">Seats</h2>
+        <p class="fs-4 mb-1">{{ event.confirmed_count }} / {{ event.max_players }} confirmed</p>
+        <p class="mb-2">
+          <strong>{{ [event.available_seats, 0]|max }}</strong> free seat{{ '' if event.available_seats == 1 else 's' }}
+          {% if event.waitlisted_count %} · {{ event.waitlisted_count }} on waitlist{% endif %}
+        </p>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('registrations.participants', event_id=event.event_id) }}">
+          Manage registration &amp; waitlist
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="mb-4">
+  <h2 class="h5">Planned games ({{ event_games|length }})</h2>
+  {% if event_games %}
+    <ul class="list-group list-group-flush">
+      {% for g in event_games %}
+        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+          <span>
+            <a href="{{ url_for('catalog.game_detail', game_id=g.game_id) }}">{{ g.name }}</a>
+            <small class="text-muted">by {{ g.owner_name }}</small>
+          </span>
+          <span class="badge text-bg-{{ 'success' if g.status == 'approved' else ('warning' if g.status == 'pending' else 'secondary') }}">{{ g.status }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted small">No games have been added to this event yet.</p>
+  {% endif %}
+</section>
+
+<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_events') }}">Back to upcoming events</a>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Upcoming game nights | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Upcoming game nights</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_venues') }}">Venues</a>
+    {% if current_user %}
+      <a class="btn btn-sm btn-success" href="{{ url_for('events.create_event') }}">Create event</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="row g-2 mb-3 align-items-end" method="get">
+  <div class="col-6 col-md-2">
+    <label class="form-label small mb-1" for="f-date_from">From</label>
+    <input id="f-date_from" class="form-control form-control-sm" type="date" name="date_from" value="{{ args.get('date_from', '') }}">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small mb-1" for="f-date_to">To</label>
+    <input id="f-date_to" class="form-control form-control-sm" type="date" name="date_to" value="{{ args.get('date_to', '') }}">
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small mb-1" for="f-district">District</label>
+    <select id="f-district" class="form-select form-select-sm" name="district">
+      <option value="">Any district</option>
+      {% for d in districts %}
+        <option value="{{ d }}" {% if args.get('district') == d %}selected{% endif %}>{{ d }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small mb-1" for="f-level">Experience level</label>
+    <select id="f-level" class="form-select form-select-sm" name="level">
+      <option value="">Any level</option>
+      {% for key, label in levels %}
+        <option value="{{ key }}" {% if args.get('level') == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2">
+    <label class="form-label small mb-1" for="f-game_id">Game</label>
+    <select id="f-game_id" class="form-select form-select-sm" name="game_id">
+      <option value="">Any game</option>
+      {% for g in games %}
+        <option value="{{ g.game_id }}" {% if args.get('game_id') == g.game_id|string %}selected{% endif %}>{{ g.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 col-md-2 d-flex flex-column gap-1">
+    <div class="form-check">
+      <input id="f-only_free" class="form-check-input" type="checkbox" name="only_free" value="1" {% if args.get('only_free') == '1' %}checked{% endif %}>
+      <label class="form-check-label small" for="f-only_free">Only events with free seats</label>
+    </div>
+    <button class="btn btn-primary btn-sm w-100" type="submit">Filter</button>
+  </div>
+</form>
+
+<p class="small text-muted">{{ total }} upcoming event{{ '' if total == 1 else 's' }} found (Europe/Istanbul time). Page {{ page }} of {{ pages }}.</p>
+
+{% if events %}
+<div class="table-responsive">
+<table class="table table-hover table-sm align-middle">
+  <thead>
+    <tr>
+      <th>Date &amp; time</th>
+      <th>Event</th>
+      <th>Venue</th>
+      <th>Level</th>
+      <th class="text-end">Seats</th>
+      <th class="text-end">Free seats</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for e in events %}
+    <tr>
+      <td class="text-nowrap small">{{ e.start_time|schedule(e.end_time) }}</td>
+      <td>
+        <a href="{{ url_for('events.event_detail', event_id=e.event_id) }}"><strong>{{ e.title }}</strong></a>
+        {% if e.host_name %}<div class="small text-muted">Host: {{ e.host_name }}</div>{% endif %}
+      </td>
+      <td>{{ e.venue_name|place(e.district) }}</td>
+      <td><span class="badge text-bg-secondary">{{ e.experience_level }}</span></td>
+      <td class="text-end">{{ e.confirmed_count }} / {{ e.max_players }}</td>
+      <td class="text-end">
+        {% if e.available_seats > 0 %}
+          <span class="badge text-bg-success">{{ e.available_seats }} free</span>
+        {% else %}
+          <span class="badge text-bg-warning">0 free</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+  <p class="text-muted">No upcoming game nights match these filters.</p>
+{% endif %}
+
+{% set query = args.to_dict() %}
+<nav class="d-flex gap-2">
+  {% if page > 1 %}{% set _ = query.update({'page': page - 1}) %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_events', **query) }}">Previous</a>{% endif %}
+  {% if page < pages %}{% set _ = query.update({'page': page + 1}) %}
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_events', **query) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

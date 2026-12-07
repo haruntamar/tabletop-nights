@@ -10,17 +10,10 @@ generated user has the password `password123`.
 A scenario passes when every expected result is seen. Run `python db/seed.py` again before repeating the
 scenarios, because they change data.
 
-> [!IMPORTANT]
-> **How to read the drafts.** FR-01 – FR-08 and FR-13 – FR-20 are finished and checked by their owners.
-> FR-09 – FR-12 are drafts for pages that do
-> not exist yet: the starting data, the SQL checks and the database rules are real, but
->
-> - **⟦?⟧** marks an assumed URL, button label or message. Replace it with the real one.
-> - **`TODO(name)`** marks a decision or a missing step for that owner (`harun`, `osman`, `muhammet`,
->   `ahmet`). Search the file for `TODO(` to find every one.
->
-> Owners, or the AI tools they work with: complete your own sections in the pull request that builds the
-> page, remove the markers and the warning box, and change your rows in the status table to "written".
+> [!NOTE]
+> All twenty scenarios are written from the pages and checked by their owners. CI runs every SQL
+> block of this file on the seeded database (`tests/test_scenarios.py`), and every query that a
+> scenario starts from has to find a row.
 
 ## Status
 
@@ -34,10 +27,10 @@ scenarios, because they change data.
 | FR-06 | Admin game and category management | Osman Nurullah Okutan | written |
 | FR-07 | Manage the personal collection | Osman Nurullah Okutan | written |
 | FR-08 | Owners of a game | Osman Nurullah Okutan | written |
-| FR-09 | Venues | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
-| FR-10 | Create an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
-| FR-11 | Edit, cancel and delete an event | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
-| FR-12 | Upcoming events with filters | Muhammet Böler | draft with placeholders ⟦?⟧, owner to complete |
+| FR-09 | Venues | Muhammet Böler | [written](#fr-09-venues) |
+| FR-10 | Create an event | Muhammet Böler | [written](#fr-10-create-an-event) |
+| FR-11 | Edit, cancel and delete an event | Muhammet Böler | [written](#fr-11-edit-cancel-and-delete-an-event) |
+| FR-12 | Upcoming events with filters | Muhammet Böler | [written](#fr-12-upcoming-events-with-filters) |
 | FR-13 | Games for an event                          | Ahmet Arif Akçay      | [written](#fr-13-games-for-an-event)                    |
 | FR-14 | Register for an event with waitlist         | Ahmet Arif Akçay      | [written](#fr-14-register-for-an-event-with-waitlist)   |
 | FR-15 | Cancel a registration, promote the waitlist | Ahmet Arif Akçay      | [written](#fr-15-cancel-a-registration-promote-the-waitlist) |
@@ -379,40 +372,34 @@ which many users own.
 
 ### FR-09 Venues
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(muhammet)`: when the page exists (issue #22), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
-
 **Start:** logged in as `demo` / `demo123`.
 
 **Steps and expected results**
 
-1. Open `/venues/` ⟦?⟧. Expected: the list of venues with type, district and capacity.
-2. Create ⟦?⟧ the venue "Test Oyun Kafe", type cafe, city İstanbul, district Kadıköy, address
-   "Moda Cad. No: 12", capacity 12. Expected: a success message ⟦?⟧ and the venue in the list.
+1. Click **Venues** in the navigation bar (`/venues/`). Expected: the list of venues with type, district, address, capacity and event count.
+2. Click **Add venue** (`/venues/new`), enter name "Test Oyun Kafe", type "Board game café" (`cafe`), city "İstanbul", district "Kadıköy", address "Moda Cad. No: 12", capacity 12, and click **Save venue**.
+   Expected: flash message "Venue added.", redirected to `/venues/`, and "Test Oyun Kafe" appears in the list.
    ```sql
    SELECT v.venue_id, v.capacity, u.username AS created_by
    FROM venues v JOIN users u ON u.user_id = v.created_by WHERE v.name = 'Test Oyun Kafe';   -- demo
    ```
-3. Edit it: capacity 16. Expected: the new capacity is shown.
-4. Delete it. Expected: it is gone from the list.
+3. Click **Edit** on "Test Oyun Kafe" (`/venues/<venue_id>/edit`), change capacity to 16, and click **Save changes**.
+   Expected: flash message "Venue updated." and the new capacity (16) is shown in the list.
+4. Click **Delete** on "Test Oyun Kafe" and confirm.
+   Expected: flash message "Venue deleted." and the venue is gone from the list.
 
 **Rules to try**
 
 | Input | Refused by | Message |
 |---|---|---|
-| Capacity 1 or 101 | `CHECK (capacity BETWEEN 2 AND 100)` | ⟦?⟧ |
-| A type outside home / cafe / club / other (edited request) | `CHECK (venue_type IN (...))` | ⟦?⟧ |
-| Editing a venue that another user created | `WHERE created_by = <current user>` in the UPDATE | ⟦?⟧ 403 or "not found" |
-| Deleting a venue that an event uses | `ON DELETE RESTRICT` | "This venue has events, so it cannot be deleted." ⟦?⟧ |
-| Lowering the capacity below an existing event's player limit | `TODO(muhammet)`: the trigger checks events, not venues. Decide whether the page refuses this, and document the result | |
-| `/venues/new` ⟦?⟧ while logged out | Redirect to the login page | |
+| Capacity 1 or 101 | Form check and `CHECK (capacity BETWEEN 2 AND 100)` | "Capacity must be at least 2." / "Capacity must be at most 100." under the capacity field |
+| A type outside home / cafe / club / other (edited request) | Form check and `CHECK (venue_type IN (...))` | "Choose home, cafe, club or other." under the type field |
+| Editing a venue that another user created | Ownership check (`created_by != current_user`) and `WHERE created_by = <current user>` | No **Edit** button on the row; opening `/venues/<id>/edit` directly returns `403 Forbidden` |
+| Deleting a venue that an event uses | `ON DELETE RESTRICT` | Flash message "This venue has events, so it cannot be deleted." and the venue stays |
+| Lowering the capacity below an existing scheduled event's player limit | Application check against `MAX(max_players)` of scheduled events at that venue | Refused with "Capacity cannot be less than `<n>`, the largest player limit of an event at this venue." under the capacity field |
+| `/venues/new` while logged out | `@login_required` | Redirect to `/auth/login` with "Please log in first." |
 
 ### FR-10 Create an event
-
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(muhammet)`: when the page exists (issue #23), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
 
 **Start:** logged in as `demo` / `demo123`. A venue and its capacity:
 
@@ -422,9 +409,8 @@ SELECT venue_id, name, capacity FROM venues WHERE capacity BETWEEN 8 AND 16 ORDE
 
 **Steps and expected results**
 
-1. Open `/events/new` ⟦?⟧. Choose the venue, the title "Test Strateji Gecesi", a start one week from now,
-   an end four hours later, 6 players, level "any". Save.
-   Expected: a success message ⟦?⟧ and the event page with the host "Demo Oyuncu" and 5 free seats.
+1. Click **Events** (`/events/`) and then **Create event** (`/events/new`). Choose the venue, enter title "Test Strateji Gecesi", a start one week from now, an end four hours later, player limit 6, experience level "Any level" (`any`), and click **Create event**.
+   Expected: flash message "Event created. You are registered as the host.", redirected to `/events/<event_id>`, showing host "Demo Oyuncu", `1 / 6 confirmed` and `5 free seats`.
 2. Check that the event and the host's registration were written together:
    ```sql
    SELECT e.event_id, e.status, r.status AS host_registration
@@ -438,60 +424,48 @@ SELECT venue_id, name, capacity FROM venues WHERE capacity BETWEEN 8 AND 16 ORDE
 
 | Input | Refused by | Message |
 |---|---|---|
-| More players than the venue's capacity | trigger `events_capacity_check` | "max_players (…) exceeds the capacity of venue …" or a friendlier text ⟦?⟧ |
-| An end before the start | `CHECK events_time_order` | ⟦?⟧ |
-| 1 player or 31 players | `CHECK (max_players BETWEEN 2 AND 30)` | ⟦?⟧ |
-| A start in the past | `TODO(muhammet)`: not a database rule. Decide whether the form refuses it | ⟦?⟧ |
-| `/events/new` ⟦?⟧ while logged out | Redirect to the login page | |
+| More players than the venue's capacity | trigger `events_capacity_check` | "Player limit exceeds the selected venue's capacity (max_players (…) exceeds the capacity of venue …)." under the player limit field |
+| An end before the start | Form check and `CHECK events_time_order` | "End time must be after start time." under the end time field |
+| 1 player or 31 players | Form check and `CHECK (max_players BETWEEN 2 AND 30)` | "Player limit must be at least 2." / "Player limit must be at most 30." under the player limit field |
+| A start in the past | Form check (`start_time <= now()` in `Europe/Istanbul`) | Refused with "Start time must be in the future." under the start time field |
+| `/events/new` while logged out | `@login_required` | Redirect to `/auth/login` with "Please log in first." |
 
-**The transaction:** if the host's registration cannot be inserted, the event must not exist.
-`TODO(muhammet)`: this cannot be provoked from the form; state how it was checked (for example by reading
-the code path that rolls back).
+**The transaction:** in `app/events/queries.py` (`create_event`), `INSERT INTO events ... RETURNING event_id` and `INSERT INTO event_registrations (..., 'confirmed')` run on the same psycopg2 connection before a single `db.commit()`; any `psycopg2.Error` calls `db.rollback()`, so the event row is never committed without the host's registration.
 
 ### FR-11 Edit, cancel and delete an event
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(muhammet)`: when the page exists (issue #24), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
-
-**Start:** logged in as `demo`, host of the event created in FR-10. For the last steps also `admin`.
+**Start:** logged in as `demo`, host of the event created in FR-10. For the last steps also `admin` / `admin123`.
 
 **Steps and expected results**
 
-1. Open the event and click **Edit** ⟦?⟧. Change the title and the player limit to 8, save.
-   Expected: the new values and `updated_at` changed.
-2. Click **Cancel event** ⟦?⟧ and confirm. Expected: the event is marked as cancelled and no longer
-   appears in the list of upcoming events (FR-12). Its registrations still exist.
+1. Open the event (`/events/<event_id>`) and click **Edit** (`/events/<event_id>/edit`). Change the title and the player limit to 8, then click **Save changes**.
+   Expected: flash message "Event updated.", the new values appear on the detail page, and `updated_at` changes.
+2. Click **Cancel event** (`POST /events/<event_id>/cancel-event`) and confirm. Expected: flash message "Event cancelled.", the **Cancelled** badge appears on the detail page, the event no longer appears in `/events/` (FR-12), and its registrations still exist.
    ```sql
    SELECT e.status, COUNT(r.user_id) AS registrations
    FROM events e LEFT JOIN event_registrations r ON r.event_id = e.event_id
    WHERE e.title LIKE 'Test Strateji Gecesi%' GROUP BY e.event_id;   -- cancelled, >= 1
    ```
-3. Log in as `admin`, open the event and click **Delete** ⟦?⟧.
-   Expected: the event is gone, and so are its registrations, game offers and plays (`ON DELETE CASCADE`).
+3. Log in as `admin`, open the event (`/events/<event_id>`) and click **Delete** (`POST /events/<event_id>/delete`) and confirm.
+   Expected: flash message "Event deleted.", redirected to `/events/`, and the event along with its registrations, game offers and plays are removed (`ON DELETE CASCADE`).
 
 **Rules to try**
 
 | Input | Refused by | Expected |
 |---|---|---|
-| Editing an event as a user who is not the host | `WHERE host_id = <current user>` | No **Edit** button; the edit URL answers 403 ⟦?⟧ |
-| Editing an event that has already started | `AND start_time > now()` in the UPDATE | Refused with a message ⟦?⟧ |
-| Raising the player limit above the venue's capacity | trigger `events_capacity_check` | Refused, the limit does not change |
-| Lowering the player limit below the number of confirmed participants | `TODO(muhammet)`: not a database rule. Decide and document | ⟦?⟧ |
-| Deleting an event as a normal user | Admin only | 403 ⟦?⟧ |
+| Editing an event as a user who is not the host (or admin) | Ownership check and `WHERE host_id = <current user>` | No **Edit** button on the page; `/events/<id>/edit` returns `403 Forbidden` |
+| Editing an event that has already started (as host) | `event.has_started` check and `AND start_time > now()` in the UPDATE | No **Edit** button; opening `/events/<id>/edit` redirects to `/events/<id>` with flash message "Only upcoming scheduled events can be edited." |
+| Raising the player limit above the venue's capacity | trigger `events_capacity_check` | Refused with "Player limit exceeds the selected venue's capacity (...)." under the field; the limit does not change |
+| Lowering the player limit below the number of confirmed participants | Form/route check against `confirmed_count` | Refused with "Player limit cannot be less than the number of confirmed participants (`<n>`)." under the player limit field |
+| Deleting an event as a normal user | `@admin_required` | No **Delete** button; `POST /events/<id>/delete` returns `403 Forbidden` |
 
 ### FR-12 Upcoming events with filters
 
-> [!WARNING]
-> **Draft, page not built yet.** Written by Efe from `db/sql/muhammet_events.sql` and the Milestone 1 and 2 reports, so the SQL checks are real but every URL, button label and message marked ⟦?⟧ is an assumption.
-> `TODO(muhammet)`: when the page exists (issues #25 and #26), replace the ⟦?⟧ items with the real ones, correct the steps, and set the row in the status table to "written". Muhammet Böler owns this scenario.
-
-**Start:** nobody needs to be logged in ⟦?⟧.
+**Start:** guest (no login required).
 
 **Steps and expected results**
 
-1. Open `/events/` ⟦?⟧. Expected: only scheduled events that start in the future, earliest first, each
-   with venue, district, level, player limit and free seats. Times are shown in Europe/Istanbul (NFR-06).
+1. Click **Events** in the navigation bar (`/events/`). Expected: only scheduled events that start in the future, earliest first (20 per page), each showing date/time in `Europe/Istanbul`, venue, district, experience level, confirmed/max seats and free seats.
 2. Compare the free seats of one event with the database:
    ```sql
    SELECT e.event_id, e.title,
@@ -500,21 +474,20 @@ the code path that rolls back).
    WHERE e.status = 'scheduled' AND e.start_time > now()
    GROUP BY e.event_id ORDER BY e.start_time LIMIT 5;
    ```
-3. Filter by the district "Kadıköy" ⟦?⟧. Expected: only events at venues in Kadıköy.
-4. Filter by the level "beginner" ⟦?⟧. Expected: events for beginners and events for any level.
-5. Filter by the game "Catan" ⟦?⟧. Expected: only events where a copy of Catan is offered and not rejected.
-6. Tick "only events with free seats" ⟦?⟧. Expected: no event with 0 free seats.
+3. Select "Kadıköy" in **District** and click **Filter**. Expected: only events at venues in Kadıköy.
+4. Select "Beginner" in **Experience level** and click **Filter**. Expected: events for beginners and events for any level (`any`).
+5. Select "Catan" in **Game** and click **Filter**. Expected: only events where a copy of Catan is offered and not rejected.
+6. Tick **Only events with free seats** and click **Filter**. Expected: no event with `0 free` appears.
 7. Compare one filtered list with Q-04 in `db/sql/muhammet_events.sql` using the same filter values.
-8. Open the venue popularity page `/venues/popular` ⟦?⟧. Expected: venues with events in the last 90 days,
-   events held and average fill rate, the same numbers as Q-05.
+8. Click **Venues** → **Popular venues** (`/venues/popular`). Expected: up to 15 venues with scheduled events in the last 90 days, showing events held and average fill rate %, matching Q-05.
 
 **Rules to try**
 
 | Input | Expected |
 |---|---|
-| Filters that match nothing | An empty list with a short text, no error |
-| A cancelled event (FR-11) or a past event | Not in the list |
-| A full event without the "free seats" filter | Listed with 0 free seats |
+| Filters that match nothing | "No upcoming game nights match these filters.", no error |
+| A cancelled event (FR-11) or a past event | Not in the `/events/` list |
+| A full event without the "Only events with free seats" filter | Listed with `0 free` badge |
 
 ## Registrations and event games (Ahmet Arif Akçay)
 

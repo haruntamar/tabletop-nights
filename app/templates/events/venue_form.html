@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import input, error, invalid %}
+{% set editing = venue and venue.get('venue_id') %}
+{% block title %}{{ 'Edit venue' if editing else 'Add venue' }} | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ 'Edit venue' if editing else 'Add venue' }}</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_venues') }}">Back to venues</a>
+</div>
+
+{% if errors and errors.get('form') %}
+  <div class="alert alert-danger">{{ errors['form'] }}</div>
+{% endif %}
+
+<form method="post" class="row g-3" novalidate>
+  {{ input("name", "Venue name", venue.get('name', ''), errors, col="col-md-6", attrs='required maxlength="100"') }}
+
+  <div class="col-md-3">
+    <label class="form-label" for="f-venue_type">Type</label>
+    <select id="f-venue_type" name="venue_type" class="form-select{{ invalid(errors, 'venue_type') }}" required>
+      <option value="">Choose type</option>
+      {% for key, label in venue_types %}
+        <option value="{{ key }}" {% if venue.get('venue_type') == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {{ error(errors, 'venue_type') }}
+  </div>
+
+  {{ input("capacity", "Capacity", venue.get('capacity', ''), errors, type="number", col="col-md-3", attrs='required min="2" max="100"') }}
+  {{ input("city", "City", venue.get('city', 'İstanbul'), errors, col="col-md-4", attrs='required maxlength="50"') }}
+  {{ input("district", "District", venue.get('district', ''), errors, col="col-md-4", attrs='required maxlength="50"') }}
+  {{ input("address", "Address", venue.get('address', ''), errors, col="col-md-4", attrs='required maxlength="255"') }}
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if editing else 'Save venue' }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('events.list_venues') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
