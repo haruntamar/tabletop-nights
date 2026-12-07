@@ -402,7 +402,7 @@ def flask_server():
                 time.sleep(0.5)
         for url, pattern in [("/", r"<title>.*?</title>"),
                              ("/games/?q=ticket", r"\d+ games? found"),
-                             ("/games/?players=4&max_minutes=60", r"\d+ games? found"),
+                             ("/games/?players=4&max_time=60", r"\d+ games? found"),
                              ("/plays/games", r"<title>.*?</title>")]:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}{url}", timeout=30) as answer:
                 page = answer.read().decode("utf8")
