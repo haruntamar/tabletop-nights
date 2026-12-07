@@ -29,7 +29,9 @@ LIMIT 1
 
 @pytest.fixture
 def app():
-    return create_app()
+    app = create_app()
+    app.config["WTF_CSRF_ENABLED"] = False
+    return app
 
 
 @pytest.fixture

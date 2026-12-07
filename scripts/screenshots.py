@@ -115,6 +115,7 @@ def render_pages(app):
         admin = query_one(ADMIN_SQL)["user_id"]
 
     def page(user_id, url, post=None):
+        app.config["WTF_CSRF_ENABLED"] = False
         client = app.test_client()
         with client.session_transaction() as sess:
             sess["user_id"] = user_id

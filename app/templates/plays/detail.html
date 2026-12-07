@@ -11,6 +11,7 @@
     <a class="btn btn-sm btn-outline-primary" href="{{ url_for('plays.edit_play', session_id=play.session_id) }}">Edit</a>
     <form method="post" action="{{ url_for('plays.delete_play', session_id=play.session_id) }}"
           onsubmit="return confirm('Delete this play and its scores?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-sm btn-outline-danger">Delete</button>
     </form>
   </div>

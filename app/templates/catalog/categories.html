@@ -6,6 +6,7 @@
 <p class="text-muted small">Deleting a category removes it from its games. The games stay in the catalog.</p>
 
 <form method="post" class="row g-2 align-items-start mb-4" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ input("name", "New category", typed.name, errors, col="col-12 col-md-4", attrs='required maxlength="50"') }}
   {{ input("description", "Description (optional)", typed.description, errors, col="col-12 col-md-6", attrs='maxlength="255"') }}
   <div class="col-12 col-md-2 align-self-end"><button class="btn btn-success w-100">Add</button></div>
@@ -25,6 +26,7 @@
           <a class="btn btn-sm btn-outline-primary" href="{{ url_for('catalog.edit_category', category_id=c.category_id) }}">Rename</a>
           <form method="post" action="{{ url_for('catalog.delete_category', category_id=c.category_id) }}"
                 onsubmit="return confirm('Delete the category {{ c.name }}? Its {{ c.game_count }} games stay in the catalog.')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-danger">Delete</button>
           </form>
         </div>

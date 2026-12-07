@@ -3,6 +3,7 @@
 {% block content %}
 <h1 class="h4">Edit my copy of {{ item.name }}</h1>
 <form method="post" class="row g-3" style="max-width: 32rem" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="col-12"><label class="form-label" for="f-condition">Condition</label>
     <select id="f-condition" name="condition" class="form-select{{ invalid(errors, 'condition') }}">
       {% for c in conditions %}<option value="{{ c }}" {% if c == item.condition %}selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}

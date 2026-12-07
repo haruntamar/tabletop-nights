@@ -4,6 +4,7 @@
 <h1 class="h4">{% if game and game.game_id %}Edit game{% else %}Add game{% endif %}</h1>
 {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
 <form method="post" class="row g-3" style="max-width: 48rem" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ input("name", "Name", game.name if game else '', errors, col="col-md-8", attrs='required maxlength="150"') }}
   {{ input("publication_year", "Publication year", game.publication_year if game else '', errors, type="number", col="col-md-4", attrs='min="1800" max="2100"') }}
   {{ input("min_players", "Min players", game.min_players if game else '', errors, type="number", col="col-6 col-md-3", attrs='min="1" required') }}

@@ -17,8 +17,9 @@ def create_app():
         "DATABASE_URL", "postgresql://tabletop:tabletop@localhost:5432/tabletop")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-secret")
 
-    from . import db
+    from . import csrf, db
     db.init_app(app)
+    csrf.init_app(app)
 
     from .auth_helpers import inject_current_user
     app.context_processor(inject_current_user)

@@ -6,6 +6,7 @@
   <h1 class="h4 mb-3">Create an account</h1>
   {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
   <form method="post" class="row g-3" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ input("username", "Username", values.username, errors, col="col-md-6", attrs='required minlength="3" maxlength="30" autocomplete="username"') }}
     {{ input("email", "E-mail", values.email, errors, type="email", col="col-md-6", attrs='required maxlength="255" autocomplete="email"') }}
     {{ input("password", "Password", '', errors, type="password", col="col-12", attrs='required minlength="6" autocomplete="new-password"') }}

@@ -37,6 +37,7 @@
 {% if current_user %}
   {% if has_played %}
   <form method="post" action="{{ url_for('plays.save_review', game_id=game.game_id) }}" class="row g-2 mb-2" style="max-width: 48rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="col-md-3">
       <label class="form-label" for="rating">Your rating</label>
       <select class="form-select" id="rating" name="rating" required>
@@ -56,7 +57,8 @@
   </form>
   {% if my_review %}
   <form id="delete-review" method="post" action="{{ url_for('plays.delete_review', game_id=game.game_id) }}"
-        onsubmit="return confirm('Delete your review of this game?')"></form>
+        onsubmit="return confirm('Delete your review of this game?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
   {% endif %}
   {% else %}
   <p class="small text-muted">You can review this game after you have played it at a game night.</p>
@@ -76,6 +78,7 @@
     {% if current_user and current_user.role == 'admin' %}
     <form method="post" action="{{ url_for('plays.admin_delete_review', game_id=game.game_id, user_id=r.user_id) }}"
           onsubmit="return confirm('Remove this review?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-sm btn-outline-danger">Remove</button>
     </form>
     {% endif %}
