@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Popular venues | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Popular venues</h1>
+    <p class="small text-muted mb-0">Venues that hosted scheduled game nights in the last 90 days, ordered by average fill rate (Q-05).</p>
+  </div>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_venues') }}">All venues</a>
+</div>
+
+<div class="table-responsive">
+<table class="table table-hover table-sm align-middle">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Venue</th>
+      <th>Type</th>
+      <th>District</th>
+      <th class="text-end">Events held</th>
+      <th class="text-end">Average fill rate</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for v in venues %}
+    <tr>
+      <td class="text-muted">{{ loop.index }}</td>
+      <td><strong>{{ v.name }}</strong></td>
+      <td><span class="badge text-bg-secondary">{{ v.venue_type }}</span></td>
+      <td>{{ v.district }}</td>
+      <td class="text-end">{{ v.events_held }}</td>
+      <td class="text-end">{{ '%.1f'|format(v.avg_fill_rate_pct) }}%</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">No scheduled game nights were held in the last 90 days.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
