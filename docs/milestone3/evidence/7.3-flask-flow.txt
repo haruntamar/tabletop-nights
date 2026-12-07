@@ -1,5 +1,5 @@
 Requests through the Flask application on the seeded PostgreSQL 16 database, sent with Flask's test
-client by scripts/report_evidence.py.   07 December 2026, 20:17 Istanbul time
+client by scripts/report_evidence.py.   07 December 2026, 20:22 Istanbul time
 For every request the log shows the view function, every SQL statement that the request ran through
 psycopg2 in the order it ran (with the values bound to its parameters, on one line, and the name of the
 statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
@@ -140,7 +140,7 @@ GET /   as Report Member, now logged in
   answer    200 OK, page "Board game nights in Istanbul | TableTop Nights"
   message   [success] Logged in.
   database  SELECT username, last_login_at FROM users WHERE username = 'report_member'
-            username = report_member, last_login_at = 2026-12-07 20:17:49.482730+03:00
+            username = report_member, last_login_at = 2026-12-07 20:22:24.393309+03:00
 POST /auth/logout   as Report Member
   view      app.auth.logout()
   answer    302 FOUND, redirect to /
@@ -177,7 +177,7 @@ GET /events/145/participants   as Oğuz Şahin (user 5, user)
   answer    200 OK, page "Üsküdar Masa Oyunu Buluşması: seats and games · TableTop Nights"
   message   [info] The event is full. You are number 2 on the waitlist.
   database  SELECT event_id, user_id, status, registered_at FROM event_registrations WHERE event_id = 145 AND user_id = 5
-            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 20:17:49.699356+03:00
+            event_id = 145, user_id = 5, status = waitlisted, registered_at = 2026-12-07 20:22:24.625860+03:00
   database  SELECT e.max_players AS seats, COUNT(*) FILTER (WHERE r.status = 'confirmed') AS confirmed, COUNT(*) FILTER (WHERE r.status = 'waitlisted') AS waitlisted FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 145 GROUP BY e.max_players
             seats = 9, confirmed = 9, waitlisted = 2
 
@@ -360,3 +360,55 @@ GET /admin/report   as Site Admin (user 1, admin)
             = monthly_report() in app/admin/queries.py
   answer    200 OK, page "Admin · Monthly Report · TableTop Nights"
   page      Monthly activity report
+
+== 11. Create a game night (FR-10, NFR-05): the capacity trigger, then the game night and its host =========
+More seats than the venue holds (5 at a venue for 4): the trigger events_capacity_check refuses the INSERT.
+POST /events/new   as Demo Oyuncu (user 2, user)
+  view      app.events.create_event()
+  SQL       SELECT venue_id, name, district, capacity FROM venues ORDER BY name
+            = ALL_VENUES_CHOICE_SQL in app/events/queries.py
+  SQL       INSERT INTO events (host_id, venue_id, title, description, start_time, end_time, max_players, experience_level) VALUES (2, 1, 'Report Night', 'Created through Flask for …
+            = INSERT_EVENT_SQL in app/events/queries.py
+            ROLLBACK
+  answer    400 BAD REQUEST, page "Create event | TableTop Nights"
+  field     max_players: Player limit exceeds the selected venue's capacity (max_players (5) exceeds the capacity of venue 1 (4)).
+The same game night with as many seats as the venue holds.
+POST /events/new   as Demo Oyuncu (user 2, user)
+  view      app.events.create_event()
+  SQL       SELECT venue_id, name, district, capacity FROM venues ORDER BY name
+            = ALL_VENUES_CHOICE_SQL in app/events/queries.py
+  SQL       INSERT INTO events (host_id, venue_id, title, description, start_time, end_time, max_players, experience_level) VALUES (2, 1, 'Report Night', 'Created through Flask for …
+            = INSERT_EVENT_SQL in app/events/queries.py
+  SQL       INSERT INTO event_registrations (event_id, user_id, status) VALUES (205, 2, 'confirmed')
+            = INSERT_HOST_REG_SQL in app/events/queries.py
+            COMMIT
+  answer    302 FOUND, redirect to /events/205
+GET /events/205   as Demo Oyuncu (user 2, user)
+  view      app.events.event_detail()
+  SQL       SELECT e.event_id, e.host_id, e.venue_id, e.title, e.description, e.start_time, e.end_time, e.max_players, e.experience_level, e.status, e.created_at, e.updated_at, (e.s…
+            = GET_EVENT_SQL in app/events/queries.py
+  SQL       SELECT g.game_id, g.name, eg.status, COALESCE(p.display_name, u.username) AS owner_name FROM event_games eg JOIN collection_items ci ON ci.item_id = eg.item_id JOIN game…
+            = EVENT_GAMES_SQL in app/events/queries.py
+  answer    200 OK, page "Report Night | TableTop Nights"
+  message   [success] Event created. You are registered as the host.
+  database  SELECT e.event_id, e.title, e.host_id, e.max_players, e.start_time, r.user_id AS registered, r.status FROM events e JOIN event_registrations r ON r.event_id = e.event_id WHERE e.event_id = 205
+            event_id = 205, title = Report Night, host_id = 2, max_players = 4, start_time = 2026-12-08 19:00:00+03:00, registered = 2, status = confirmed
+
+== 12. Upcoming game nights with filters (FR-12, Q-04) and venue popularity (Q-05) =========================
+GET /events/?district=Beyo%C4%9Flu&only_free=1   as a guest
+  view      app.events.list_events()
+  SQL       SELECT e.event_id, e.title, e.start_time, e.end_time, e.experience_level, e.max_players, e.status, v.venue_id, v.name AS venue_name, v.district, COALESCE(p.display_name,…
+            = UPCOMING_EVENTS_SQL in app/events/queries.py
+  SQL       SELECT DISTINCT district FROM venues ORDER BY district
+            = ALL_DISTRICTS_SQL in app/events/queries.py
+  SQL       SELECT game_id, name FROM games ORDER BY name
+            = ALL_GAMES_SQL in app/events/queries.py
+  answer    200 OK, page "Upcoming game nights | TableTop Nights"
+  page      3 upcoming events found
+  database  SELECT COUNT(*) AS upcoming_with_free_seats FROM events e JOIN venues v ON v.venue_id = e.venue_id WHERE e.status = 'scheduled' AND e.start_time > now() AND v.district = 'Beyoğlu' AND e.max_players > (SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.event_id AND r.status = 'confirmed')
+            upcoming_with_free_seats = 3
+GET /venues/popular   as a guest
+  view      app.events.popular_venues()
+  SQL       SELECT v.venue_id, v.name, v.venue_type, v.district, COUNT(e.event_id) AS events_held, ROUND(AVG(COALESCE(c.confirmed, 0)::numeric / e.max_players) * 100, 1) AS avg_fill…
+            = POPULAR_VENUES_SQL in app/events/queries.py
+  answer    200 OK, page "Popular venues | TableTop Nights"

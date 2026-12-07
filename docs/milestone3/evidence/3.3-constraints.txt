@@ -20,11 +20,11 @@ DETAIL:  Key (username)=(demo) already exists.
 -- T3. CHECK users.email = lower(email): an address with capital letters.
 INSERT INTO users (username, email, password_hash) VALUES ('test_member', 'Test.Member@Example.com', 'x');
 ERROR:  new row for relation "users" violates check constraint "users_email_check"
-DETAIL:  Failing row contains (102, test_member, Test.Member@Example.com, x, user, t, 2026-12-07 20:17:48.236509+03, null).
+DETAIL:  Failing row contains (102, test_member, Test.Member@Example.com, x, user, t, 2026-12-07 20:22:23.033861+03, null).
 -- T4. NOT NULL users.password_hash: an account without a password.
 INSERT INTO users (username, email) VALUES ('test_member', 'test.member@example.com');
 ERROR:  null value in column "password_hash" of relation "users" violates not-null constraint
-DETAIL:  Failing row contains (103, test_member, test.member@example.com, null, user, t, 2026-12-07 20:17:48.236509+03, null).
+DETAIL:  Failing row contains (103, test_member, test.member@example.com, null, user, t, 2026-12-07 20:22:23.033861+03, null).
 -- T5. PRIMARY KEY user_profiles.user_id: a second profile for one member (1:1).
 INSERT INTO user_profiles (user_id, display_name)
 SELECT user_id, 'A second profile' FROM users WHERE username = 'demo';
@@ -34,7 +34,7 @@ DETAIL:  Key (user_id)=(2) already exists.
 INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
 VALUES ('Test game', 4, 2, 30, 60);
 ERROR:  new row for relation "games" violates check constraint "games_players_range"
-DETAIL:  Failing row contains (520, Test game, null, 4, 2, 30, 60, 0, null, 2026-12-07 20:17:48.236509+03).
+DETAIL:  Failing row contains (520, Test game, null, 4, 2, 30, 60, 0, null, 2026-12-07 20:22:23.033861+03).
 -- T7. UNIQUE NULLS NOT DISTINCT (name, publication_year): the same game twice without a year.
 --     The first INSERT is accepted, the second is refused.
 INSERT INTO games (name, min_players, max_players, min_playtime, max_playtime)
@@ -54,7 +54,7 @@ INSERT INTO events (venue_id, title, start_time, end_time, max_players)
 SELECT venue_id, 'Test night', now() + interval '1 day', now() + interval '1 day' - interval '1 hour', 2
 FROM venues ORDER BY venue_id LIMIT 1;
 ERROR:  new row for relation "events" violates check constraint "events_time_order"
-DETAIL:  Failing row contains (201, null, 1, Test night, null, 2026-12-08 20:17:48.236509+03, 2026-12-08 19:17:48.236509+03, 2, any, scheduled, 2026-12-07 20:17:48.236509+03, 2026-12-07 20:17:48.236509+03).
+DETAIL:  Failing row contains (201, null, 1, Test night, null, 2026-12-08 20:22:23.033861+03, 2026-12-08 19:22:23.033861+03, 2, any, scheduled, 2026-12-07 20:22:23.033861+03, 2026-12-07 20:22:23.033861+03).
 -- T10. Trigger events_capacity_check: more seats than the venue holds.
 INSERT INTO events (venue_id, title, start_time, end_time, max_players)
 SELECT venue_id, 'Test night', now() + interval '1 day', now() + interval '1 day 3 hours', capacity + 1
@@ -66,7 +66,7 @@ INSERT INTO events (venue_id, title, start_time, end_time, max_players)
 SELECT venue_id, 'Test night', now() + interval '1 day', now() + interval '1 day 3 hours', 1
 FROM venues ORDER BY venue_id LIMIT 1;
 ERROR:  new row for relation "events" violates check constraint "events_max_players_check"
-DETAIL:  Failing row contains (203, null, 1, Test night, null, 2026-12-08 20:17:48.236509+03, 2026-12-08 23:17:48.236509+03, 1, any, scheduled, 2026-12-07 20:17:48.236509+03, 2026-12-07 20:17:48.236509+03).
+DETAIL:  Failing row contains (203, null, 1, Test night, null, 2026-12-08 20:22:23.033861+03, 2026-12-08 23:22:23.033861+03, 1, any, scheduled, 2026-12-07 20:22:23.033861+03, 2026-12-07 20:22:23.033861+03).
 -- T12. PRIMARY KEY event_registrations (event_id, user_id): a member registered twice for one game night.
 INSERT INTO event_registrations (event_id, user_id, status)
 SELECT event_id, user_id, 'confirmed' FROM event_registrations ORDER BY event_id, user_id LIMIT 1;
@@ -93,7 +93,7 @@ DETAIL:  Key (event_id, item_id)=(1, 1) already exists.
 INSERT INTO play_sessions (event_id, game_id, duration_minutes)
 SELECT event_id, game_id, 0 FROM play_sessions ORDER BY session_id LIMIT 1;
 ERROR:  new row for relation "play_sessions" violates check constraint "play_sessions_duration_minutes_check"
-DETAIL:  Failing row contains (540, 2, 35, null, null, 0, null, 2026-12-07 20:17:48.236509+03).
+DETAIL:  Failing row contains (540, 2, 35, null, null, 0, null, 2026-12-07 20:22:23.033861+03).
 -- T17. PRIMARY KEY play_results (session_id, user_id): one player twice in one play.
 INSERT INTO play_results (session_id, user_id)
 SELECT session_id, user_id FROM play_results ORDER BY session_id, user_id LIMIT 1;
@@ -106,7 +106,7 @@ FROM play_results pr JOIN play_sessions ps ON ps.session_id = pr.session_id
 WHERE NOT EXISTS (SELECT 1 FROM game_reviews r WHERE r.user_id = pr.user_id AND r.game_id = ps.game_id)
 ORDER BY ps.session_id, pr.user_id LIMIT 1;
 ERROR:  new row for relation "game_reviews" violates check constraint "game_reviews_rating_check"
-DETAIL:  Failing row contains (40, 35, 6, null, 2026-12-07 20:17:48.236509+03, 2026-12-07 20:17:48.236509+03).
+DETAIL:  Failing row contains (40, 35, 6, null, 2026-12-07 20:22:23.033861+03, 2026-12-07 20:22:23.033861+03).
 -- T19. ON DELETE RESTRICT collection_items.game_id: a game that members own cannot be deleted.
 DELETE FROM games WHERE game_id = (SELECT game_id FROM collection_items ORDER BY item_id LIMIT 1);
 ERROR:  update or delete on table "games" violates foreign key constraint "collection_items_game_id_fkey" on table "collection_items"
