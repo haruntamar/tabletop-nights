@@ -4,6 +4,7 @@
 --   psql "$DATABASE_URL" -X -a -f docs/milestone3/evidence/3.3-constraints.sql
 \set ON_ERROR_ROLLBACK on
 \pset null '(null)'
+SET TIME ZONE 'Europe/Istanbul';
 BEGIN;
 
 -- T1. FOREIGN KEY collection_items.user_id: a copy for a member who does not exist.
@@ -100,6 +101,7 @@ WHERE u.role = 'user' AND u.username NOT IN ('demo', 'admin')
   AND EXISTS (SELECT 1 FROM game_reviews r WHERE r.user_id = u.user_id)
 ORDER BY u.user_id LIMIT 1 \gset
 SELECT string_agg(event_id::text, ',' ORDER BY event_id) AS hosted FROM events WHERE host_id = :member_id \gset
+\echo 'The member:' :member_id :member ' Game nights he hosted:' :hosted
 SELECT (SELECT COUNT(*) FROM user_profiles       WHERE user_id = :member_id) AS profiles,
        (SELECT COUNT(*) FROM collection_items    WHERE user_id = :member_id) AS copies,
        (SELECT COUNT(*) FROM event_registrations WHERE user_id = :member_id) AS registrations,

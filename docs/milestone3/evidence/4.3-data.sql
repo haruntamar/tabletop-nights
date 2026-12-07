@@ -2,6 +2,7 @@
 -- and one game night with every row that refers to it. Read-only.
 --   psql "$DATABASE_URL" -X -a -f docs/milestone3/evidence/4.3-data.sql
 \pset null '(null)'
+SET TIME ZONE 'Europe/Istanbul';
 
 -- D1. Rows per table, as loaded by python db/seed.py
 WITH counts (table_name, row_count) AS (

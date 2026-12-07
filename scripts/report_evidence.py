@@ -27,7 +27,9 @@ import time
 import traceback
 import urllib.parse
 import urllib.request
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -52,8 +54,9 @@ def part(file_name, make):
     print(f"wrote docs/milestone3/evidence/{file_name}")
 
 
-def now_utc():
-    return time.strftime("%d %B %Y, %H:%M UTC", time.gmtime())
+def now_istanbul():
+    """The moment of the run in Istanbul time, the time zone of the application (NFR-06)."""
+    return datetime.now(ZoneInfo("Europe/Istanbul")).strftime("%d %B %Y, %H:%M Istanbul time")
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -176,8 +179,8 @@ class Flow:
         endpoint = self.app.url_map.bind("localhost").match(url.split("?")[0], method=method)[0]
         view = self.app.view_functions[endpoint]
         self.say(f"  view      {view.__module__}.{view.__name__}()")
+        client = self.client(user_id)        # before clearing the log: a new client logs in first
         LOG.clear()
-        client = self.client(user_id)
         response = client.post(url, data=data) if method == "POST" else client.get(url)
         for sql in LOG:
             if sql in ("COMMIT", "ROLLBACK"):
@@ -245,13 +248,14 @@ class Flow:
 
 
 HEADER = """Requests through the Flask application on the seeded PostgreSQL 16 database, sent with Flask's test
-client by scripts/report_evidence.py on {when}. For every request the log shows the view function, every
-SQL statement that the request ran through psycopg2 in the order it ran (with the values bound to its
-parameters, on one line, and the name of the statement in its queries.py module), COMMIT where a
-transaction ended, and the answer. Lines starting with "database" are SELECTs on a separate connection that
-show the effect in the tables. Left out of each request: SET TIME ZONE, which every connection runs once,
-and the query that reads the logged-in member's row.
-The login is the temporary development login (/dev/login-as) until the real one (FR-02) is merged."""
+client by scripts/report_evidence.py.   {when}
+For every request the log shows the view function, every SQL statement that the request ran through
+psycopg2 in the order it ran (with the values bound to its parameters, on one line, and the name of the
+statement in its queries.py module), COMMIT or ROLLBACK where a transaction ended, and the answer.
+Lines starting with "database" are SELECTs on a separate connection that show the effect in the tables.
+Left out of each request: SET TIME ZONE, which every connection runs once, and the query that reads the
+logged-in member's row. The login is the temporary development login (/dev/login-as) until the real one
+(FR-02) is merged."""
 
 
 def flask_flow():
@@ -262,8 +266,10 @@ def flask_flow():
     app = create_app()
     check = _real_connect(DATABASE_URL)
     check.autocommit = True
+    with check.cursor() as cur:
+        cur.execute("SET TIME ZONE 'Europe/Istanbul'")      # the same times as the application shows
     flow = Flow(app, check)
-    flow.say(HEADER.format(when=now_utc()))
+    flow.say(HEADER.format(when=now_istanbul()))
     demo = flow.value("SELECT user_id FROM users WHERE username = 'demo'")
 
     flow.title("1. Catalog search (FR-05, Q-03): reading through Flask")
@@ -330,9 +336,10 @@ def flask_flow():
     host = flow.value("SELECT host_id FROM events WHERE event_id = %s", (busy,))
     a, b = flow.value("""
         SELECT array_agg(user_id ORDER BY user_id) FROM (
-            SELECT user_id FROM event_registrations
-            WHERE event_id = %s AND status = 'confirmed' AND attendance IS DISTINCT FROM 'no_show'
-            ORDER BY user_id LIMIT 2) x""", (busy,))
+            SELECT r.user_id FROM event_registrations r
+            JOIN users u ON u.user_id = r.user_id AND u.is_active AND u.role = 'user'
+            WHERE r.event_id = %s AND r.status = 'confirmed' AND r.attendance IS DISTINCT FROM 'no_show'
+            ORDER BY r.user_id LIMIT 2) x""", (busy,))
     game = flow.value("""
         SELECT g.game_id FROM games g
         WHERE g.min_players <= 2 AND g.max_players >= 2
@@ -366,7 +373,8 @@ def flask_flow():
                   (stranger, game))
 
     flow.title("7. Statistics of the game (FR-19, Q-08): the new play is counted")
-    flow.request("GET", f"/plays/games/{game}", a)
+    flow.request("GET", f"/plays/games/{game}", a,
+                 look_for=[r'<dt class="col-sm-3">Plays</dt><dd class="col-sm-9">\d+</dd>'])
     flow.database("SELECT COUNT(*) AS times_played FROM play_sessions WHERE game_id = %s", (game,))
 
     check.close()
@@ -383,7 +391,7 @@ def flask_server():
         port = s.getsockname()[1]
     command = [sys.executable, "-m", "flask", "--app", "app", "run", "--port", str(port)]
     server = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                              env={**os.environ, "PYTHONUNBUFFERED": "1"})
+                              env={**os.environ, "PYTHONUNBUFFERED": "1", "TZ": "Europe/Istanbul"})
     answers = []
     try:
         for _ in range(60):
@@ -404,7 +412,8 @@ def flask_server():
     finally:
         server.terminate()
         output, _ = server.communicate(timeout=20)
-    lines = [f"$ flask --app app run --port {port}      (started by scripts/report_evidence.py on {now_utc()})", ""]
+    output = re.sub(r"\x1b\[[0-9;]*m", "", output)             # the colours of the terminal
+    lines = [f"$ flask --app app run --port {port}", f"(started by scripts/report_evidence.py, {now_istanbul()})", ""]
     lines += ["The server's own output:", ""] + [f"    {line}" for line in output.splitlines()]
     lines += ["", "What the requests got back (read by the script from each answer):", ""]
     lines += [f"    {line}" for line in answers]
