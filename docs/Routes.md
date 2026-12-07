@@ -1,6 +1,7 @@
 # 🧭 Routes
 
-Every URL the application answers today, and the areas that arrive with Milestone 3.
+The URLs of the application by area. The accounts, admin and game night pages arrived on 7 December, and
+their owners add their tables at the end.
 
 ## Site map
 
@@ -150,24 +151,16 @@ Access levels in the tables below: 🌐 anyone · 🔑 logged-in user · 🎲 ho
 | A game, play or event that does not exist | `404 Not Found` |
 | A form that breaks a rule | The same form again, with what was typed and the reason |
 
-## Development login: `dev`
+## Accounts, admin, venues and game nights
 
-| Method | URL | Access | What it does |
-|---|---|:---:|---|
-| ![GET][get] ![POST][post] | `/dev/login-as` | 🌐 | Pick a user from a list and log in as that user. No password |
-| ![GET][get] | `/dev/logout` | 🌐 | Log out |
+Merged on 7 December. Their owners add a table for each blueprint here, in the format of the tables above. The
+temporary development login (`/dev/login-as`) is gone since #79. Members log in on `/auth/login`.
 
-> [!WARNING]
-> The `dev` blueprint exists only so that the other areas can be developed before the real login is ready.
-> It is removed when the `auth` blueprint is merged.
-
-## Coming with Milestone 3
-
-| Blueprint | Pages | Requirements | Owner | Issues |
+| Blueprint | Pages | Requirements | Owner | Merged in |
 |---|---|---|---|---|
-| `auth` | Register, log in, log out, profile view and edit, change password, delete account | FR-01 – FR-03 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #9 – #12 |
-| `admin` | User list, suspend and role change, monthly report | FR-04 · Q-01, Q-02 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #13, #14 |
-| `events` | Venue list, create, edit and delete; create, edit and cancel an event; upcoming events with filters; venue popularity | FR-09 – FR-12 · Q-04, Q-05 | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | #22 – #26 |
+| `auth`, `/auth` | Register, log in, log out, profile view and edit, change password, delete account | FR-01 – FR-03 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #79 |
+| `admin`, `/admin` | Member list, suspend and role change, monthly report | FR-04 · Q-01, Q-02 | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | #79 |
+| `events`, `/venues` and `/events` | Venue list, create, edit and delete, create, edit, cancel and delete a game night, upcoming game nights with filters, venue popularity | FR-09 – FR-12 · Q-04, Q-05 | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | #81 |
 
 
 This page is updated in the same pull request that adds a route.

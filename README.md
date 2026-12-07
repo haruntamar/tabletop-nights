@@ -310,13 +310,13 @@ flowchart LR
 | **Game catalog** | Browse and search 519 real games by name, player count, playing time, age and category. Admins manage the games and the categories. | FR-05, FR-06, FR-08 | Q-03 | ![done][done] | ![live][live] |
 | **Collections** | Keep the copies you own with their condition and a note, and see who owns a game. | FR-07, FR-08 | | ![done][done] | ![live][live] |
 | **Plays and reviews** | Record a play with its players, scores and winner, see the statistics of a game and a personal dashboard, and review the games you have played. | FR-17 – FR-20 | Q-08, Q-09 | ![done][done] | ![live][live] |
-| **Accounts and admin** | Register, log in, edit the profile, change the password and delete the account. Admins suspend members and read activity reports. | FR-01 – FR-04 | Q-01, Q-02 | ![done][done] | ![in progress][building] |
-| **Venues and events** | Create venues and game nights, edit or cancel them, and find upcoming game nights with free seats. | FR-09 – FR-12 | Q-04, Q-05 | ![done][done] | ![in progress][building] |
-| **Registrations and event games** | Register for a game night, wait on the waitlist when it is full and move up when a seat frees up. Hosts mark attendance and approve the games members bring. | FR-13 – FR-16 | Q-06, Q-07 | ![done][done] | ![in progress][building] |
+| **Accounts and admin** | Register, log in, edit the profile, change the password and delete the account. Admins suspend members and read activity reports. | FR-01 – FR-04 | Q-01, Q-02 | ![done][done] | ![live][live] |
+| **Venues and events** | Create venues and game nights, edit or cancel them, and find upcoming game nights with free seats. | FR-09 – FR-12 | Q-04, Q-05 | ![done][done] | ![live][live] |
+| **Registrations and event games** | Register for a game night, wait on the waitlist when it is full and move up when a seat frees up. Hosts mark attendance and approve the games members bring. | FR-13 – FR-16 | Q-06, Q-07 | ![done][done] | ![live][live] |
 
-On `main`, all 20 functional requirements have their SQL and 8 have their pages. All nine complex queries
-are written, and three of them are behind a page. The open tasks, each with an owner and a target date,
-are in the [work plan](docs/PLAN.md) and on the [project board](https://github.com/users/haruntamar/projects/1).
+On `main`, all 20 functional requirements have their SQL and their pages, and all nine complex queries are
+behind a page. What is left, each task with an owner and a target date, is in the
+[work plan](docs/PLAN.md) and on the [project board](https://github.com/users/haruntamar/projects/1).
 
 [done]: https://img.shields.io/badge/done-2F9E44?style=flat-square
 [live]: https://img.shields.io/badge/live-2F9E44?style=flat-square
