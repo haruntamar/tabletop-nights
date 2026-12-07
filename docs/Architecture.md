@@ -280,11 +280,14 @@ tabletop-nights/
 │   ├── db.py                 one connection per request + query helpers (raw SQL)
 │   ├── auth_helpers.py       current user, login_required, admin_required
 │   ├── main/                 home page drawn from live data, What to play tonight (/suggest)
+│   ├── auth/                 register, log in and out, profile and password (FR-01 – FR-03)
+│   ├── admin/                members (Q-01, FR-04) and the monthly report (Q-02)
 │   ├── catalog/              game catalog, search (Q-03), admin game CRUD
 │   ├── collection/           personal collections CRUD
+│   ├── events/               venues, game nights, upcoming list (Q-04), venue popularity (Q-05)
+│   ├── registrations/        seats, waitlist (Q-06), attendance (Q-07), brought games
 │   ├── plays/                plays, dashboard (Q-09), statistics (Q-08), reviews
 │   │   └── queries.py        all SQL of the area (the convention for every blueprint)
-│   ├── dev/                  temporary development login
 │   ├── static/               the theme (css/app.css) and the scripts of the home page
 │   ├── templates/            Jinja2 templates (base.html + one folder per blueprint)
 │   ├── requirements.txt      Python dependencies

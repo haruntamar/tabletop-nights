@@ -82,10 +82,10 @@ Then open <http://127.0.0.1:5000>.
 | `demo` | `demo123` | user |
 | any generated user | `password123` | user |
 
-> [!WARNING]
-> Until the real login page is merged, **Log in** in the navigation bar opens the temporary development
-> login at `/dev/login-as`, where you pick a user from a list without a password. Four generated accounts
-> are suspended on purpose (for FR-04); a suspended user is sent back to the login page.
+> [!NOTE]
+> **Log in** in the navigation bar opens the login page (`/auth/login`), for the username or e-mail and
+> the password above. Four generated accounts are suspended on purpose (for FR-04), and the login page
+> says so.
 
 ## 3. Check that everything works
 
