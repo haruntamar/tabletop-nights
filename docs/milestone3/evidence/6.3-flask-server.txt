@@ -1,21 +1,21 @@
-$ flask --app app run --port 36079
-(started by scripts/report_evidence.py, 07 December 2026, 19:29 Istanbul time)
+$ flask --app app run --port 60095
+(started by scripts/report_evidence.py, 07 December 2026, 19:33 Istanbul time)
 
 The server's own output:
 
      * Serving Flask app 'app'
      * Debug mode: off
     WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
-     * Running on http://127.0.0.1:36079
+     * Running on http://127.0.0.1:60095
     Press CTRL+C to quit
-    127.0.0.1 - - [07/Dec/2026 19:29:18] "GET / HTTP/1.1" 200 -
-    127.0.0.1 - - [07/Dec/2026 19:29:18] "GET /games/?q=ticket HTTP/1.1" 200 -
-    127.0.0.1 - - [07/Dec/2026 19:29:18] "GET /games/?players=4&max_minutes=60 HTTP/1.1" 200 -
-    127.0.0.1 - - [07/Dec/2026 19:29:18] "GET /plays/games HTTP/1.1" 200 -
+    127.0.0.1 - - [07/Dec/2026 19:33:23] "GET / HTTP/1.1" 200 -
+    127.0.0.1 - - [07/Dec/2026 19:33:23] "GET /games/?q=ticket HTTP/1.1" 200 -
+    127.0.0.1 - - [07/Dec/2026 19:33:23] "GET /games/?players=4&max_time=60 HTTP/1.1" 200 -
+    127.0.0.1 - - [07/Dec/2026 19:33:23] "GET /plays/games HTTP/1.1" 200 -
 
 What the requests got back (read by the script from each answer):
 
     GET / -> 200, the page says: Board game nights in Istanbul | TableTop Nights
     GET /games/?q=ticket -> 200, the page says: 6 games found
-    GET /games/?players=4&max_minutes=60 -> 200, the page says: 452 games found
+    GET /games/?players=4&max_time=60 -> 200, the page says: 280 games found
     GET /plays/games -> 200, the page says: Most played games | TableTop Nights
