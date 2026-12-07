@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Venues | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Venues</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.popular_venues') }}">Popular venues</a>
+    {% if current_user %}
+      <a class="btn btn-sm btn-success" href="{{ url_for('events.create_venue') }}">Add venue</a>
+    {% endif %}
+  </div>
+</div>
+
+<p class="small text-muted">{{ venues|length }} venue{{ '' if venues|length == 1 else 's' }} available for game nights.</p>
+
+<div class="table-responsive">
+<table class="table table-hover table-sm align-middle">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>District</th>
+      <th>Address</th>
+      <th class="text-end">Capacity</th>
+      <th class="text-end">Events</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for v in venues %}
+    <tr>
+      <td><strong>{{ v.name }}</strong></td>
+      <td><span class="badge text-bg-secondary">{{ v.venue_type }}</span></td>
+      <td>{{ v.district }}, {{ v.city }}</td>
+      <td class="small text-muted">{{ v.address }}</td>
+      <td class="text-end">{{ v.capacity }}</td>
+      <td class="text-end">{{ v.event_count }}</td>
+      <td class="text-end text-nowrap">
+        {% if current_user and current_user.user_id == v.created_by %}
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit_venue', venue_id=v.venue_id) }}">Edit</a>
+        {% endif %}
+        {% if current_user and (current_user.user_id == v.created_by or current_user.role == 'admin') %}
+          <form method="post" class="d-inline"
+                action="{{ url_for('events.delete_venue', venue_id=v.venue_id) }}"
+                onsubmit="return confirm('Delete {{ v.name }}?')">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-muted">No venues have been added yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

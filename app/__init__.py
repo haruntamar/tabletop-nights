@@ -29,6 +29,7 @@ def create_app():
     from .admin import bp as admin_bp
     from .catalog import bp as catalog_bp
     from .collection import bp as collection_bp
+    from .events import bp as events_bp
     from .plays import bp as plays_bp
     from .registrations import bp as registrations_bp
 
@@ -37,6 +38,7 @@ def create_app():
     app.register_blueprint(admin_bp)
     app.register_blueprint(catalog_bp)
     app.register_blueprint(collection_bp)
+    app.register_blueprint(events_bp)
     app.register_blueprint(plays_bp)
     app.register_blueprint(registrations_bp)
     

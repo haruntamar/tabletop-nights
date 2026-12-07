@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_form_macros.html" import input, textarea, error, invalid %}
+{% block title %}{{ 'Edit event' if is_edit else 'Create event' }} | TableTop Nights{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">{{ 'Edit event' if is_edit else 'Create event' }}</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('events.list_events') }}">Back to events</a>
+</div>
+
+{% if errors and errors.get('form') %}
+  <div class="alert alert-danger">{{ errors['form'] }}</div>
+{% endif %}
+
+<form method="post" class="row g-3" novalidate>
+  {{ input("title", "Title", event.get('title', ''), errors, col="col-md-8", attrs='required maxlength="100"') }}
+
+  <div class="col-md-4">
+    <label class="form-label" for="f-experience_level">Experience level</label>
+    <select id="f-experience_level" name="experience_level" class="form-select{{ invalid(errors, 'experience_level') }}" required>
+      {% for key, label in levels %}
+        <option value="{{ key }}" {% if event.get('experience_level', 'any') == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {{ error(errors, 'experience_level') }}
+  </div>
+
+  <div class="col-md-8">
+    <label class="form-label" for="f-venue_id">Venue</label>
+    <select id="f-venue_id" name="venue_id" class="form-select{{ invalid(errors, 'venue_id') }}" required>
+      <option value="">Choose a venue</option>
+      {% for v in venues %}
+        <option value="{{ v.venue_id }}" {% if event.get('venue_id')|string == v.venue_id|string %}selected{% endif %}>
+          {{ v.name }} ({{ v.district }} — capacity {{ v.capacity }})
+        </option>
+      {% endfor %}
+    </select>
+    {{ error(errors, 'venue_id') }}
+  </div>
+
+  {{ input("max_players", "Player limit", event.get('max_players', ''), errors, type="number", col="col-md-4", attrs='required min="2" max="30"') }}
+
+  {{ input("start_time", "Start time (Europe/Istanbul)", event.get('start_time_input', ''), errors, type="datetime-local", col="col-md-6", attrs='required') }}
+  {{ input("end_time", "End time (Europe/Istanbul)", event.get('end_time_input', ''), errors, type="datetime-local", col="col-md-6", attrs='required') }}
+
+  {{ textarea("description", "Description", event.get('description', ''), errors, col="col-12", rows=3) }}
+
+  <div class="col-12 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if is_edit else 'Create event' }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('events.event_detail', event_id=event.event_id) if is_edit else url_for('events.list_events') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -26,6 +26,8 @@
     </a>
     <ul class="navbar-nav me-auto">
       <li class="nav-item"><a class="nav-link {% if here.startswith('catalog.') %}active{% endif %}" href="{{ url_for('catalog.list_games') }}">Games</a></li>
+      <li class="nav-item"><a class="nav-link {% if here in ('events.list_events', 'events.event_detail', 'events.create_event', 'events.edit_event') %}active{% endif %}" href="{{ url_for('events.list_events') }}">Events</a></li>
+      <li class="nav-item"><a class="nav-link {% if here in ('events.list_venues', 'events.popular_venues', 'events.create_venue', 'events.edit_venue') %}active{% endif %}" href="{{ url_for('events.list_venues') }}">Venues</a></li>
       <li class="nav-item"><a class="nav-link {% if here.startswith('plays.') and here != 'plays.dashboard' %}active{% endif %}" href="{{ url_for('plays.most_played') }}">Most played</a></li>
       {% if current_user %}
       <li class="nav-item"><a class="nav-link {% if here.startswith('collection.') %}active{% endif %}" href="{{ url_for('collection.my_collection') }}">My collection</a></li>
@@ -67,6 +69,8 @@
     <p class="mb-0">TableTop Nights is a BBF 302E Database Systems project by team ASLANLAR, Fall 2026.</p>
     <div class="d-flex gap-3">
       <a href="{{ url_for('catalog.list_games') }}">Games</a>
+      <a href="{{ url_for('events.list_events') }}">Events</a>
+      <a href="{{ url_for('events.list_venues') }}">Venues</a>
       <a href="{{ url_for('plays.most_played') }}">Most played</a>
       <a href="https://github.com/haruntamar/tabletop-nights" rel="noopener">Source code</a>
     </div>
