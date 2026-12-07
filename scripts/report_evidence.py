@@ -121,7 +121,7 @@ def one_line(sql):
     return " ".join(sql.split())
 
 
-AREAS = ("main", "catalog", "collection", "registrations", "plays", "auth", "admin")
+AREAS = ("main", "catalog", "collection", "registrations", "plays", "auth", "admin", "events")
 SQL_WORDS = re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE)\b")
 
 
@@ -264,10 +264,13 @@ class Flow:
         return rows
 
     def value(self, sql, params=None):
+        row = self.check_row(sql, params)
+        return row[0] if row else None
+
+    def check_row(self, sql, params=None):
         with self.check.cursor() as cur:
             cur.execute(sql, params)
-            row = cur.fetchone()
-        return row[0] if row else None
+            return cur.fetchone()
 
     def member(self, user_id):
         name = self.value("SELECT p.display_name || ' (user ' || u.user_id || ', ' || u.role || ')' "
@@ -439,6 +442,33 @@ def flask_flow():
     flow.request("POST", "/auth/login", data={"identifier": "report_member", "password": "secret123"},
                  key="suspended member's browser")
     flow.request("GET", "/admin/report", admin, look_for=[r"<h1[^>]*>Monthly activity report</h1>"])
+
+    flow.title("11. Create a game night (FR-10, NFR-05): the capacity trigger, then the game night and its host")
+    venue_id, venue_capacity, district = flow.check_row(
+        "SELECT venue_id, capacity, district FROM venues WHERE capacity < 30 ORDER BY capacity, venue_id LIMIT 1")
+    tomorrow = datetime.now(ZoneInfo("Europe/Istanbul")).date().toordinal() + 1
+    day = datetime.fromordinal(tomorrow).strftime("%Y-%m-%d")
+    night_form = {"title": "Report Night", "description": "Created through Flask for the report",
+                  "venue_id": venue_id, "start_time": f"{day}T19:00", "end_time": f"{day}T23:00",
+                  "max_players": venue_capacity + 1, "experience_level": "any"}
+    flow.say(f"More seats than the venue holds ({venue_capacity + 1} at a venue for {venue_capacity}): the trigger "
+             "events_capacity_check refuses the INSERT.")
+    flow.request("POST", "/events/new", demo, night_form)
+    flow.say("The same game night with as many seats as the venue holds.")
+    response = flow.request("POST", "/events/new", demo, {**night_form, "max_players": venue_capacity})
+    new_night = int(response.headers["Location"].rstrip("/").rsplit("/", 1)[1])
+    flow.database("SELECT e.event_id, e.title, e.host_id, e.max_players, e.start_time, r.user_id AS registered, "
+                  "r.status FROM events e JOIN event_registrations r ON r.event_id = e.event_id "
+                  "WHERE e.event_id = %s", (new_night,))
+
+    flow.title("12. Upcoming game nights with filters (FR-12, Q-04) and venue popularity (Q-05)")
+    flow.request("GET", f"/events/?district={urllib.parse.quote(district)}&only_free=1", None,
+                 look_for=[r"\d+ upcoming events? found"])
+    flow.database("SELECT COUNT(*) AS upcoming_with_free_seats FROM events e JOIN venues v ON v.venue_id = e.venue_id "
+                  "WHERE e.status = 'scheduled' AND e.start_time > now() AND v.district = %s AND e.max_players > "
+                  "(SELECT COUNT(*) FROM event_registrations r WHERE r.event_id = e.event_id AND r.status = 'confirmed')",
+                  (district,))
+    flow.request("GET", "/venues/popular", None)
 
     check.close()
     return "\n".join(flow.lines) + "\n"
