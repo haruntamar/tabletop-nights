@@ -12,18 +12,17 @@ has one file in [`db/sql/`](../db/sql) with the CRUD operations of his tables an
 
 | Query | What it answers | Owner | Used by a page |
 |---|---|---|:---:|
-| **Q-01** | Admin user overview: events hosted, attended, no-shows and no-show rate for every user | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | ![in progress][building] |
-| **Q-02** | Monthly activity report: new users, events created, plays recorded, average confirmed participants | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | ![in progress][building] |
+| **Q-01** | Admin user overview: events hosted, attended, no-shows and no-show rate for every user | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | ![live][live] `/admin/users` |
+| **Q-02** | Monthly activity report: new users, events created, plays recorded, average confirmed participants | ![Harun](https://img.shields.io/badge/Harun-4263EB?style=flat-square) | ![live][live] `/admin/report` |
 | **Q-03** | Catalog search with optional filters, owner count and average rating | ![Osman](https://img.shields.io/badge/Osman-0CA678?style=flat-square) | ![live][live] `/games/` |
-| **Q-04** | Upcoming events with free seats, filtered by district, level or planned game | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | ![in progress][building] |
-| **Q-05** | Venue popularity: events held and average fill rate in the last 90 days | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | ![in progress][building] |
-| **Q-06** | Waitlist of an event with each user's position | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | ![in progress][building] |
-| **Q-07** | Reliability of an event's participants: past attendance and no-shows at other events | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | ![in progress][building] |
+| **Q-04** | Upcoming events with free seats, filtered by district, level or planned game | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | ![live][live] `/events/` |
+| **Q-05** | Venue popularity: events held and average fill rate in the last 90 days | ![Muhammet](https://img.shields.io/badge/Muhammet-F08C00?style=flat-square) | ![live][live] `/venues/popular` |
+| **Q-06** | Waitlist of an event with each user's position | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | ![live][live] `/events/<id>/participants` |
+| **Q-07** | Reliability of an event's participants: past attendance and no-shows at other events | ![Ahmet](https://img.shields.io/badge/Ahmet-9C36B5?style=flat-square) | ![live][live] `/events/<id>/participants`, host only |
 | **Q-08** | Game statistics: times played, average players, top 3 winners per game | ![Efe](https://img.shields.io/badge/Efe-E03131?style=flat-square) | ![live][live] `/plays/games` |
 | **Q-09** | Personal play history: plays, wins and win rate per game | ![Efe](https://img.shields.io/badge/Efe-E03131?style=flat-square) | ![live][live] `/plays/` |
 
 [live]: https://img.shields.io/badge/live-2F9E44?style=flat-square
-[building]: https://img.shields.io/badge/in_progress-F08C00?style=flat-square
 
 ## Which query reads which table
 
@@ -311,22 +310,22 @@ Where the SQL of each requirement lives. The complete wording of FR-01 – FR-20
 
 | FR | Feature | Tables written | File | Page |
 |---|---|---|---|:---:|
-| FR-01 | Register: account and profile in one transaction | users, user_profiles | `harun_accounts.sql` | ![in progress][building] |
-| FR-02 | Log in, reject suspended accounts, record the login time | users | `harun_accounts.sql` | ![in progress][building] |
-| FR-03 | View and edit profile, change password, delete own account | users, user_profiles | `harun_accounts.sql` | ![in progress][building] |
-| FR-04 | Admin: suspend or re-activate a user, change role, reports (Q-01, Q-02) | users | `harun_accounts.sql` | ![in progress][building] |
+| FR-01 | Register: account and profile in one transaction | users, user_profiles | `harun_accounts.sql` · `auth/queries.py` | ![live][live] |
+| FR-02 | Log in, reject suspended accounts, record the login time | users | `harun_accounts.sql` · `auth/queries.py` | ![live][live] |
+| FR-03 | View and edit profile, change password, delete own account | users, user_profiles | `harun_accounts.sql` · `auth/queries.py` | ![live][live] |
+| FR-04 | Admin: suspend or re-activate a user, change role, reports (Q-01, Q-02) | users | `harun_accounts.sql` · `admin/queries.py` | ![live][live] |
 | FR-05 | Browse and search the game catalog (Q-03) | | `osman_catalog.sql` | ![live][live] |
 | FR-06 | Admin: create, edit and delete games with their categories | games, game_categories, categories | `osman_catalog.sql` | ![live][live] |
 | FR-07 | Manage the personal collection | collection_items | `osman_catalog.sql` | ![live][live] |
 | FR-08 | See the owners of a game | | `osman_catalog.sql` | ![live][live] |
-| FR-09 | Venues: create, read, update, delete | venues | `muhammet_events.sql` | ![in progress][building] |
-| FR-10 | Create an event with the host's registration in one transaction | events, event_registrations | `muhammet_events.sql` | ![in progress][building] |
-| FR-11 | Edit, cancel or delete an event | events | `muhammet_events.sql` | ![in progress][building] |
-| FR-12 | Find upcoming events with free seats (Q-04, Q-05) | | `muhammet_events.sql` | ![in progress][building] |
-| FR-13 | Offer a game for an event, host approves it | event_games | `ahmet_registrations.sql` | ![in progress][building] |
-| FR-14 | Register for an event, with waitlist when it is full | event_registrations | `ahmet_registrations.sql` | ![in progress][building] |
-| FR-15 | Cancel a registration and promote the first waitlisted user (Q-06) | event_registrations | `ahmet_registrations.sql` | ![in progress][building] |
-| FR-16 | Host: remove a participant, mark attendance (Q-07) | event_registrations | `ahmet_registrations.sql` | ![in progress][building] |
+| FR-09 | Venues: create, read, update, delete | venues | `muhammet_events.sql` · `events/queries.py` | ![live][live] |
+| FR-10 | Create an event with the host's registration in one transaction | events, event_registrations | `muhammet_events.sql` · `events/queries.py` | ![live][live] |
+| FR-11 | Edit, cancel or delete an event | events | `muhammet_events.sql` · `events/queries.py` | ![live][live] |
+| FR-12 | Find upcoming events with free seats (Q-04, Q-05) | | `muhammet_events.sql` · `events/queries.py` | ![live][live] |
+| FR-13 | Offer a game for an event, host approves it | event_games | `ahmet_registrations.sql` · `registrations/queries.py` | ![live][live] |
+| FR-14 | Register for an event, with waitlist when it is full | event_registrations | `ahmet_registrations.sql` · `registrations/queries.py` | ![live][live] |
+| FR-15 | Cancel a registration and promote the first waitlisted user (Q-06) | event_registrations | `ahmet_registrations.sql` · `registrations/queries.py` | ![live][live] |
+| FR-16 | Host: remove a participant, mark attendance (Q-07) | event_registrations | `ahmet_registrations.sql` · `registrations/queries.py` | ![live][live] |
 | FR-17 | Record a played game with players and scores in one transaction | play_sessions, play_results | `efe_plays.sql` · `plays/queries.py` | ![live][live] |
 | FR-18 | Personal event and play history (Q-09) | | `efe_plays.sql` · `plays/queries.py` | ![live][live] |
 | FR-19 | Game statistics and most played games (Q-08) | | `efe_plays.sql` · `plays/queries.py` | ![live][live] |
