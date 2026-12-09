@@ -113,30 +113,26 @@ flowchart TB
     subgraph LIVE["Live on main"]
         direction LR
         main["main<br/>/"]:::shared
+        auth["auth · admin<br/>/auth · /admin"]:::accounts
         catalog["catalog<br/>/games"]:::catalog
         collection["collection<br/>/collection"]:::catalog
+        events["events<br/>/venues · /events"]:::events
+        regs["registrations<br/>/events/‹id›/…"]:::regs
         plays["plays<br/>/plays"]:::plays
-        dev["dev<br/>/dev · temporary"]:::shared
-    end
-    subgraph NEXT["In progress"]
-        direction LR
-        auth["auth · admin"]:::accounts
-        events["events"]:::events
-        regs["registrations"]:::regs
     end
 
-    plays --> PQ["plays/queries.py"]:::plays
+    main --> MQ["main/queries.py"]:::shared
+    auth --> AQ["auth/queries.py<br/>admin/queries.py"]:::accounts
     catalog --> CQ["catalog/queries.py"]:::catalog
     collection --> LQ["collection/queries.py"]:::catalog
-    main --> MQ["main/queries.py"]:::shared
-    dev --> DQ["dev/queries.py"]:::shared
-    PQ & CQ & LQ & MQ & DQ --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
-    auth & events & regs -.-> DBH
+    events --> EQ["events/queries.py"]:::events
+    regs --> RQ["registrations/queries.py"]:::regs
+    plays --> PQ["plays/queries.py"]:::plays
+    MQ & AQ & CQ & LQ & EQ & RQ & PQ --> DBH["db.py<br/>query_all · query_one · execute · get_db"]:::shared
     AH["auth_helpers.py<br/>current_user · login_required · admin_required"]:::shared --> DBH
     DBH --> PG[("🐘 PostgreSQL 16")]:::db
 
     style LIVE fill:none,stroke:#2F9E44,stroke-dasharray:5 4
-    style NEXT fill:none,stroke:#F08C00,stroke-dasharray:5 4
     classDef accounts fill:#DBE4FF,stroke:#4263EB,color:#1A1B1E,stroke-width:1.5px
     classDef catalog fill:#C3FAE8,stroke:#0CA678,color:#1A1B1E,stroke-width:1.5px
     classDef events fill:#FFE8CC,stroke:#F08C00,color:#1A1B1E,stroke-width:1.5px
@@ -152,14 +148,11 @@ flowchart TB
 | `catalog` | `/games` | Osman Nurullah Okutan | `catalog/queries.py` | ![live][live] |
 | `collection` | `/collection` | Osman Nurullah Okutan | `collection/queries.py` | ![live][live] |
 | `plays` | `/plays` | Efe Bekteş | `plays/queries.py` | ![live][live] |
-| `dev` | `/dev` | shared | `dev/queries.py` | ![temporary][temporary] |
-| `auth`, `admin` | | Harun Yahya Tamar | | ![in progress][building] |
-| `events` | | Muhammet Böler | | ![in progress][building] |
-| `registrations` | | Ahmet Arif Akçay | | ![in progress][building] |
+| `auth`, `admin` | `/auth`, `/admin` | Harun Yahya Tamar | `auth/queries.py`, `admin/queries.py` | ![live][live] |
+| `events` | `/venues`, `/events` | Muhammet Böler | `events/queries.py` | ![live][live] |
+| `registrations` | `/events/<id>/…` | Ahmet Arif Akçay | `registrations/queries.py` | ![live][live] |
 
 [live]: https://img.shields.io/badge/live-2F9E44?style=flat-square
-[building]: https://img.shields.io/badge/in_progress-F08C00?style=flat-square
-[temporary]: https://img.shields.io/badge/temporary-868E96?style=flat-square
 
 The full URL list is on the [Routes](Routes.md) page.
 
@@ -169,7 +162,9 @@ The full URL list is on the [Routes](Routes.md) page.
 
 `create_app()` reads `DATABASE_URL` and `SECRET_KEY` from the environment (`.env` through python-dotenv),
 registers the database teardown, makes `current_user` available in every template, registers the
-blueprints, and adds the `dt` template filter that prints timestamps as `DD.MM.YYYY HH:MM`.
+blueprints, and adds the template filters that write dates and ranges one way everywhere, such as
+`dt` (12 Dec 2026, 18:00), `schedule` (Sat 12 Dec, 18:00–22:00) and `span` (2–4), as the
+[Glossary](Glossary.md) describes.
 
 ### Data access per feature: `app/<feature>/queries.py`
 
@@ -210,8 +205,9 @@ zone set to `Europe/Istanbul`.
 | `@admin_required` | Redirects anonymous visitors to the login page and answers 403 for non-admins |
 
 > [!TIP]
-> The temporary `dev` blueprint only stores a chosen `user_id` in the session. The real `auth` blueprint
-> needs to set the same session key and nothing else, so no other blueprint changes when it arrives.
+> The login page (`/auth/login`) stores the member's `user_id` in the session, and every blueprint reads
+> it through `current_user()`. That is why #79 could replace the temporary development login without
+> changing any other blueprint.
 
 ### Templates
 
