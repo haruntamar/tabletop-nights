@@ -188,6 +188,53 @@ def _promote(cur, event_id):
     return row[0] if row else None
 
 
+# Used when an account is deleted (#88). Takes the user out of every upcoming game night in one transaction.
+RELEASE_LOCK_SQL = """
+SELECT e.event_id FROM events e
+WHERE e.status = 'scheduled' AND e.start_time > now()
+  AND EXISTS (SELECT 1 FROM event_registrations r
+              WHERE r.event_id = e.event_id AND r.user_id = %s AND r.status IN ('confirmed', 'waitlisted'))
+ORDER BY e.event_id
+FOR UPDATE OF e
+"""
+
+RELEASE_STATUS_SQL = """
+SELECT event_id, status FROM event_registrations
+WHERE user_id = %s AND status IN ('confirmed', 'waitlisted') AND event_id = ANY(%s)
+"""
+
+RELEASE_SQL = """
+UPDATE event_registrations SET status = 'cancelled', attendance = NULL, updated_at = now()
+WHERE user_id = %s AND status IN ('confirmed', 'waitlisted') AND event_id = ANY(%s)
+"""
+
+RELEASE_GAMES_SQL = """
+DELETE FROM event_games eg
+USING collection_items ci
+WHERE ci.item_id = eg.item_id AND ci.user_id = %s AND eg.event_id = ANY(%s)
+"""
+
+
+def release_seats(user_id):
+    """Cancel the user's confirmed and waitlisted registrations at upcoming game nights, withdraw his
+    game offers there, and promote the first waitlisted member for every seat he held.
+
+    Does not commit: the caller (delete_account) commits or rolls back. Call it after the user's own
+    hosted events are cancelled, so they are skipped. Returns the user ids that were promoted.
+    """
+    with get_db().cursor() as cur:
+        cur.execute(RELEASE_LOCK_SQL, (user_id,))
+        event_ids = [row[0] for row in cur.fetchall()]
+        if not event_ids:
+            return []
+        cur.execute(RELEASE_STATUS_SQL, (user_id, event_ids))
+        had_seat = [event_id for event_id, status in cur.fetchall() if status == "confirmed"]
+        cur.execute(RELEASE_SQL, (user_id, event_ids))
+        cur.execute(RELEASE_GAMES_SQL, (user_id, event_ids))
+        promoted = [_promote(cur, event_id) for event_id in had_seat]
+    return [u for u in promoted if u is not None]
+
+
 def register(event_id, user_id):
     """FR-14. One transaction: lock the event, count the confirmed seats, insert.
 
