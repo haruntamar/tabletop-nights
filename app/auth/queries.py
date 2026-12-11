@@ -7,7 +7,7 @@ All queries use psycopg2 parameterized statements; multi-table writes run in one
 import psycopg2
 
 from ..db import execute, get_db, query_one
-
+from ..registrations.queries import release_seats
 
 def register_user(username, email, password_hash, display_name, city, district, experience_level):
     """FR-01: Insert into users and user_profiles in a single transaction. Returns user_id."""
@@ -108,6 +108,7 @@ def delete_account(user_id):
                    WHERE host_id = %s AND start_time > now()""",
                 (user_id,),
             )
+            release_seats(user_id)
             cur.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
         db.commit()
     except psycopg2.Error:
