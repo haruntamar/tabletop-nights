@@ -59,8 +59,8 @@ UPDATE users SET is_active = TRUE, role = 'admin' WHERE user_id = :new_user_id;
 
 -- ---------------------------------------------------------------------
 -- FR-03  Delete own account: cancel the user's upcoming events, then delete.
--- Profile, collection, registrations, results and reviews cascade;
--- events / venues / play sessions keep their rows (FK set to NULL).
+-- Profile, collection and reviews cascade; events, venues, registrations,
+-- play sessions and play results keep their rows (FK set to anonymous user_id = 0).
 -- ---------------------------------------------------------------------
 UPDATE events SET status = 'cancelled', updated_at = now()
 WHERE host_id = :new_user_id AND start_time > now();
@@ -81,11 +81,12 @@ SELECT u.user_id, u.username, p.display_name, u.role, u.is_active,
 FROM users u
 JOIN user_profiles p ON p.user_id = u.user_id
 LEFT JOIN (SELECT host_id AS user_id, COUNT(*) AS hosted
-           FROM events GROUP BY host_id) h ON h.user_id = u.user_id
+           FROM events WHERE status = 'scheduled' GROUP BY host_id) h ON h.user_id = u.user_id
 LEFT JOIN (SELECT user_id,
                   COUNT(*) FILTER (WHERE attendance = 'attended') AS attended,
                   COUNT(*) FILTER (WHERE attendance = 'no_show')  AS no_shows
            FROM event_registrations GROUP BY user_id) a ON a.user_id = u.user_id
+WHERE u.user_id > 0
 ORDER BY no_show_rate_pct DESC NULLS LAST, u.username
 LIMIT 15 OFFSET 0;
 
@@ -95,10 +96,10 @@ LIMIT 15 OFFSET 0;
 -- ---------------------------------------------------------------------
 WITH m_users AS (
     SELECT date_trunc('month', created_at) AS month, COUNT(*) AS new_users
-    FROM users GROUP BY 1
+    FROM users WHERE user_id > 0 GROUP BY 1
 ), m_events AS (
     SELECT date_trunc('month', created_at) AS month, COUNT(*) AS events_created
-    FROM events GROUP BY 1
+    FROM events WHERE status = 'scheduled' GROUP BY 1
 ), m_plays AS (
     SELECT date_trunc('month', started_at) AS month, COUNT(*) AS plays_recorded
     FROM play_sessions GROUP BY 1
@@ -108,6 +109,7 @@ WITH m_users AS (
     JOIN (SELECT event_id, COUNT(*) AS confirmed
           FROM event_registrations WHERE status = 'confirmed'
           GROUP BY event_id) c ON c.event_id = e.event_id
+    WHERE e.status = 'scheduled'
     GROUP BY 1
 )
 SELECT to_char(month, 'YYYY-MM')       AS month,

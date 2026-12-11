@@ -17,7 +17,9 @@ ISTANBUL = ZoneInfo("Europe/Istanbul")
 
 @pytest.fixture
 def app():
-    return create_app()
+    application = create_app()
+    application.config["CSRF_ENABLED"] = False
+    return application
 
 
 @pytest.fixture
@@ -132,7 +134,7 @@ def test_venue_restrict_and_capacity_floor(client, app):
         })
         assert res.status_code == 302
 
-        # Lowering venue capacity below 8 is refused
+        # Lowering venue capacity below 8 is refused by both the form and the DB trigger
         low = client.post(f"/venues/{vid}/edit", data={
             "name": "Test Venue Muhammet Restrict",
             "venue_type": "cafe",
@@ -143,6 +145,12 @@ def test_venue_restrict_and_capacity_floor(client, app):
         })
         assert low.status_code == 400
         assert b"Capacity cannot be less than 8" in low.data
+
+        # Direct SQL UPDATE on venues.capacity also fails via venues_capacity_check trigger
+        import psycopg2
+        with app.app_context():
+            with pytest.raises(psycopg2.errors.CheckViolation):
+                execute("UPDATE venues SET capacity = 6 WHERE venue_id = %s", (vid,))
 
         # Deleting venue used by event -> RESTRICT flash, venue stays
         res = client.post(f"/venues/{vid}/delete", follow_redirects=True)
@@ -263,6 +271,12 @@ def test_event_lifecycle_and_constraints(client, app):
             )
             assert row["status"] == "cancelled" and row["regs"] >= 1
         assert b"Test Event Muhammet Edited" not in client.get("/events/").data
+        assert b"Test Event Muhammet Edited" in client.get("/events/?status=cancelled").data
+        assert b"Test Event Muhammet Edited" in client.get("/events/?status=all").data
+
+        # Cancelling an already-cancelled event warns cleanly
+        again = client.post(f"/events/{eid}/cancel-event", follow_redirects=True)
+        assert b"This event is already cancelled." in again.data
 
         # Admin deletes event -> CASCADE
         login(client, "admin")

@@ -35,6 +35,7 @@
       <form method="post" class="d-inline"
             action="{{ url_for('events.cancel_event', event_id=event.event_id) }}"
             onsubmit="return confirm('Cancel this event? Existing registrations stay, and no new registrations will be accepted.')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm btn-outline-warning" type="submit">Cancel event</button>
       </form>
     {% endif %}
@@ -42,6 +43,7 @@
       <form method="post" class="d-inline"
             action="{{ url_for('events.delete_event', event_id=event.event_id) }}"
             onsubmit="return confirm('Permanently delete this event and all its registrations and plays?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
       </form>
     {% endif %}

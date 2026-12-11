@@ -20,7 +20,7 @@ LIST_VENUES_SQL = """
 SELECT v.venue_id, v.created_by, v.name, v.venue_type, v.city, v.district,
        v.address, v.capacity, v.created_at,
        COALESCE(p.display_name, u.username) AS creator_name,
-       COUNT(e.event_id) AS event_count
+       COUNT(e.event_id) FILTER (WHERE e.status = 'scheduled') AS event_count
 FROM venues v
 LEFT JOIN users u ON u.user_id = v.created_by
 LEFT JOIN user_profiles p ON p.user_id = v.created_by
@@ -56,6 +56,13 @@ UPDATE venues
 SET name = %(name)s, venue_type = %(venue_type)s, city = %(city)s,
     district = %(district)s, address = %(address)s, capacity = %(capacity)s
 WHERE venue_id = %(venue_id)s AND created_by = %(created_by)s
+"""
+
+UPDATE_VENUE_ORPHAN_ADMIN_SQL = """
+UPDATE venues
+SET name = %(name)s, venue_type = %(venue_type)s, city = %(city)s,
+    district = %(district)s, address = %(address)s, capacity = %(capacity)s
+WHERE venue_id = %(venue_id)s AND created_by = 0
 """
 
 DELETE_VENUE_BY_CREATOR_SQL = "DELETE FROM venues WHERE venue_id = %s AND created_by = %s"
@@ -108,7 +115,7 @@ LEFT JOIN (
     GROUP BY event_id
 ) c ON c.event_id = e.event_id
 WHERE e.start_time > now()
-  AND e.status = 'scheduled'
+  AND (%(status)s::text IS NULL OR e.status = %(status)s::text)
   AND (%(date_from)s::date IS NULL OR (e.start_time AT TIME ZONE 'Europe/Istanbul')::date >= %(date_from)s::date)
   AND (%(date_to)s::date IS NULL OR (e.start_time AT TIME ZONE 'Europe/Istanbul')::date <= %(date_to)s::date)
   AND (%(district)s::text IS NULL OR v.district = %(district)s::text)
@@ -198,7 +205,7 @@ WHERE event_id = %(event_id)s
 
 CANCEL_EVENT_HOST_SQL = """
 UPDATE events SET status = 'cancelled', updated_at = now()
-WHERE event_id = %s AND host_id = %s AND status = 'scheduled'
+WHERE event_id = %s AND host_id = %s AND start_time > now() AND status = 'scheduled'
 """
 
 CANCEL_EVENT_ADMIN_SQL = """
@@ -235,8 +242,9 @@ def create_venue(values):
     return row["venue_id"]
 
 
-def update_venue(values):
-    return execute(UPDATE_VENUE_SQL, values)
+def update_venue(values, allow_orphan_admin=False):
+    sql = UPDATE_VENUE_ORPHAN_ADMIN_SQL if allow_orphan_admin else UPDATE_VENUE_SQL
+    return execute(sql, values)
 
 
 def delete_venue(venue_id, user_id, is_admin=False):

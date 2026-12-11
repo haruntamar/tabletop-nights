@@ -36,13 +36,14 @@
       <td class="text-end">{{ v.capacity }}</td>
       <td class="text-end">{{ v.event_count }}</td>
       <td class="text-end text-nowrap">
-        {% if current_user and current_user.user_id == v.created_by %}
+        {% if current_user and (current_user.user_id == v.created_by or (v.created_by in (none, 0) and current_user.role == 'admin')) %}
           <a class="btn btn-sm btn-outline-primary" href="{{ url_for('events.edit_venue', venue_id=v.venue_id) }}">Edit</a>
         {% endif %}
         {% if current_user and (current_user.user_id == v.created_by or current_user.role == 'admin') %}
           <form method="post" class="d-inline"
                 action="{{ url_for('events.delete_venue', venue_id=v.venue_id) }}"
                 onsubmit="return confirm('Delete {{ v.name }}?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
           </form>
         {% endif %}

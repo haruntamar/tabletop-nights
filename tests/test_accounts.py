@@ -11,7 +11,9 @@ from app.db import execute, query_one
 
 @pytest.fixture
 def app():
-    return create_app()
+    application = create_app()
+    application.config["CSRF_ENABLED"] = False
+    return application
 
 
 @pytest.fixture
@@ -119,9 +121,9 @@ def test_login_logout_and_suspended(client, app):
     assert prot.status_code == 302
     assert "/auth/login" in prot.headers["Location"]
 
-    # Suspended user cannot log in
+    # Suspended user cannot log in (exclude anonymous deleted_user sentinel user_id = 0)
     with app.app_context():
-        susp = query_one("SELECT username FROM users WHERE NOT is_active LIMIT 1")
+        susp = query_one("SELECT username FROM users WHERE NOT is_active AND user_id > 0 LIMIT 1")
     if susp:
         res = client.post("/auth/login", data={"identifier": susp["username"], "password": "password123"})
         assert res.status_code == 400

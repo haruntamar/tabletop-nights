@@ -164,17 +164,16 @@ ORDER BY e.event_id LIMIT 1;
    "I understand my account will be permanently deleted.", click **Delete account**, and confirm.
    Expected: flash message "Your account has been deleted.", logged out, and logging in with the old
    credentials is refused.
-5. Check what was removed (`CASCADE`) and what was kept (`SET NULL` + upcoming event cancelled):
+5. Check what was removed (`CASCADE`) and what was preserved under the anonymous sentinel user (`user_id = 0`, `ON DELETE SET DEFAULT`) + upcoming event cancelled:
    ```sql
    SELECT (SELECT COUNT(*) FROM users               WHERE user_id   = <id>) AS account,        -- 0
           (SELECT COUNT(*) FROM user_profiles       WHERE user_id   = <id>) AS profile,        -- 0
           (SELECT COUNT(*) FROM collection_items    WHERE user_id   = <id>) AS collection,     -- 0
-          (SELECT COUNT(*) FROM event_registrations WHERE user_id   = <id>) AS registrations,  -- 0
           (SELECT COUNT(*) FROM game_reviews        WHERE user_id   = <id>) AS reviews;        -- 0
    ```
    ```sql
    SELECT event_id, host_id, status FROM events WHERE event_id = <event_id>;
-   -- host_id is NULL, status = 'cancelled'
+   -- host_id = 0 (Deleted User), status = 'cancelled'
    ```
 
 **Rules to try**
@@ -396,7 +395,7 @@ which many users own.
 | A type outside home / cafe / club / other (edited request) | Form check and `CHECK (venue_type IN (...))` | "Choose home, cafe, club or other." under the type field |
 | Editing a venue that another user created | Ownership check (`created_by != current_user`) and `WHERE created_by = <current user>` | No **Edit** button on the row; opening `/venues/<id>/edit` directly returns `403 Forbidden` |
 | Deleting a venue that an event uses | `ON DELETE RESTRICT` | Flash message "This venue has events, so it cannot be deleted." and the venue stays |
-| Lowering the capacity below an existing scheduled event's player limit | Application check against `MAX(max_players)` of scheduled events at that venue | Refused with "Capacity cannot be less than `<n>`, the largest player limit of an event at this venue." under the capacity field |
+| Lowering the capacity below an existing scheduled event's player limit | Application check and trigger `venues_capacity_check` | Refused with "Capacity cannot be less than `<n>`, the largest player limit of an event at this venue." under the capacity field (and rejected by PostgreSQL trigger on direct SQL `UPDATE`) |
 | `/venues/new` while logged out | `@login_required` | Redirect to `/auth/login` with "Please log in first." |
 
 ### FR-10 Create an event
@@ -478,8 +477,9 @@ SELECT venue_id, name, capacity FROM venues WHERE capacity BETWEEN 8 AND 16 ORDE
 4. Select "Beginner" in **Experience level** and click **Filter**. Expected: events for beginners and events for any level (`any`).
 5. Select "Catan" in **Game** and click **Filter**. Expected: only events where a copy of Catan is offered and not rejected.
 6. Tick **Only events with free seats** and click **Filter**. Expected: no event with `0 free` appears.
-7. Compare one filtered list with Q-04 in `db/sql/muhammet_events.sql` using the same filter values.
-8. Click **Venues** → **Popular venues** (`/venues/popular`). Expected: up to 15 venues with scheduled events in the last 90 days, showing events held and average fill rate %, matching Q-05.
+7. Change **Status** to "Cancelled" or "All" and click **Filter**. Expected: cancelled upcoming events appear with a **Cancelled** badge; default ("Scheduled") hides them.
+8. Compare one filtered list with Q-04 in `db/sql/muhammet_events.sql` using the same filter values.
+9. Click **Venues** → **Popular venues** (`/venues/popular`). Expected: up to 15 venues with scheduled events in the last 90 days, showing events held and average fill rate %, matching Q-05.
 
 **Rules to try**
 

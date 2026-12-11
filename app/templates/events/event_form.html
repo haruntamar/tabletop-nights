@@ -12,6 +12,7 @@
 {% endif %}
 
 <form method="post" class="row g-3" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ input("title", "Title", event.get('title', ''), errors, col="col-md-8", attrs='required maxlength="100"') }}
 
   <div class="col-md-4">

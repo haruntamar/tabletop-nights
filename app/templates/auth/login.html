@@ -6,6 +6,7 @@
   <h1 class="h4 mb-3">Log in</h1>
   {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
   <form method="post" class="row g-3" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ next_url }}">
     {{ input("identifier", "Username or e-mail", identifier, errors, col="col-12", attrs='required autocomplete="username"') }}
     {{ input("password", "Password", '', errors, type="password", col="col-12", attrs='required autocomplete="current-password"') }}

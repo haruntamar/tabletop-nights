@@ -34,11 +34,11 @@ def register_user(username, email, password_hash, display_name, city, district, 
 
 
 def find_user_for_login(identifier):
-    """FR-02: Look up an account by username or lower-case e-mail."""
+    """FR-02: Look up an account by username or lower-case e-mail (excludes sentinel user_id = 0)."""
     return query_one(
         """SELECT user_id, username, email, password_hash, role, is_active
            FROM users
-           WHERE username = %s OR email = lower(%s)""",
+           WHERE user_id > 0 AND (username = %s OR email = lower(%s))""",
         (identifier, identifier),
     )
 
@@ -96,8 +96,9 @@ def update_password(user_id, password_hash):
 def delete_account(user_id):
     """FR-03: Cancel upcoming hosted events, then delete the user in one transaction.
 
-    user_profiles, collection_items, event_registrations, play_results and game_reviews
-    cascade; events, venues and play_sessions keep their rows with FK set to NULL.
+    user_profiles, collection_items and game_reviews cascade; events, venues,
+    event_registrations, play_sessions and play_results keep their rows with FK set to
+    the anonymous deleted user (user_id = 0) via ON DELETE SET DEFAULT.
     """
     db = get_db()
     try:

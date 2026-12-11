@@ -21,12 +21,13 @@ def list_users(q=None, limit=PAGE_SIZE, offset=0):
            FROM users u
            JOIN user_profiles p ON p.user_id = u.user_id
            LEFT JOIN (SELECT host_id AS user_id, COUNT(*) AS hosted
-                      FROM events GROUP BY host_id) h ON h.user_id = u.user_id
+                      FROM events WHERE status = 'scheduled' GROUP BY host_id) h ON h.user_id = u.user_id
            LEFT JOIN (SELECT user_id,
                              COUNT(*) FILTER (WHERE attendance = 'attended') AS attended,
                              COUNT(*) FILTER (WHERE attendance = 'no_show')  AS no_shows
                       FROM event_registrations GROUP BY user_id) a ON a.user_id = u.user_id
-           WHERE (%s IS NULL
+           WHERE u.user_id > 0
+             AND (%s IS NULL
                   OR u.username ILIKE %s
                   OR p.display_name ILIKE %s
                   OR u.email ILIKE %s)
@@ -64,10 +65,10 @@ def monthly_report():
     return query_all(
         """WITH m_users AS (
                SELECT date_trunc('month', created_at) AS month, COUNT(*) AS new_users
-               FROM users GROUP BY 1
+               FROM users WHERE user_id > 0 GROUP BY 1
            ), m_events AS (
                SELECT date_trunc('month', created_at) AS month, COUNT(*) AS events_created
-               FROM events GROUP BY 1
+               FROM events WHERE status = 'scheduled' GROUP BY 1
            ), m_plays AS (
                SELECT date_trunc('month', started_at) AS month, COUNT(*) AS plays_recorded
                FROM play_sessions WHERE started_at IS NOT NULL GROUP BY 1
@@ -77,6 +78,7 @@ def monthly_report():
                JOIN (SELECT event_id, COUNT(*) AS confirmed
                      FROM event_registrations WHERE status = 'confirmed'
                      GROUP BY event_id) c ON c.event_id = e.event_id
+               WHERE e.status = 'scheduled'
                GROUP BY 1
            )
            SELECT to_char(month, 'YYYY-MM')       AS month,

@@ -10,6 +10,7 @@
 
   {% if errors and errors.form %}<div class="alert alert-danger">{{ errors.form }}</div>{% endif %}
   <form method="post" action="{{ url_for('auth.profile') }}" class="row g-3 mb-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ input("display_name", "Display name", profile.display_name, errors, col="col-md-6", attrs='required maxlength="50"') }}
     <div class="col-md-6">
       <label class="form-label" for="f-experience_level">Experience level</label>
@@ -31,6 +32,7 @@
   <hr class="my-4">
   <h2 class="h5 mb-3">Change password</h2>
   <form method="post" action="{{ url_for('auth.change_password') }}" class="row g-3 mb-5" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {{ input("old_password", "Current password", '', pw_errors, type="password", col="col-12", attrs='required autocomplete="current-password"') }}
     {{ input("new_password", "New password", '', pw_errors, type="password", col="col-md-6", attrs='required minlength="6" autocomplete="new-password"') }}
     {{ input("confirm_password", "Confirm new password", '', pw_errors, type="password", col="col-md-6", attrs='required minlength="6" autocomplete="new-password"') }}
@@ -48,6 +50,7 @@
   {% if delete_error %}<div class="alert alert-danger">{{ delete_error }}</div>{% endif %}
   <form method="post" action="{{ url_for('auth.delete_account') }}"
         onsubmit="return confirm('Delete your account permanently? This cannot be undone.');">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-check mb-3">
       <input class="form-check-input" type="checkbox" id="f-confirm_delete" name="confirm_delete" value="yes">
       <label class="form-check-label" for="f-confirm_delete">I understand my account will be permanently deleted.</label>

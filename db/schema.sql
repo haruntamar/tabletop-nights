@@ -8,6 +8,8 @@ DROP TABLE IF EXISTS game_reviews, play_results, play_sessions, event_games,
     event_registrations, events, venues, collection_items, game_categories,
     categories, games, user_profiles, users CASCADE;
 DROP FUNCTION IF EXISTS check_event_capacity() CASCADE;
+DROP FUNCTION IF EXISTS check_venue_capacity() CASCADE;
+DROP FUNCTION IF EXISTS preserve_deleted_user_history() CASCADE;
 
 SET timezone = 'Europe/Istanbul';
 
@@ -38,6 +40,15 @@ CREATE TABLE user_profiles (
                       CHECK (experience_level IN ('beginner', 'intermediate', 'experienced')),
     updated_at        TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
+
+-- Sentinel anonymous user (user_id = 0) used as the ON DELETE SET DEFAULT target so deleting a user
+-- preserves event/venue ownership, registrations and play results (including winners) without NULLs.
+INSERT INTO users (user_id, username, email, password_hash, role, is_active)
+OVERRIDING SYSTEM VALUE
+VALUES (0, 'deleted_user', 'deleted@tabletop.local', '!disabled', 'user', FALSE);
+
+INSERT INTO user_profiles (user_id, display_name, city, experience_level)
+VALUES (0, 'Deleted User', 'İstanbul', 'beginner');
 
 -- ---------------------------------------------------------------------
 -- Catalog and collections (Osman Nurullah Okutan)
@@ -86,7 +97,7 @@ CREATE TABLE collection_items (
 -- ---------------------------------------------------------------------
 CREATE TABLE venues (
     venue_id    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    created_by  INT REFERENCES users(user_id) ON DELETE SET NULL,
+    created_by  INT NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT,
     name        VARCHAR(100) NOT NULL,
     venue_type  VARCHAR(10)  NOT NULL CHECK (venue_type IN ('home', 'cafe', 'club', 'other')),
     city        VARCHAR(50)  NOT NULL,
@@ -98,7 +109,7 @@ CREATE TABLE venues (
 
 CREATE TABLE events (
     event_id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    host_id           INT REFERENCES users(user_id) ON DELETE SET NULL,
+    host_id           INT NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT,
     venue_id          INT NOT NULL REFERENCES venues(venue_id) ON DELETE RESTRICT,
     title             VARCHAR(100) NOT NULL,
     description       TEXT,
@@ -133,12 +144,34 @@ CREATE TRIGGER events_capacity_check
     BEFORE INSERT OR UPDATE OF max_players, venue_id ON events
     FOR EACH ROW EXECUTE FUNCTION check_event_capacity();
 
+-- Cross-table rule (reverse direction): a venue's capacity cannot be lowered below the player limit
+-- of any scheduled event hosted at that venue.
+CREATE FUNCTION check_venue_capacity() RETURNS trigger AS $$
+DECLARE
+    max_needed SMALLINT;
+BEGIN
+    SELECT COALESCE(MAX(max_players), 0) INTO max_needed
+    FROM events
+    WHERE venue_id = NEW.venue_id AND status = 'scheduled';
+    IF NEW.capacity < max_needed THEN
+        RAISE EXCEPTION 'capacity (%) of venue % cannot be less than the largest scheduled event max_players (%)',
+            NEW.capacity, NEW.venue_id, max_needed
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER venues_capacity_check
+    BEFORE UPDATE OF capacity ON venues
+    FOR EACH ROW EXECUTE FUNCTION check_venue_capacity();
+
 -- ---------------------------------------------------------------------
 -- Registrations and event games (Ahmet Arif Akçay)
 -- ---------------------------------------------------------------------
 CREATE TABLE event_registrations (
     event_id       INT NOT NULL REFERENCES events(event_id) ON DELETE CASCADE,
-    user_id        INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    user_id        INT NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT,
     status         VARCHAR(10) NOT NULL CHECK (status IN ('confirmed', 'waitlisted', 'cancelled')),
     attendance     VARCHAR(8)  CHECK (attendance IN ('attended', 'no_show')),
     registered_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -164,7 +197,7 @@ CREATE TABLE play_sessions (
     session_id        INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     event_id          INT NOT NULL REFERENCES events(event_id) ON DELETE CASCADE,
     game_id           INT NOT NULL REFERENCES games(game_id) ON DELETE RESTRICT,
-    recorded_by       INT REFERENCES users(user_id) ON DELETE SET NULL,
+    recorded_by       INT NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT,
     started_at        TIMESTAMPTZ,
     duration_minutes  SMALLINT CHECK (duration_minutes BETWEEN 1 AND 1440),
     notes             VARCHAR(255),
@@ -173,11 +206,48 @@ CREATE TABLE play_sessions (
 
 CREATE TABLE play_results (
     session_id  INT NOT NULL REFERENCES play_sessions(session_id) ON DELETE CASCADE,
-    user_id     INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    user_id     INT NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT,
     score       INT,
     is_winner   BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (session_id, user_id)
 );
+
+-- Prevent deleting the sentinel anonymous user (user_id = 0), and avoid composite PK collisions
+-- on (event_id, user_id) / (session_id, user_id) if two deleted users shared an event or play session.
+CREATE FUNCTION preserve_deleted_user_history() RETURNS trigger AS $$
+BEGIN
+    IF OLD.user_id = 0 THEN
+        RAISE EXCEPTION 'The anonymous deleted_user sentinel (user_id = 0) cannot be deleted'
+            USING ERRCODE = 'restrict_violation';
+    END IF;
+
+    -- If another deleted user already occupies (event_id, 0), drop the duplicate before SET DEFAULT runs.
+    DELETE FROM event_registrations r
+    WHERE r.user_id = OLD.user_id
+      AND EXISTS (SELECT 1 FROM event_registrations e0
+                  WHERE e0.event_id = r.event_id AND e0.user_id = 0);
+
+    -- If another deleted user already occupies (session_id, 0), preserve is_winner before dropping duplicate.
+    UPDATE play_results p0
+    SET is_winner = TRUE
+    FROM play_results pr
+    WHERE pr.user_id = OLD.user_id
+      AND pr.is_winner = TRUE
+      AND p0.session_id = pr.session_id
+      AND p0.user_id = 0;
+
+    DELETE FROM play_results pr
+    WHERE pr.user_id = OLD.user_id
+      AND EXISTS (SELECT 1 FROM play_results p0
+                  WHERE p0.session_id = pr.session_id AND p0.user_id = 0);
+
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER users_preserve_deleted_history
+    BEFORE DELETE ON users
+    FOR EACH ROW EXECUTE FUNCTION preserve_deleted_user_history();
 
 CREATE TABLE game_reviews (
     user_id     INT NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,

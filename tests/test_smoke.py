@@ -15,7 +15,9 @@ TABLES = ["users", "user_profiles", "games", "categories", "game_categories", "c
 
 @pytest.fixture
 def app():
-    return create_app()
+    application = create_app()
+    application.config["CSRF_ENABLED"] = False
+    return application
 
 
 @pytest.fixture

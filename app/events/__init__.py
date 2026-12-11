@@ -58,7 +58,8 @@ def edit_venue(venue_id):
     if venue is None:
         abort(404)
     user = current_user()
-    if venue["created_by"] != user["user_id"]:
+    is_orphan_admin = venue["created_by"] in (None, 0) and user["role"] == "admin"
+    if venue["created_by"] != user["user_id"] and not is_orphan_admin:
         abort(403)
     if request.method == "POST":
         values, errors = forms.venue_form(request.form)
@@ -72,7 +73,7 @@ def edit_venue(venue_id):
                 )
         if not errors:
             try:
-                queries.update_venue(values)
+                queries.update_venue(values, allow_orphan_admin=is_orphan_admin)
             except psycopg2.Error as e:
                 errors = forms.constraint_error(e) or {"form": f"Could not save the venue: {e.diag.message_primary}"}
             else:
@@ -117,9 +118,13 @@ def list_events():
     if level not in ("beginner", "intermediate", "experienced"):
         level = None
     game_id = _int_arg("game_id")
+    status = request.args.get("status", "scheduled").strip() or "scheduled"
+    if status not in ("scheduled", "cancelled", "all"):
+        status = "scheduled"
     only_free = request.args.get("only_free") == "1"
 
     params = {
+        "status": None if status == "all" else status,
         "date_from": date_from,
         "date_to": date_to,
         "district": district,
@@ -131,7 +136,7 @@ def list_events():
     }
     try:
         events = queries.upcoming_events(params)
-    except psycopg2.Error:
+    except (psycopg2.errors.InvalidDatetimeFormat, psycopg2.errors.DatetimeFieldOverflow):
         flash("Invalid date filter.", "warning")
         params["date_from"] = None
         params["date_to"] = None
@@ -145,6 +150,7 @@ def list_events():
         districts=queries.all_districts(),
         games=queries.all_games(),
         levels=forms.EXPERIENCE_LEVELS[1:],
+        status=status,
         total=total,
         page=page,
         pages=pages,
@@ -261,8 +267,10 @@ def cancel_event(event_id):
     if not is_admin and event["has_started"]:
         flash("An event that has already started cannot be cancelled.", "warning")
         return redirect(url_for("events.event_detail", event_id=event_id))
-    queries.cancel_event(event_id, user["user_id"], is_admin=is_admin)
-    flash("Event cancelled.", "success")
+    if queries.cancel_event(event_id, user["user_id"], is_admin=is_admin):
+        flash("Event cancelled.", "success")
+    else:
+        flash("This event is already cancelled.", "warning")
     return redirect(url_for("events.event_detail", event_id=event_id))
 
 

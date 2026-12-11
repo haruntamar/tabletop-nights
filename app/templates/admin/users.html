@@ -57,11 +57,13 @@
         <td class="text-end text-nowrap">
           {% if u.user_id != current_user.user_id %}
             <form method="post" action="{{ url_for('admin.toggle_active', user_id=u.user_id) }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
                 {% if u.is_active %}Suspend{% else %}Reactivate{% endif %}
               </button>
             </form>
             <form method="post" action="{{ url_for('admin.change_role', user_id=u.user_id) }}" class="d-inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <input type="hidden" name="role" value="{{ 'user' if u.role == 'admin' else 'admin' }}">
               <button class="btn btn-sm btn-outline-secondary" type="submit">
                 {% if u.role == 'admin' %}Make user{% else %}Make admin{% endif %}

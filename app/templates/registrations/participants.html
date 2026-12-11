@@ -40,12 +40,14 @@
       {% if not is_host %}
         <form method="post" action="{{ url_for('registrations.cancel', event_id=event.event_id) }}"
               onsubmit="return confirm('Cancel your registration?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-outline-danger btn-sm" type="submit">Cancel registration</button>
         </form>
       {% endif %}
     </div>
   {% else %}
     <form method="post" action="{{ url_for('registrations.register', event_id=event.event_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="btn btn-primary" type="submit">
         {% if free_seats > 0 %}Register{% else %}Join the waitlist{% endif %}
       </button>
@@ -90,6 +92,7 @@
             {% if event.status == 'scheduled' and event.has_started %}
               <form method="post" class="d-inline-flex gap-1"
                     action="{{ url_for('registrations.attendance', event_id=event.event_id, user_id=p.user_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <select name="attendance" class="form-select form-select-sm" aria-label="Attendance of {{ p.display_name }}">
                   <option value="attended" {{ 'selected' if p.attendance == 'attended' }}>Attended</option>
                   <option value="no_show" {{ 'selected' if p.attendance == 'no_show' }}>No-show</option>
@@ -99,6 +102,7 @@
             {% elif open_for_changes and p.user_id != event.host_id %}
               <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ p.display_name }} from this game night?')"
                     action="{{ url_for('registrations.remove_participant', event_id=event.event_id, user_id=p.user_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
               </form>
             {% endif %}
@@ -136,6 +140,7 @@
             {% if open_for_changes %}
               <form method="post" class="d-inline" onsubmit="return confirm('Remove {{ w.display_name }} from the waitlist?')"
                     action="{{ url_for('registrations.remove_participant', event_id=event.event_id, user_id=w.user_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
               </form>
             {% endif %}
@@ -173,18 +178,21 @@
               {% if is_host and g.status != 'approved' %}
                 <form method="post" class="d-inline"
                       action="{{ url_for('registrations.approve_game', event_id=event.event_id, item_id=g.item_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="btn btn-sm btn-outline-success" type="submit">Approve</button>
                 </form>
               {% endif %}
               {% if is_host and g.status != 'rejected' %}
                 <form method="post" class="d-inline"
                       action="{{ url_for('registrations.reject_game', event_id=event.event_id, item_id=g.item_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="btn btn-sm btn-outline-secondary" type="submit">Reject</button>
                 </form>
               {% endif %}
               {% if is_host or g.owner_id == current_user.user_id %}
                 <form method="post" class="d-inline" onsubmit="return confirm('Take {{ g.game }} off the list?')"
                       action="{{ url_for('registrations.remove_game', event_id=event.event_id, item_id=g.item_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
                 </form>
               {% endif %}
@@ -202,6 +210,7 @@
   {% if can_offer %}
     <form method="post" class="d-flex flex-wrap gap-2 mt-3"
           action="{{ url_for('registrations.offer_game', event_id=event.event_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <select name="item_id" class="form-select w-auto" aria-label="Game to offer" required>
         {% for c in copies %}<option value="{{ c.item_id }}">{{ c.name }}</option>{% endfor %}
       </select>

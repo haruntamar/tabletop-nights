@@ -161,4 +161,6 @@ def constraint_error(error):
     primary = getattr(error.diag, "message_primary", "") or ""
     if "exceeds the capacity of venue" in primary:
         return {"max_players": f"Player limit exceeds the selected venue's capacity ({primary})."}
+    if "cannot be less than the largest scheduled event max_players" in primary:
+        return {"capacity": f"Venue capacity is too small for existing scheduled events ({primary})."}
     return {}

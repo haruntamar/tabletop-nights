@@ -48,6 +48,12 @@ INSERT INTO events (venue_id, title, start_time, end_time, max_players)
 SELECT venue_id, 'Test night', now() + interval '1 day', now() + interval '1 day 3 hours', capacity + 1
 FROM venues WHERE capacity < 30 ORDER BY capacity, venue_id LIMIT 1;
 
+-- T10b. Trigger venues_capacity_check: lowering a venue's capacity below a scheduled event's max_players.
+UPDATE venues v
+SET capacity = e.max_players - 1
+FROM (SELECT venue_id, max_players FROM events WHERE status = 'scheduled' AND max_players > 2 ORDER BY event_id LIMIT 1) e
+WHERE v.venue_id = e.venue_id;
+
 -- T11. CHECK events.max_players BETWEEN 2 AND 30: a game night for one player.
 INSERT INTO events (venue_id, title, start_time, end_time, max_players)
 SELECT venue_id, 'Test night', now() + interval '1 day', now() + interval '1 day 3 hours', 1
@@ -92,8 +98,9 @@ DELETE FROM games WHERE game_id = (SELECT game_id FROM collection_items ORDER BY
 -- T20. ON DELETE RESTRICT events.venue_id: a venue with game nights cannot be deleted.
 DELETE FROM venues WHERE venue_id = (SELECT venue_id FROM events ORDER BY event_id LIMIT 1);
 
--- T21. ON DELETE CASCADE and SET NULL: deleting a member deletes his profile, copies, registrations,
---      results and reviews in the same statement. The game nights he hosted stay, without a host.
+-- T21. ON DELETE CASCADE and SET DEFAULT: deleting a member deletes his profile, copies and reviews
+--      in the same statement. The game nights he hosted, his registrations and play results stay,
+--      reassigned to the anonymous sentinel user (user_id = 0, 'Deleted User').
 SELECT u.user_id AS member_id, u.username AS member
 FROM users u
 WHERE u.role = 'user' AND u.username NOT IN ('demo', 'admin')

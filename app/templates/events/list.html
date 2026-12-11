@@ -38,6 +38,14 @@
       {% endfor %}
     </select>
   </div>
+  <div class="col-6 col-md-2">
+    <label class="form-label small mb-1" for="f-status">Status</label>
+    <select id="f-status" class="form-select form-select-sm" name="status">
+      <option value="scheduled" {% if status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+      <option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+      <option value="all" {% if status == 'all' %}selected{% endif %}>All</option>
+    </select>
+  </div>
   <div class="col-12 col-md-2">
     <label class="form-label small mb-1" for="f-game_id">Game</label>
     <select id="f-game_id" class="form-select form-select-sm" name="game_id">
@@ -77,6 +85,9 @@
       <td class="text-nowrap small">{{ e.start_time|schedule(e.end_time) }}</td>
       <td>
         <a href="{{ url_for('events.event_detail', event_id=e.event_id) }}"><strong>{{ e.title }}</strong></a>
+        {% if e.status == 'cancelled' %}
+          <span class="badge text-bg-danger ms-1">Cancelled</span>
+        {% endif %}
         {% if e.host_name %}<div class="small text-muted">Host: {{ e.host_name }}</div>{% endif %}
       </td>
       <td>{{ e.venue_name|place(e.district) }}</td>

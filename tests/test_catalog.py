@@ -12,7 +12,9 @@ from app.db import execute, query_one
 
 @pytest.fixture
 def app():
-    return create_app()
+    application = create_app()
+    application.config["CSRF_ENABLED"] = False
+    return application
 
 
 @pytest.fixture

@@ -5,6 +5,7 @@
 <h1 class="h4">My collection ({{ items|length }})</h1>
 
 <form method="post" action="{{ url_for('collection.add_item') }}" class="row g-2 mb-4" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="col-12 col-md-4">
     <select name="game_id" class="form-select{{ invalid(errors, 'game_id') }}" aria-label="Game" required>
       {% for g in games %}<option value="{{ g.game_id }}" {% if typed.game_id == g.game_id %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
@@ -39,6 +40,7 @@
         <a class="btn btn-sm btn-outline-primary" href="{{ url_for('collection.edit_item', item_id=i.item_id) }}">Edit</a>
         <form method="post" action="{{ url_for('collection.delete_item', item_id=i.item_id) }}"
               onsubmit="return confirm('Remove {{ i.name }} from your collection?')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-sm btn-outline-danger">Remove</button>
         </form>
       </td>

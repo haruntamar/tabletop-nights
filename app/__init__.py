@@ -1,8 +1,10 @@
 """TableTop Nights - Flask application factory."""
 
+import hmac
 import os
+import secrets
 
-from flask import Flask
+from flask import Flask, abort, request, session
 
 try:
     from dotenv import load_dotenv
@@ -16,6 +18,28 @@ def create_app():
     app.config["DATABASE_URL"] = os.environ.get(
         "DATABASE_URL", "postgresql://tabletop:tabletop@localhost:5432/tabletop")
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-secret")
+    app.config.setdefault("CSRF_ENABLED", True)
+
+    def _csrf_token():
+        token = session.get("csrf_token")
+        if not token:
+            token = secrets.token_hex(32)
+            session["csrf_token"] = token
+        return token
+
+    @app.context_processor
+    def inject_csrf():
+        return {"csrf_token": _csrf_token}
+
+    @app.before_request
+    def verify_csrf():
+        if not app.config.get("CSRF_ENABLED", True):
+            return
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            expected = session.get("csrf_token")
+            submitted = request.form.get("csrf_token") or request.headers.get("X-CSRF-Token")
+            if not expected or not submitted or not hmac.compare_digest(expected, submitted):
+                abort(400, description="Invalid or missing CSRF token.")
 
     from . import db
     db.init_app(app)

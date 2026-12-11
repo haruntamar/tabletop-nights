@@ -66,7 +66,7 @@ what is still open stands out.
 | #13 | Admin user management with Q-01 (FR-04) | 7 Dec | done, 7 Dec (#79) |
 | #14 | Monthly activity report page (Q-02) | 7 Dec | done, 7 Dec (#79) |
 | #71 | Complete test scenarios FR-01 – FR-04 | 10 Dec | done, 7 Dec (#79) |
-| #15 | CSRF protection on every form (NFR-02) | 7 Dec | open |
+| #15 | CSRF protection on every form (NFR-02) | 7 Dec | done, 11 Dec (`app/__init__.py`, all POST forms, `tests/test_csrf.py`) |
 | #38 | Milestone 3 report: own section (Harun Yahya Tamar) | 10 Dec | open |
 | #43 | Submit Milestone 3 | 11 Dec | open |
 | #44 | Milestone 4: demo and documentation | 22 Dec | open |
@@ -93,7 +93,7 @@ what is still open stands out.
 | #25 | Upcoming events list with filters and free seats (FR-12, Q-04, NFR-06) | 8 Dec | done, 7 Dec (#81) |
 | #26 | Venue popularity page (Q-05) | 9 Dec | done, 7 Dec (#81) |
 | #72 | Complete test scenarios FR-09 – FR-12 | 10 Dec | done, 7 Dec (#81) |
-| #40 | Milestone 3 report: own section (Muhammet Böler) | 10 Dec | open |
+| #40 | Milestone 3 report: own section (Muhammet Böler) | 10 Dec | done, 11 Dec (`docs/milestone3/muhammet.md`) |
 
 #81 says "Closes 22 23 24 25 26 72" without the `#` signs, so GitHub left #22 – #26 and #72 open. They can be
 closed by hand.

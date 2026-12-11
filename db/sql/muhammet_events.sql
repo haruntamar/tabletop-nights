@@ -41,6 +41,13 @@ UPDATE events SET max_players = 20 WHERE event_id = :new_event_id;   -- fails: t
 \set ON_ERROR_STOP on
 ROLLBACK TO SAVEPOINT cap;
 
+-- Trigger check_venue_capacity(): venue capacity may not drop below a scheduled event's max_players (6)
+SAVEPOINT venue_cap;
+\set ON_ERROR_STOP off
+UPDATE venues SET capacity = 4 WHERE venue_id = :new_venue_id;       -- fails: reverse trigger
+\set ON_ERROR_STOP on
+ROLLBACK TO SAVEPOINT venue_cap;
+
 -- CHECK (end_time > start_time)
 SAVEPOINT times;
 \set ON_ERROR_STOP off
@@ -52,10 +59,10 @@ ROLLBACK TO SAVEPOINT times;
 -- FR-11  Edit (only the host, only before it starts), cancel, delete (admin)
 -- ---------------------------------------------------------------------
 UPDATE events SET title = 'Demo Strateji Gecesi (güncellendi)', max_players = 8, updated_at = now()
-WHERE event_id = :new_event_id AND host_id = :me AND start_time > now();
+WHERE event_id = :new_event_id AND host_id = :me AND start_time > now() AND status = 'scheduled';
 
 UPDATE events SET status = 'cancelled', updated_at = now()
-WHERE event_id = :new_event_id AND host_id = :me;
+WHERE event_id = :new_event_id AND host_id = :me AND start_time > now() AND status = 'scheduled';
 
 -- ON DELETE RESTRICT: a venue used by an event cannot be deleted
 SAVEPOINT venue_restrict;
@@ -76,10 +83,11 @@ ROLLBACK;
 WITH params AS (
     SELECT NULL::text AS district, NULL::text AS level,
            (SELECT game_id FROM games WHERE name = 'Catan') AS game_id,
+           'scheduled'::text AS status,
            TRUE AS only_free
 )
 SELECT e.event_id, e.title, to_char(e.start_time, 'DD.MM.YYYY HH24:MI') AS starts,
-       v.name AS venue, v.district, e.experience_level,
+       v.name AS venue, v.district, e.experience_level, e.status,
        e.max_players,
        e.max_players - COALESCE(c.confirmed, 0) AS available_seats
 FROM events e
@@ -89,7 +97,7 @@ LEFT JOIN (SELECT event_id, COUNT(*) AS confirmed
            FROM event_registrations WHERE status = 'confirmed'
            GROUP BY event_id) c ON c.event_id = e.event_id
 WHERE e.start_time > now()
-  AND e.status = 'scheduled'
+  AND (prm.status IS NULL OR e.status = prm.status)
   AND (prm.district IS NULL OR v.district = prm.district)
   AND (prm.level IS NULL OR e.experience_level IN ('any', prm.level))
   AND (prm.game_id IS NULL OR EXISTS (

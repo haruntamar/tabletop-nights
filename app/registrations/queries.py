@@ -288,7 +288,8 @@ UPDATE event_registrations r
 SET attendance = %(attendance)s, updated_at = now()
 FROM events e
 WHERE e.event_id = r.event_id AND r.event_id = %(event_id)s AND r.user_id = %(target)s
-  AND r.status = 'confirmed' AND e.host_id = %(user_id)s AND e.start_time <= now()
+  AND r.status = 'confirmed' AND e.host_id = %(user_id)s
+  AND e.status = 'scheduled' AND e.start_time <= now()
 RETURNING r.user_id
 """
 
@@ -326,7 +327,7 @@ DECIDE_SQL = """
 UPDATE event_games eg SET status = %(status)s
 FROM events e
 WHERE e.event_id = eg.event_id AND eg.event_id = %(event_id)s AND eg.item_id = %(item_id)s
-  AND e.host_id = %(user_id)s AND e.start_time > now()
+  AND e.host_id = %(user_id)s AND e.status = 'scheduled' AND e.start_time > now()
 RETURNING eg.item_id
 """
 
@@ -336,7 +337,8 @@ DELETE FROM event_games AS eg
 USING events e, collection_items ci
 WHERE e.event_id = eg.event_id AND ci.item_id = eg.item_id
   AND eg.event_id = %(event_id)s AND eg.item_id = %(item_id)s
-  AND e.start_time > now() AND (e.host_id = %(user_id)s OR ci.user_id = %(user_id)s)
+  AND e.status = 'scheduled' AND e.start_time > now()
+  AND (e.host_id = %(user_id)s OR ci.user_id = %(user_id)s)
 RETURNING eg.item_id
 """
 

@@ -316,7 +316,7 @@ Table rules:
 | Column | Type | Rules |
 |---|---|---|
 | `venue_id` | `INT` | `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
-| `created_by` | `INT` | `REFERENCES users(user_id) ON DELETE SET NULL` |
+| `created_by` | `INT` | `NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT` |
 | `name` | `VARCHAR(100)` | `NOT NULL` |
 | `venue_type` | `VARCHAR(10)` | `NOT NULL CHECK (venue_type IN ('home', 'cafe', 'club', 'other'))` |
 | `city` | `VARCHAR(50)` | `NOT NULL` |
@@ -333,7 +333,7 @@ Table rules:
 | Column | Type | Rules |
 |---|---|---|
 | `event_id` | `INT` | `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
-| `host_id` | `INT` | `REFERENCES users(user_id) ON DELETE SET NULL` |
+| `host_id` | `INT` | `NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT` |
 | `venue_id` | `INT` | `NOT NULL REFERENCES venues(venue_id) ON DELETE RESTRICT` |
 | `title` | `VARCHAR(100)` | `NOT NULL` |
 | `description` | `TEXT` |  |
@@ -357,7 +357,7 @@ Table rules:
 | Column | Type | Rules |
 |---|---|---|
 | `event_id` | `INT` | `NOT NULL REFERENCES events(event_id) ON DELETE CASCADE` |
-| `user_id` | `INT` | `NOT NULL REFERENCES users(user_id) ON DELETE CASCADE` |
+| `user_id` | `INT` | `NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT` |
 | `status` | `VARCHAR(10)` | `NOT NULL CHECK (status IN ('confirmed', 'waitlisted', 'cancelled'))` |
 | `attendance` | `VARCHAR(8)` | `CHECK (attendance IN ('attended', 'no_show'))` |
 | `registered_at` | `TIMESTAMPTZ` | `NOT NULL DEFAULT now()` |
@@ -394,7 +394,7 @@ Table rules:
 | `session_id` | `INT` | `GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
 | `event_id` | `INT` | `NOT NULL REFERENCES events(event_id) ON DELETE CASCADE` |
 | `game_id` | `INT` | `NOT NULL REFERENCES games(game_id) ON DELETE RESTRICT` |
-| `recorded_by` | `INT` | `REFERENCES users(user_id) ON DELETE SET NULL` |
+| `recorded_by` | `INT` | `NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT` |
 | `started_at` | `TIMESTAMPTZ` |  |
 | `duration_minutes` | `SMALLINT` | `CHECK (duration_minutes BETWEEN 1 AND 1440)` |
 | `notes` | `VARCHAR(255)` |  |
@@ -408,7 +408,7 @@ Table rules:
 | Column | Type | Rules |
 |---|---|---|
 | `session_id` | `INT` | `NOT NULL REFERENCES play_sessions(session_id) ON DELETE CASCADE` |
-| `user_id` | `INT` | `NOT NULL REFERENCES users(user_id) ON DELETE CASCADE` |
+| `user_id` | `INT` | `NOT NULL DEFAULT 0 REFERENCES users(user_id) ON DELETE SET DEFAULT` |
 | `score` | `INT` |  |
 | `is_winner` | `BOOLEAN` | `NOT NULL DEFAULT FALSE` |
 
@@ -469,7 +469,7 @@ the user's upcoming events are cancelled in the same transaction (FR-03).
 
 | When this is deleted | These follow | These block it or stay |
 |---|---|---|
-| A **user** | profile, collection items, registrations, play results, reviews (`CASCADE`) | venues, events and play sessions stay with the user column set to `NULL` (`SET NULL`) |
+| A **user** | profile, collection items, reviews (`CASCADE`) | venues, events, registrations, play sessions and play results stay and are reassigned to the anonymous sentinel user `user_id = 0` (`ON DELETE SET DEFAULT`, with `users_preserve_deleted_history` preventing duplicate composite keys and preserving winners) |
 | A **game** | category links, reviews (`CASCADE`) | blocked while any collection item or play session refers to it (`RESTRICT`) |
 | A **category** | its game links (`CASCADE`) | |
 | A **collection item** | its event game offers (`CASCADE`) | |
@@ -522,7 +522,13 @@ flowchart LR
 CREATE TRIGGER events_capacity_check
     BEFORE INSERT OR UPDATE OF max_players, venue_id ON events
     FOR EACH ROW EXECUTE FUNCTION check_event_capacity();
+
+CREATE TRIGGER venues_capacity_check
+    BEFORE UPDATE OF capacity ON venues
+    FOR EACH ROW EXECUTE FUNCTION check_venue_capacity();
 ```
+
+Both directions are enforced in the database: inserting/updating an event checks that `max_players <= venues.capacity`, and lowering `venues.capacity` checks that it does not drop below the largest `max_players` among scheduled events at that venue.
 
 ### The seat limit
 
