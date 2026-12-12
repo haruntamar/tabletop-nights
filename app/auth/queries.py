@@ -94,12 +94,16 @@ def update_password(user_id, password_hash):
 
 
 def delete_account(user_id):
-    """FR-03: Cancel upcoming hosted events, then delete the user in one transaction.
+    """FR-03 & #88: Cancel upcoming hosted events, free upcoming confirmed seats with
+    waitlist promotion, and delete the user in one transaction.
 
-    user_profiles, collection_items and game_reviews cascade; events, venues,
-    event_registrations, play_sessions and play_results keep their rows with FK set to
-    the anonymous deleted user (user_id = 0) via ON DELETE SET DEFAULT.
+    Past events, venues, past registrations, play sessions and play results keep their rows
+    pointing to the anonymous deleted user (user_id = 0) via ON DELETE SET DEFAULT.
+    Upcoming active registrations are removed before deletion so confirmed seats are freed
+    and the first waitlisted member is promoted using the registrations row lock.
     """
+    from ..registrations.queries import _promote
+
     db = get_db()
     try:
         with db.cursor() as cur:
@@ -109,6 +113,26 @@ def delete_account(user_id):
                    WHERE host_id = %s AND start_time > now()""",
                 (user_id,),
             )
+            cur.execute(
+                """SELECT e.event_id, r.status
+                   FROM events e
+                   JOIN event_registrations r ON r.event_id = e.event_id
+                   WHERE r.user_id = %s
+                     AND e.start_time > now()
+                     AND e.status = 'scheduled'
+                     AND r.status IN ('confirmed', 'waitlisted')
+                   ORDER BY e.event_id
+                   FOR UPDATE OF e""",
+                (user_id,),
+            )
+            upcoming_regs = cur.fetchall()
+            for event_id, reg_status in upcoming_regs:
+                cur.execute(
+                    "DELETE FROM event_registrations WHERE event_id = %s AND user_id = %s",
+                    (event_id, user_id),
+                )
+                if reg_status == "confirmed":
+                    _promote(cur, event_id)
             cur.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
         db.commit()
     except psycopg2.Error:
