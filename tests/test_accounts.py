@@ -226,3 +226,84 @@ def test_admin_pages_and_self_protection(client, app):
         admin_row = query_one("SELECT role, is_active FROM users WHERE user_id = %s", (admin_id,))
     assert admin_row["is_active"] is True
     assert admin_row["role"] == "admin"
+
+
+def test_delete_account_promotes_waitlist(client, app):
+    """Issue #88: Deleting an account frees upcoming confirmed seats and promotes waitlisted members."""
+    uname_conf = "pytest_del_conf"
+    uname_wait = "pytest_del_wait"
+    cleanup_user(app, uname_conf)
+    cleanup_user(app, uname_wait)
+    event_id = None
+    try:
+        # Register waitlisted user first, then confirmed user
+        client.post(
+            "/auth/register",
+            data={
+                "username": uname_wait,
+                "email": "pytest_del_wait@example.com",
+                "password": "password123",
+                "display_name": "Waitlisted Member",
+                "experience_level": "beginner",
+            },
+        )
+        client.get("/auth/logout")
+        client.post(
+            "/auth/register",
+            data={
+                "username": uname_conf,
+                "email": "pytest_del_conf@example.com",
+                "password": "password123",
+                "display_name": "Confirmed Member",
+                "experience_level": "beginner",
+            },
+        )
+
+        with app.app_context():
+            host_id = query_one("SELECT user_id FROM users WHERE username = 'demo'")["user_id"]
+            venue_id = query_one("SELECT venue_id FROM venues WHERE capacity >= 2 ORDER BY venue_id LIMIT 1")["venue_id"]
+            conf_id = query_one("SELECT user_id FROM users WHERE username = %s", (uname_conf,))["user_id"]
+            wait_id = query_one("SELECT user_id FROM users WHERE username = %s", (uname_wait,))["user_id"]
+            event_id = execute(
+                """INSERT INTO events (host_id, venue_id, title, start_time, end_time, max_players)
+                   VALUES (%s, %s, 'Pytest Waitlist Delete Test', now() + interval '3 days',
+                           now() + interval '3 days 2 hours', 2)
+                   RETURNING event_id""",
+                (host_id, venue_id),
+                returning=True,
+            )["event_id"]
+            execute(
+                "INSERT INTO event_registrations (event_id, user_id, status) VALUES (%s, %s, 'confirmed')",
+                (event_id, host_id),
+            )
+            execute(
+                "INSERT INTO event_registrations (event_id, user_id, status) VALUES (%s, %s, 'confirmed')",
+                (event_id, conf_id),
+            )
+            execute(
+                "INSERT INTO event_registrations (event_id, user_id, status) VALUES (%s, %s, 'waitlisted')",
+                (event_id, wait_id),
+            )
+
+        # Currently logged in as uname_conf; delete account
+        res = client.post("/auth/profile/delete", data={"confirm_delete": "yes"})
+        assert res.status_code == 302
+
+        with app.app_context():
+            assert query_one("SELECT COUNT(*) AS n FROM users WHERE username = %s", (uname_conf,))["n"] == 0
+            wait_status = query_one(
+                "SELECT status FROM event_registrations WHERE event_id = %s AND user_id = %s",
+                (event_id, wait_id),
+            )["status"]
+            ghost_seat = query_one(
+                "SELECT COUNT(*) AS n FROM event_registrations WHERE event_id = %s AND user_id = 0",
+                (event_id,),
+            )["n"]
+        assert wait_status == "confirmed"
+        assert ghost_seat == 0
+    finally:
+        if event_id is not None:
+            with app.app_context():
+                execute("DELETE FROM events WHERE event_id = %s", (event_id,))
+        cleanup_user(app, uname_conf)
+        cleanup_user(app, uname_wait)
