@@ -17,7 +17,9 @@ ORDER BY e.start_time LIMIT 1 \gset
 
 SELECT u.user_id AS newcomer
 FROM users u
+JOIN user_profiles up ON up.user_id = u.user_id
 WHERE u.is_active
+  AND (SELECT e.experience_level FROM events e WHERE e.event_id = :ev) IN ('any', up.experience_level)
   AND NOT EXISTS (SELECT 1 FROM event_registrations r WHERE r.event_id = :ev AND r.user_id = u.user_id)
 ORDER BY u.user_id LIMIT 1 \gset
 

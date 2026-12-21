@@ -144,7 +144,9 @@ SELECT e.event_id, %(user_id)s::int,
                   WHERE r.event_id = e.event_id AND r.status = 'confirmed') < e.max_players
             THEN 'confirmed' ELSE 'waitlisted' END
 FROM events e
+JOIN user_profiles up ON up.user_id = %(user_id)s::int
 WHERE e.event_id = %(event_id)s AND e.status = 'scheduled' AND e.start_time > now()
+  AND e.experience_level IN ('any', up.experience_level)
 ON CONFLICT (event_id, user_id) DO UPDATE
     SET status = EXCLUDED.status, registered_at = now(), updated_at = now(), attendance = NULL
     WHERE event_registrations.status = 'cancelled'
@@ -158,6 +160,12 @@ SELECT waitlist_position FROM (
     FROM event_registrations r
     WHERE r.event_id = %s AND r.status = 'waitlisted') w
 WHERE w.user_id = %s
+"""
+
+LEVEL_SQL = """
+SELECT e.experience_level, up.experience_level
+FROM events e, user_profiles up
+WHERE e.event_id = %s AND up.user_id = %s
 """
 
 # Cancelling keeps the row (history); only a host removing a participant deletes it.
@@ -207,6 +215,12 @@ def register(event_id, user_id):
             cur.execute(REGISTER_SQL, {"event_id": event_id, "user_id": user_id})
             row = cur.fetchone()
             if row is None:
+                cur.execute(LEVEL_SQL, (event_id, user_id))
+                level_row = cur.fetchone()
+                if level_row is not None and level_row[0] not in ("any", level_row[1]):
+                    raise RegistrationError(
+                        f"This game night is for {level_row[0]} players. Your experience level is {level_row[1]}."
+                    )
                 raise RegistrationError("This game night is cancelled or has already started.")
             status, position = row[2], None
             if status == "waitlisted":
